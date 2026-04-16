@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { INutrient } from '@/types/Nutrients';
 import { shallowRef, onMounted, computed } from 'vue';
 import { useStore } from '@/store/index';
 

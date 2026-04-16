@@ -65,7 +65,7 @@ const items = [
 .Menubar {
   margin: 0.25rem;
   position: sticky;
-  top: 0;
+  top: 0.25rem;
   z-index: 9990;
 
   &__link {

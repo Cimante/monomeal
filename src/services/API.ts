@@ -26,7 +26,7 @@ export default abstract class API {
     const controller = new AbortController();
 
     return {
-      req: axios.get(this.api + path, { signal: controller.signal }).then((res) => res.data),
+      req: axios.get(this.api + path, { signal: controller.signal }),
       cancel: () => controller.abort()
     };
   }
@@ -35,26 +35,26 @@ export default abstract class API {
     const controller = new AbortController();
 
     return {
-      req: axios.post(this.api + path, data, config).then((res) => res.data),
+      req: axios.post(this.api + path, data, config),
       cancel: () => controller.abort()
     };
   }
 
   protected static put(path: string, data = {}, config = {}) {
     return {
-      req: axios.put(this.api + path, data, config).then((res) => res.data)
+      req: axios.put(this.api + path, data, config)
     };
   }
 
   protected static patch(path: string, data = {}, config = {}) {
     return {
-      req: axios.patch(this.api + path, data, config).then((res) => res.data)
+      req: axios.patch(this.api + path, data, config)
     };
   }
 
   protected static delete(path: string) {
     return {
-      req: axios.delete(this.api + path).then((res) => res.data)
+      req: axios.delete(this.api + path)
     };
   }
 }

@@ -11,12 +11,13 @@ export const useStore = defineStore('main', () => {
   const nutrients = ref<INutrient[]>([]);
 
   const loadRecipes = async () => {
-    await RecipesService.getRecipes().then((res) => (recipes.value = res));
+    const { req } = RecipesService.getRecipes();
+    await req.then((res) => (recipes.value = res.data));
   };
 
   const loadNutrients = async () => {
-    const { req } = await NutrientsService.getNutrients();
-    await req.then((res) => (nutrients.value = res));
+    const { req } = NutrientsService.getNutrients();
+    await req.then((res) => (nutrients.value = res.data));
   };
 
   const getRecipes = computed(() => recipes.value);
