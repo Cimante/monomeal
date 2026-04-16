@@ -13,20 +13,34 @@ const routes: readonly RouteRecordRaw[] = [
         component: () => import('@/pages/Index.vue')
       },
       {
-        name: 'About',
-        path: '/about',
-        component: () => import('@/pages/About.vue')
-      }
-    ]
-  },
-  {
-    path: '/',
-    component: () => import('@/views/MainView.vue'),
-    children: [
+        name: 'Nutrients',
+        path: '/nutrients',
+        component: () => import('@/pages/Nutrients.vue')
+      },
       {
-        path: '404',
-        name: 'not-found',
-        component: () => import('@/pages/404.vue')
+        name: 'Diets',
+        path: '/diets',
+        component: () => import('@/pages/Diets.vue')
+      },
+      {
+        name: 'Ingredients',
+        path: '/ingredients',
+        component: () => import('@/pages/Ingredients.vue')
+      },
+      {
+        name: 'Recipes',
+        path: '/recipes',
+        component: () => import('@/pages/Recipes.vue')
+      },
+      {
+        name: 'Products',
+        path: '/products',
+        component: () => import('@/pages/Products.vue')
+      },
+      {
+        name: 'Users',
+        path: '/users',
+        component: () => import('@/pages/Users.vue')
       }
     ]
   },

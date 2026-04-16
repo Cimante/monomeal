@@ -19,16 +19,14 @@ axiosRetry(axios, {
   retryCondition: (error) => axiosRetry.isNetworkOrIdempotentRequestError(error)
 });
 
-export default abstract class Requests {
+export default abstract class API {
   static api = '';
 
   protected static get(path: string): IDefaultResponse {
     const controller = new AbortController();
 
     return {
-      req: axios
-        .get(this.api + path, { signal: controller.signal })
-        .then((res: AxiosResponse) => res),
+      req: axios.get(this.api + path, { signal: controller.signal }).then((res) => res.data),
       cancel: () => controller.abort()
     };
   }
@@ -37,26 +35,26 @@ export default abstract class Requests {
     const controller = new AbortController();
 
     return {
-      req: axios.post(this.api + path, data, config).then((res: AxiosResponse) => res.data),
+      req: axios.post(this.api + path, data, config).then((res) => res.data),
       cancel: () => controller.abort()
     };
   }
 
   protected static put(path: string, data = {}, config = {}) {
     return {
-      req: axios.put(this.api + path, data, config).then((res: AxiosResponse) => res.data)
+      req: axios.put(this.api + path, data, config).then((res) => res.data)
     };
   }
 
   protected static patch(path: string, data = {}, config = {}) {
     return {
-      req: axios.patch(this.api + path, data, config).then((res: AxiosResponse) => res.data)
+      req: axios.patch(this.api + path, data, config).then((res) => res.data)
     };
   }
 
   protected static delete(path: string) {
     return {
-      req: axios.delete(this.api + path).then((res: AxiosResponse) => res.data)
+      req: axios.delete(this.api + path).then((res) => res.data)
     };
   }
 }

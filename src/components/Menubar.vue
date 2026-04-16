@@ -4,14 +4,28 @@ import ChangeTheme from '@/components/ChangeTheme.vue';
 
 const items = [
   {
-    label: 'Home',
-    icon: 'mdi mdi-home',
+    label: 'Главная',
     route: '/'
   },
   {
-    label: 'About',
-    icon: 'mdi mdi-account',
-    route: '/about'
+    label: 'Нутриенты',
+    route: '/nutrients'
+  },
+  {
+    label: 'Ингредиенты',
+    route: '/ingredients'
+  },
+  {
+    label: 'Рецепты',
+    route: '/recipes'
+  },
+  {
+    label: 'Продукты',
+    route: '/products'
+  },
+  {
+    label: 'Пользователи',
+    route: '/users'
   }
 ];
 </script>
@@ -31,7 +45,7 @@ const items = [
           :href="href"
           @click="navigate"
         >
-          <span :class="item.icon"></span>
+          <span :class="item.icon" v-if="item.icon"></span>
           <span>{{ item.label }}</span>
         </a>
       </RouterLink>
@@ -52,6 +66,7 @@ const items = [
   margin: 0.25rem;
   position: sticky;
   top: 0;
+  z-index: 9990;
 
   &__link {
     display: inline-flex;

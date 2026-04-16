@@ -21,5 +21,6 @@ const props = defineProps({
   margin: 0 auto;
   width: 95vw;
   padding-top: 1rem;
+  padding-bottom: 4rem;
 }
 </style>
