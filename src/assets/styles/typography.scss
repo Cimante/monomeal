@@ -1,0 +1,66 @@
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+.b-heading {
+  text-wrap: pretty;
+}
+
+h1.b-heading {
+  @include adaptiveFont(42, 28);
+  font-weight: 500;
+  letter-spacing: -0.08625rem;
+}
+
+h2.b-heading {
+  @include adaptiveFont(36, 24);
+  font-weight: 500;
+  letter-spacing: -0.075rem;
+}
+
+h3.b-heading {
+  @include adaptiveFont(28, 18);
+  font-weight: 430;
+  letter-spacing: -0.06375rem;
+}
+
+h4.b-heading {
+  @include adaptiveFont(22, 14);
+  font-weight: 430;
+  letter-spacing: -0.05rem;
+}
+
+h5.b-heading {
+  @include adaptiveFont(18, 12);
+  font-weight: 430;
+  letter-spacing: -0.04375rem;
+}
+
+h6.b-heading {
+  @include adaptiveFont(14, 12);
+  font-weight: 500;
+  letter-spacing: -0.0375rem;
+}
+
+.b-text {
+  @include adaptiveFont(14, 12);
+  font-weight: 430;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.b-text-mono {
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+
+body .p-button-label {
+  @include adaptiveFont(14, 12);
+  font-weight: 500;
+}

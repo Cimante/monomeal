@@ -1,0 +1,40 @@
+@import './mixins';
+
+@import './fonts';
+@import './animations';
+@import './sensitive';
+@import './link-underline';
+@import './typography';
+
+:root {
+  color-scheme: light dark;
+
+  font-family: 'Haffer vf', Helvetica, Arial, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 430;
+  font-style: normal;
+  line-height: 1.4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --text-dark: hsl(0, 0%, 92%);
+
+  --p-text-color: --text-dark;
+  --p-primary-contrast-color: --text-dark;
+
+  img,
+  picture {
+    filter: brightness(75%);
+  }
+}

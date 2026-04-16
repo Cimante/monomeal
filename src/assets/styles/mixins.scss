@@ -1,0 +1,11 @@
+@mixin adaptiveFont($desktopFontSize, $mobileFontSize) {
+  $widthDesktop: 1920;
+  $widthmodile: 375;
+
+  $addSize: $desktopFontSize - $mobileFontSize;
+  $maxWidth: $widthDesktop - $widthmodile;
+
+  font-size: calc(
+    #{$mobileFontSize + px} + #{$addSize} * ((100vw - #{$widthmodile + px}) / #{$maxWidth})
+  );
+}

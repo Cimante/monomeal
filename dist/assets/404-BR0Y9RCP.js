@@ -1,0 +1,1 @@
+import{_ as o,c as s,b as t,o as a}from"./index-Gv-ouy5e.js";const n={},c={class:"not-found"};function r(d,e){return a(),s("section",c,e[0]||(e[0]=[t("i",{class:"mdi mdi-alert-decagram-outline"},null,-1),t("pre",{class:"title"},"Page not found",-1)]))}const _=o(n,[["render",r],["__scopeId","data-v-644b7156"]]);export{_ as default};

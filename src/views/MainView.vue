@@ -1,0 +1,19 @@
+<script setup lang="ts">
+import MiddlePage from '@/components/MiddlePage.vue';
+import ModalController from '@/components/ModalController.vue';
+import Menubar from '@/components/Menubar.vue';
+</script>
+
+<template>
+  <ModalController />
+  <main class="App">
+    <Menubar />
+    <RouterView v-slot="{ Component }">
+      <MiddlePage :max="982">
+        <Transition name="fade" mode="out-in">
+          <component :is="Component" />
+        </Transition>
+      </MiddlePage>
+    </RouterView>
+  </main>
+</template>

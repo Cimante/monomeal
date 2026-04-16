@@ -1,0 +1,16 @@
+@font-face {
+  font-family: 'Haffer VF';
+  src: url('/fonts/HafferVF.woff2') format('woff-variations');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+.mdi[class*='mdi-'] {
+  font-family: 'Material Design Icons';
+
+  &:before {
+    text-rendering: geometricPrecision;
+    line-height: normal;
+  }
+}
