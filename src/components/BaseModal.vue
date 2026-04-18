@@ -19,7 +19,9 @@ const emit = defineEmits(['close']);
           @click="emit('close')"
         ></Button>
       </div>
-      <slot></slot>
+      <div class="modal__body">
+        <slot></slot>
+      </div>
     </div>
   </div>
 </template>
@@ -46,7 +48,7 @@ const emit = defineEmits(['close']);
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1rem;
   padding: clamp(0.5rem, 2.5vw, 1rem) 0.5rem;
   background-color: var(--p-overlay-modal-background);
   border-radius: var(--p-border-radius-md);
@@ -57,10 +59,12 @@ const emit = defineEmits(['close']);
 
   .modal__header {
     display: flex;
-    align-items: start;
+    align-items: center;
     justify-content: space-between;
     width: 100%;
     padding-left: 0.5rem;
+    gap: 1rem;
+    min-width: 300px;
   }
 
   .modal__title {
@@ -68,6 +72,11 @@ const emit = defineEmits(['close']);
     font-weight: 500;
     @include adaptiveFont(22, 16);
     text-wrap: pretty;
+  }
+
+  .modal__body {
+    width: 100%;
+    padding-left: 0.5rem;
   }
 
   .modal__close {

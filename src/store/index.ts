@@ -1,13 +1,14 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 
-import type { INutrient } from '@/types/Nutrients';
+import type { INutrient } from '@/types/Nutrient';
+import type { IRecipe } from '@/types/Recipe';
 
 import RecipesService from '@/services/Recipes';
 import NutrientsService from '@/services/Nutrients';
 
 export const useStore = defineStore('main', () => {
-  const recipes = ref([]);
+  const recipes = ref<IRecipe[]>([]);
   const nutrients = ref<INutrient[]>([]);
 
   const loadRecipes = async () => {

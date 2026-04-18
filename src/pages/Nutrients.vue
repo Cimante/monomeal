@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { shallowRef, onMounted, computed } from 'vue';
-import { useStore } from '@/store/index';
+import { Divider, Select } from 'primevue';
 
-import DataTable from 'primevue/datatable';
-import Column from 'primevue/column';
-import Select from 'primevue/select';
+import { useStore } from '@/store/index';
+import DataTable from '@/components/DataTable.vue';
 
 const store = useStore();
 const typeFilter = shallowRef('All');
@@ -35,6 +34,29 @@ const options = [
   }
 ];
 
+const dataColumns = [
+  {
+    field: 'name',
+    header: 'Название'
+  },
+  {
+    field: 'description',
+    header: 'Описание'
+  },
+  {
+    field: 'units',
+    header: 'Единицы измерения'
+  },
+  {
+    field: 'daily_rate',
+    header: 'Дневная норма'
+  },
+  {
+    field: 'alias',
+    header: 'Прочие названия'
+  }
+];
+
 onMounted(() => {
   store.loadNutrients();
 });
@@ -50,22 +72,19 @@ const nutrientsFiltered = computed(() => {
 <template>
   <div>
     <h1 class="b-heading">Нутриенты</h1>
-    <br />
-    <Select
-      v-model="typeFilter"
-      :options="options"
-      optionLabel="label"
-      optionValue="value"
-      placeholder="Выбрать раздел"
-    ></Select>
-    <br /><br />
+    <Divider />
 
-    <DataTable :value="nutrientsFiltered" tableStyle="min-width: 50rem">
-      <Column field="name" header="Имя"></Column>
-      <Column field="description" header="Описание"></Column>
-      <Column field="units" header="Единицы измерения"></Column>
-      <Column field="daily_rate" header="Дневная норма"></Column>
-      <Column field="alias" header="Прочие названия"></Column>
+    <DataTable :data="nutrientsFiltered" :columns="dataColumns">
+      <template #header-left>
+        <Select
+          v-model="typeFilter"
+          :options="options"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Выбрать раздел"
+          size="small"
+        ></Select>
+      </template>
     </DataTable>
   </div>
 </template>

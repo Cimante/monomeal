@@ -8,6 +8,7 @@
 
 .mdi[class*='mdi-'] {
   font-family: 'Material Design Icons';
+  line-height: 0;
 
   &:before {
     text-rendering: geometricPrecision;

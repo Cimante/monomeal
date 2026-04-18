@@ -38,3 +38,38 @@ html.dark {
     filter: brightness(75%);
   }
 }
+
+.p-datatable {
+  .datatable-header {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+
+    .right-side {
+      margin-left: auto;
+    }
+  }
+
+  .table-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 1;
+  }
+
+  .p-datatable-tbody tr .table-controls {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.1s ease,
+      visibility 0.1s ease;
+  }
+
+  .p-datatable-tbody tr:hover {
+    background-color: var(--p-surface-hover);
+
+    & .table-controls {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}

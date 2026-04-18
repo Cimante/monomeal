@@ -1,10 +1,16 @@
-import { reactive, computed, readonly } from 'vue';
+import { reactive, computed, readonly, toRefs } from 'vue';
 import type { Component } from 'vue';
 
 export interface Modal {
   id: number;
   component: Component;
   props?: Record<string, unknown>;
+  title?: string;
+}
+
+interface IOpenModal {
+  component: Component;
+  props?: Modal['props'];
   title?: string;
 }
 
@@ -20,20 +26,19 @@ const topModal = computed(() =>
 );
 
 export default function useModalStore() {
-  // const { modals } = toRefs(state);
+  const { modals } = toRefs(state);
 
-  function openModal(component: Component, props: Modal['props'] = {}, title?: string) {
-    state.modals.push({ id: ++id, component, props, title });
+  function openModal({ component, props, title }: IOpenModal) {
+    modals.value.push({ id: ++id, component, props, title });
   }
 
   function closeTopModal() {
     if (state.modals.length > 0) {
-      state.modals.pop();
+      modals.value.pop();
     }
   }
 
   return {
-    // modals: readonly(modals),
     topModal: readonly(topModal),
     openModal,
     closeTopModal

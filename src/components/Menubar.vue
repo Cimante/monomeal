@@ -66,7 +66,7 @@ const items = [
   margin: 0.25rem;
   position: sticky;
   top: 0.25rem;
-  z-index: 9990;
+  z-index: 990;
 
   &__link {
     display: inline-flex;
