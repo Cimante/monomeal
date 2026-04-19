@@ -1,18 +1,36 @@
 <script setup lang="ts">
-import DataTable from 'primevue/datatable';
-import Column from 'primevue/column';
+import { shallowRef, onMounted } from 'vue';
+import { Divider } from 'primevue';
+
+import { useStore } from '@/store/index';
+import DataTable from '@/components/DataTable.vue';
+
+const store = useStore();
+const dataColumns = [
+  {
+    field: 'name',
+    header: 'Название'
+  },
+  {
+    field: 'labels',
+    header: 'Метки'
+  },
+  {
+    field: 'isNew',
+    header: 'Новый'
+  }
+];
+
+onMounted(() => {
+  store.loadIngredients();
+});
 </script>
 
 <template>
-  <div>
+  <section>
     <h1 class="b-heading">Ингредиенты</h1>
-    <br />
+    <Divider />
 
-    <DataTable :value="[]" tableStyle="min-width: 50rem">
-      <Column field="code" header="Code"></Column>
-      <Column field="name" header="Name"></Column>
-      <Column field="category" header="Category"></Column>
-      <Column field="quantity" header="Quantity"></Column>
-    </DataTable>
-  </div>
+    <DataTable :data="store.ingredients" :columns="dataColumns" />
+  </section>
 </template>

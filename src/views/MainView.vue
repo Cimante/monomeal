@@ -9,7 +9,7 @@ import Menubar from '@/components/Menubar.vue';
   <main class="App">
     <Menubar />
     <RouterView v-slot="{ Component }">
-      <MiddlePage :max="982">
+      <MiddlePage :max="1200">
         <Transition name="fade" mode="out-in">
           <component :is="Component" />
         </Transition>

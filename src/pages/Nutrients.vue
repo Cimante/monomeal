@@ -70,7 +70,7 @@ const nutrientsFiltered = computed(() => {
 </script>
 
 <template>
-  <div>
+  <section>
     <h1 class="b-heading">Нутриенты</h1>
     <Divider />
 
@@ -86,5 +86,5 @@ const nutrientsFiltered = computed(() => {
         ></Select>
       </template>
     </DataTable>
-  </div>
+  </section>
 </template>

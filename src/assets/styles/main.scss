@@ -53,7 +53,7 @@ html.dark {
   .table-controls {
     display: flex;
     gap: 0.5rem;
-    flex-shrink: 1;
+    justify-self: end;
   }
 
   .p-datatable-tbody tr .table-controls {

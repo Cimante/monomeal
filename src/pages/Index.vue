@@ -3,7 +3,7 @@ import { Divider } from 'primevue';
 </script>
 
 <template>
-  <div>
+  <section>
     <h1 class="b-heading">Главная</h1>
     <Divider />
 
@@ -22,5 +22,5 @@ import { Divider } from 'primevue';
       <li>Обновлять все рецепты, которые используют данный ингредиент</li>
       <li>Обновлять КБЖУ в рецептах, где ингредиенты изменили свои свойства</li>
     </ul>
-  </div>
+  </section>
 </template>
