@@ -22,6 +22,6 @@ export default class NutrientsService extends API {
   }
 
   static deleteNutrient(id: string) {
-    return this.delete(`/${id}`);
+    return this.delete(`/delete/${id}`);
   }
 }

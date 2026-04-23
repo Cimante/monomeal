@@ -59,7 +59,7 @@ const restoreHandler = () => {
         id="description"
         type="text"
         v-model="state.description"
-        rows="5"
+        rows="20"
         fluid
         style="resize: none"
       />

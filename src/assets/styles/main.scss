@@ -73,3 +73,14 @@ html.dark {
     }
   }
 }
+
+body {
+  .p-dialog-content {
+    padding: 0 2rem 1.5rem 1.25rem;
+  }
+
+  .p-dialog-footer {
+    @extend .p-dialog-content;
+    padding-bottom: 1.25rem;
+  }
+}

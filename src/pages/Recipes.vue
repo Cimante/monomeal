@@ -3,7 +3,7 @@ import { onMounted } from 'vue';
 import { Divider } from 'primevue';
 
 import useModalStore from '@/composables/useModalStore';
-import { useStore } from '@/store/index';
+import { useStore } from '@/store/recipeStore';
 import DataTable from '@/components/DataTable.vue';
 import CreateRecipe from '@/components/dialogs/CreateRecipe.vue';
 

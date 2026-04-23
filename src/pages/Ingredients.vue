@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { shallowRef, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import { Divider } from 'primevue';
 
-import { useStore } from '@/store/index';
+import { useStore } from '@/store/ingredientStore';
 import DataTable from '@/components/DataTable.vue';
 
 const store = useStore();

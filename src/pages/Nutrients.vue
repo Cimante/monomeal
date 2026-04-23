@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, onMounted, computed } from 'vue';
 import { Divider, Select } from 'primevue';
-import { useToast } from 'primevue';
+import { useToast, useConfirm } from 'primevue';
 
 import type { INutrient } from '@/types/Nutrient';
 
@@ -14,6 +14,7 @@ import DataTable from '@/components/DataTable.vue';
 const store = useStore();
 const modalStore = useModalStore();
 const toast = useToast();
+const confirm = useConfirm();
 
 const typeFilter = shallowRef('All');
 const options = [
@@ -83,9 +84,36 @@ const handleAdd = () => {
     title: 'Создание нутриента',
     component: NutrientDialog,
     props: {
-      onCancel: handleCancel
+      onCancel: handleCancel,
+      onApply: (payload: INutrient) => {
+        createNutrient(payload);
+        modalStore.closeTopModal();
+      }
     }
   });
+};
+
+const createNutrient = (payload: INutrient) => {
+  NutrientsService.createNutrient(payload)
+    .then(() => {
+      toast.add({
+        severity: 'success',
+        summary: 'Успешно',
+        detail: 'Нутриент создан',
+        life: 4000
+      });
+    })
+    .then(() => {
+      store.loadNutrients();
+    })
+    .catch(() => {
+      toast.add({
+        severity: 'error',
+        summary: 'Ошибка',
+        detail: 'Нутриент не создан',
+        life: 4000
+      });
+    });
 };
 
 const handleEdit = (payload: INutrient) => {
@@ -101,10 +129,6 @@ const handleEdit = (payload: INutrient) => {
       }
     }
   });
-};
-
-const handleCancel = () => {
-  modalStore.closeTopModal();
 };
 
 const updateNutrient = (payload: INutrient) => {
@@ -140,6 +164,55 @@ const updateNutrient = (payload: INutrient) => {
       });
     });
 };
+
+const handleDelete = (payload: INutrient) => {
+  confirm.require({
+    message: 'Вы действительно хотите удалить нутриент?',
+    header: 'Подтверждение',
+    icon: 'mdi mdi-alert-circle',
+    rejectLabel: 'Отмена',
+    rejectProps: {
+      label: 'Отмена',
+      severity: 'secondary'
+    },
+    acceptProps: {
+      label: 'Удалить',
+      severity: 'danger'
+    },
+    accept: () => {
+      const id = payload._id;
+      if (id) deleteNutrient(id);
+    },
+    reject: () => {}
+  });
+};
+
+const deleteNutrient = (id: string) => {
+  NutrientsService.deleteNutrient(id)
+    .then(() => {
+      toast.add({
+        severity: 'success',
+        summary: 'Успешно',
+        detail: 'Нутриент удален',
+        life: 4000
+      });
+    })
+    .then(() => {
+      store.removeNutrient(id);
+    })
+    .catch(() => {
+      toast.add({
+        severity: 'error',
+        summary: 'Ошибка',
+        detail: 'Нутриент не удален',
+        life: 4000
+      });
+    });
+};
+
+const handleCancel = () => {
+  modalStore.closeTopModal();
+};
 </script>
 
 <template>
@@ -147,7 +220,13 @@ const updateNutrient = (payload: INutrient) => {
     <h1 class="b-heading">Нутриенты</h1>
     <Divider />
 
-    <DataTable :data="nutrientsFiltered" :columns="dataColumns" @add="handleAdd" @edit="handleEdit">
+    <DataTable
+      :data="nutrientsFiltered"
+      :columns="dataColumns"
+      @add="handleAdd"
+      @edit="handleEdit"
+      @delete="handleDelete"
+    >
       <template #header-left>
         <Select
           v-model="typeFilter"

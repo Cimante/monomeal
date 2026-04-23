@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Toast } from 'primevue';
+import { Toast, ConfirmDialog } from 'primevue';
 
 import MiddlePage from '@/components/MiddlePage.vue';
 import ModalController from '@/components/ModalController.vue';
@@ -8,6 +8,7 @@ import Menubar from '@/components/Menubar.vue';
 
 <template>
   <Toast position="bottom-center" />
+  <ConfirmDialog></ConfirmDialog>
   <ModalController />
   <main class="App">
     <Menubar />

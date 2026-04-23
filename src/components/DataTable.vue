@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { watch } from 'vue';
 import { DataTable, Column, Button } from 'primevue';
 
 const props = defineProps<{
@@ -35,6 +34,7 @@ const emit = defineEmits(['edit', 'delete', 'add']);
       :key="`${col.field}=${col.field}`"
       :field="col.field"
       :header="col.header"
+      sortable
     ></Column>
     <Column>
       <template #body="slotProps">

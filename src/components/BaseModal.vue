@@ -56,6 +56,7 @@ const emit = defineEmits(['close']);
   box-shadow: 0 0 1rem rgba(12, 12, 16, 0.1);
   width: clamp(300px, 95vw, 600px);
   max-width: 95vw;
+  max-height: 95vh;
   pointer-events: all;
 
   .modal__header {
@@ -65,7 +66,6 @@ const emit = defineEmits(['close']);
     width: 100%;
     padding-left: 0.5rem;
     gap: 1rem;
-    // min-width: 300px;
   }
 
   .modal__title {
@@ -77,6 +77,8 @@ const emit = defineEmits(['close']);
 
   .modal__body {
     width: 100%;
+    min-height: 0;
+    overflow: scroll;
   }
 
   .modal__close {
@@ -88,5 +90,10 @@ html.dark {
   .modal {
     box-shadow: 0 0 1rem rgba(12, 12, 16, 0.5);
   }
+}
+
+body:has(.modal__container),
+body:has(.modal__overlay) {
+  overflow: hidden;
 }
 </style>
