@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import router from './router';
 
+import ToastService from 'primevue/toastservice';
 import PrimeVue from 'primevue/config';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
@@ -39,5 +40,6 @@ app.use(PrimeVue, {
     }
   }
 });
+app.use(ToastService);
 
 router.isReady().then(() => app.mount('#app'));

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue';
 import { DataTable, Column, Button } from 'primevue';
 
 const props = defineProps<{
@@ -36,21 +37,21 @@ const emit = defineEmits(['edit', 'delete', 'add']);
       :header="col.header"
     ></Column>
     <Column>
-      <template #body>
+      <template #body="slotProps">
         <div class="table-controls">
           <Button
             size="small"
             label="Изменить"
             severity="warn"
             icon="mdi mdi-text-box-edit-outline"
-            @click="emit('edit')"
+            @click="emit('edit', slotProps.data)"
           ></Button>
           <Button
             size="small"
             label="Удалить"
             severity="danger"
             icon="mdi mdi-close"
-            @click="emit('delete')"
+            @click="emit('delete', slotProps.data)"
           ></Button>
         </div>
       </template>

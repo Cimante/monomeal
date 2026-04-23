@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { Toast } from 'primevue';
+
 import MiddlePage from '@/components/MiddlePage.vue';
 import ModalController from '@/components/ModalController.vue';
 import Menubar from '@/components/Menubar.vue';
 </script>
 
 <template>
+  <Toast position="bottom-center" />
   <ModalController />
   <main class="App">
     <Menubar />

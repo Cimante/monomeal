@@ -3,16 +3,16 @@ import API from './API';
 export default class IngredientsService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/ingredients';
 
-  static getIngredients() {
-    return this.get('/');
+  static getIngredients(smarty = false) {
+    return this.get('/', smarty);
   }
 
-  static getIngredientsByName(name = '') {
-    return this.get(`/?name=${name}`);
+  static getIngredientsByName(name = '', smarty = false) {
+    return this.get(`/?name=${name}`, smarty);
   }
 
-  static getIngredientById(id: string) {
-    return this.get(`/id/${id}`);
+  static getIngredientById(id: string, smarty = false) {
+    return this.get(`/id/${id}`, smarty);
   }
 
   static createIngredient(data: Record<string, string>) {
@@ -20,6 +20,7 @@ export default class IngredientsService extends API {
   }
 
   static updateIngredient(id: string, data: Record<string, string>) {
+    // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, data);
   }
 

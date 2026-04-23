@@ -3,12 +3,12 @@ import API from './API';
 export default class RecipesService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/recipes';
 
-  static getRecipes() {
-    return this.get('/');
+  static getRecipes(smarty = false) {
+    return this.get('/', smarty);
   }
 
-  static getRecipeById(id: string) {
-    return this.get(`/${id}`);
+  static getRecipeById(id: string, smarty = false) {
+    return this.get(`/${id}`, smarty);
   }
 
   static createRecipe(data: Record<string, string>) {
@@ -16,6 +16,7 @@ export default class RecipesService extends API {
   }
 
   static updateRecipe(id: string, data: Record<string, string>) {
+    // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, data);
   }
 

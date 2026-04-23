@@ -1,13 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import useModalStore from '@/composables/useModalStore';
 import BaseModal from '@/components/BaseModal.vue';
 
 const { topModal, closeTopModal } = useModalStore();
-
-// const topModal = computed(() =>
-//   modals.value.length > 0 ? modals.value[modals.value.length - 1] : null
-// );
 </script>
 
 <template>

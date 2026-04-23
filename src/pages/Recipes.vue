@@ -28,7 +28,7 @@ const dataColumns = [
   },
   {
     field: 'labels',
-    header: 'Мметки'
+    header: 'Метки'
   }
 ];
 

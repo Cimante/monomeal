@@ -54,6 +54,7 @@ const emit = defineEmits(['close']);
   border-radius: var(--p-border-radius-md);
   border: 1px solid var(--p-overlay-modal-border-color);
   box-shadow: 0 0 1rem rgba(12, 12, 16, 0.1);
+  width: clamp(300px, 95vw, 600px);
   max-width: 95vw;
   pointer-events: all;
 
@@ -64,7 +65,7 @@ const emit = defineEmits(['close']);
     width: 100%;
     padding-left: 0.5rem;
     gap: 1rem;
-    min-width: 300px;
+    // min-width: 300px;
   }
 
   .modal__title {
@@ -76,7 +77,6 @@ const emit = defineEmits(['close']);
 
   .modal__body {
     width: 100%;
-    padding-left: 0.5rem;
   }
 
   .modal__close {

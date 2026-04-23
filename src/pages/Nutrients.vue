@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { shallowRef, onMounted, computed } from 'vue';
 import { Divider, Select } from 'primevue';
+import { useToast } from 'primevue';
 
-import { useStore } from '@/store/index';
+import type { INutrient } from '@/types/Nutrient';
+
+import { useStore } from '@/store/nutrientStore';
+import NutrientsService from '@/services/Nutrients';
+import useModalStore from '@/composables/useModalStore';
+import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 
 const store = useStore();
+const modalStore = useModalStore();
+const toast = useToast();
+
 const typeFilter = shallowRef('All');
 const options = [
   {
@@ -62,11 +71,75 @@ onMounted(() => {
 });
 
 const nutrientsFiltered = computed(() => {
+  if (store.nutrients.length === 0) return [];
   if (typeFilter.value !== 'All') {
     return store.nutrients.filter((nutrient) => nutrient.type === typeFilter.value);
   }
   return store.nutrients;
 });
+
+const handleAdd = () => {
+  modalStore.openModal({
+    title: 'Создание нутриента',
+    component: NutrientDialog,
+    props: {
+      onCancel: handleCancel
+    }
+  });
+};
+
+const handleEdit = (payload: INutrient) => {
+  modalStore.openModal({
+    title: 'Редактирование нутриента',
+    component: NutrientDialog,
+    props: {
+      init: payload,
+      onCancel: handleCancel,
+      onApply: (payload: INutrient) => {
+        updateNutrient(payload);
+        modalStore.closeTopModal();
+      }
+    }
+  });
+};
+
+const handleCancel = () => {
+  modalStore.closeTopModal();
+};
+
+const updateNutrient = (payload: INutrient) => {
+  const { _id, ...data } = payload;
+  if (!_id) {
+    toast.add({
+      severity: 'error',
+      summary: 'Ошибка',
+      detail: 'Нет ID нутриента',
+      life: 4000
+    });
+    return;
+  }
+
+  NutrientsService.updateNutrient(_id, data)
+    .then((res) => {
+      store.replaceNutrient(res.data);
+    })
+    .then(() => {
+      toast.add({
+        severity: 'success',
+        summary: 'Успешно',
+        detail: 'Нутриент обновлен',
+        life: 4000
+      });
+    })
+    .catch(() => {
+      toast.add({
+        severity: 'error',
+        summary: 'Ошибка',
+        detail: 'Нутриент не обновлен',
+        life: 4000
+      });
+    });
+};
 </script>
 
 <template>
@@ -74,7 +147,7 @@ const nutrientsFiltered = computed(() => {
     <h1 class="b-heading">Нутриенты</h1>
     <Divider />
 
-    <DataTable :data="nutrientsFiltered" :columns="dataColumns">
+    <DataTable :data="nutrientsFiltered" :columns="dataColumns" @add="handleAdd" @edit="handleEdit">
       <template #header-left>
         <Select
           v-model="typeFilter"
