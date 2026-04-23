@@ -50,10 +50,6 @@ const dataColumns = [
     header: 'Название'
   },
   {
-    field: 'description',
-    header: 'Описание'
-  },
-  {
     field: 'units',
     header: 'Единицы измерения'
   },

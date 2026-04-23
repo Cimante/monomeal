@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { INutrient } from '@/types/Nutrient';
 import { reactive } from 'vue';
-import { InputText, Textarea, IftaLabel, Select, InputNumber, Button } from 'primevue';
+import { InputText, IftaLabel, Select, InputNumber, Button } from 'primevue';
+import Editor from '@/components/Editor.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -53,17 +54,9 @@ const restoreHandler = () => {
       <label for="name">Название</label>
       <InputText id="name" type="text" v-model="state.name" fluid />
     </IftaLabel>
-    <IftaLabel class="form-item">
-      <label for="description">Описание</label>
-      <Textarea
-        id="description"
-        type="text"
-        v-model="state.description"
-        rows="20"
-        fluid
-        style="resize: none"
-      />
-    </IftaLabel>
+    <section class="form-item">
+      <Editor v-model="state.description" />
+    </section>
     <IftaLabel class="form-item">
       <Select
         id="type"
