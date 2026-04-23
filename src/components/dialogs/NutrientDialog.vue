@@ -68,14 +68,18 @@ const restoreHandler = () => {
       />
       <label for="type">Тип</label>
     </IftaLabel>
-    <IftaLabel class="form-item">
-      <label for="units">Единицы измерения</label>
-      <InputText id="units" type="text" v-model="state.units" fluid />
-    </IftaLabel>
-    <IftaLabel class="form-item">
-      <InputNumber id="daily_rate" v-model="state.daily_rate" :min="0" fluid />
-      <label for="daily_rate">Дневная норма</label>
-    </IftaLabel>
+
+    <div class="form-row">
+      <IftaLabel class="form-item">
+        <InputNumber id="daily_rate" v-model="state.daily_rate" :min="0" fluid />
+        <label for="daily_rate">Дневная норма</label>
+      </IftaLabel>
+      <IftaLabel class="form-item">
+        <label for="units">Единицы измерения</label>
+        <InputText id="units" type="text" v-model="state.units" fluid />
+      </IftaLabel>
+    </div>
+
     <IftaLabel class="form-item">
       <label for="alias">Прочие названия</label>
       <InputText id="alias" type="text" v-model="state.alias" fluid />
@@ -112,6 +116,16 @@ const restoreHandler = () => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+
+  .form-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: stretch;
+
+    .form-item {
+      flex: 1;
+    }
+  }
 
   .form-footer {
     display: flex;
