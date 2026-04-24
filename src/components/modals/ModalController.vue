@@ -31,7 +31,7 @@ const { topModal, closeTopModal } = useModalStore();
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: color-mix(in srgb, var(--p-overlay-modal-background), transparent 50%);
+  background-color: var(--p-mask-background);
   backdrop-filter: blur(1px);
   z-index: 1000;
 }

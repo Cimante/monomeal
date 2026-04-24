@@ -9,7 +9,8 @@ import {
   Button,
   ToggleButton,
   DataTable,
-  Column
+  Column,
+  Divider
 } from 'primevue';
 
 import { useStore } from '@/store/nutrientStore';
@@ -109,6 +110,9 @@ const applyHandler = () => {
       <InputText id="labels" type="text" v-model="state.labels" fluid />
     </IftaLabel>
     <section class="form-item nutrients-table">
+      <Divider />
+      <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
+      <br />
       <DataTable :value="nutrientsList" size="small">
         <Column field="name" header="Название"></Column>
         <Column field="amount" header="Количество">

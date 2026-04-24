@@ -71,7 +71,13 @@ const restoreHandler = () => {
 
     <div class="form-row">
       <IftaLabel class="form-item">
-        <InputNumber id="daily_rate" v-model="state.daily_rate" :min="0" fluid />
+        <InputNumber
+          id="daily_rate"
+          v-model="state.daily_rate"
+          :min="0"
+          :maxFractionDigits="2"
+          fluid
+        />
         <label for="daily_rate">Дневная норма</label>
       </IftaLabel>
       <IftaLabel class="form-item">
