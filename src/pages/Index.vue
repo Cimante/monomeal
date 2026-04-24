@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Divider } from 'primevue';
+import TagList from '@/components/TagList.vue';
 </script>
 
 <template>
@@ -13,7 +14,7 @@ import { Divider } from 'primevue';
         <span>Перенести окна создания и редактирования</span>
         <ul>
           <li><del>Нутриентов</del></li>
-          <li>Ингредиентов</li>
+          <li><del>Ингредиентов</del></li>
           <li>Рецептов</li>
         </ul>
       </li>
@@ -24,7 +25,11 @@ import { Divider } from 'primevue';
       <li>
         Прикрутить loading state везде, где я обращаюсь к API. Пока БД локальная - этого не заметно.
       </li>
-      <li>Разная дневная норма нутриентов: фиксированная, "не менее", "не более", на кг веса</li>
+      <li>Прикрутить состояние пустой таблицы</li>
+      <li>
+        Разная дневная норма нутриентов: фиксированная, "не менее", "не более", на кг веса, "обычная
+        / для спортсмена / для беременной"
+      </li>
       <li><del>Компонент поиска с debounce</del></li>
     </ul>
 
