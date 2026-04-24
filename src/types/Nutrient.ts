@@ -1,5 +1,5 @@
 export interface INutrient {
-  _id?: string;
+  _id: string;
   type: 'macro' | 'amino' | 'lipid_vit' | 'aqua_vit' | 'minerals';
   name: string;
   description: string;

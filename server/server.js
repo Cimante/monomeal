@@ -212,7 +212,7 @@ app.get('/api/ingredients/', async (req, res) => {
   }
 });
 
-app.get('/api/ingredients/id/:id', async (req, res) => {
+app.get('/api/ingredients/:id', async (req, res) => {
   try {
     const ingredient = await collections.ingredients.findOne({
       _id: new ObjectId(req.params.id)
@@ -250,6 +250,7 @@ app.patch('/api/ingredients/:id', async (req, res) => {
         { ...value, _id: new ObjectId(String(value._id)) }
       ])
     );
+    if (req.body._id) delete req.body._id;
     const ingredient = await collections.ingredients.findOneAndUpdate(
       { _id: new ObjectId(req.params.id) },
       { $set: req.body },
@@ -262,33 +263,10 @@ app.patch('/api/ingredients/:id', async (req, res) => {
   }
 });
 
-// adds initial data for ingredient
-const addIngredientMockData = async (name) => {
-  try {
-    const nutrients = await collections.nutrients.find({}).toArray();
-
-    const localNutrients = nutrients.reduce((acc, nutrient) => {
-      acc[nutrient.name] = { amount: 0, _id: new ObjectId(String(nutrient._id)) };
-      return acc;
-    }, {});
-
-    return {
-      name,
-      description: '',
-      labels: [],
-      nutrients: localNutrients,
-      isNew: true
-    };
-  } catch (err) {
-    console.log(err);
-  }
-};
-
 app.post('/api/ingredients/new', async (req, res) => {
   let resultId;
   try {
-    const data = await addIngredientMockData(req.body.name);
-    const result = await collections.ingredients.insertOne(data);
+    const result = await collections.ingredients.insertOne(req.body);
     resultId = result.insertedId;
     res.send(resultId).status(200);
   } catch (err) {

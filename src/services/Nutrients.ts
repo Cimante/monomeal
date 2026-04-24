@@ -16,7 +16,7 @@ export default class NutrientsService extends API {
     return this.post('/new', payload);
   }
 
-  static updateNutrient(id: string, payload: INutrient) {
+  static updateNutrient(id: string, payload: Omit<INutrient, '_id'>) {
     // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, payload);
   }

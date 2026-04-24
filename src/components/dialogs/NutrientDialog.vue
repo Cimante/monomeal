@@ -49,7 +49,7 @@ const restoreHandler = () => {
 </script>
 
 <template>
-  <section class="NutrientDialog">
+  <section class="NutrientDialog form-modal">
     <IftaLabel class="form-item">
       <label for="name">Название</label>
       <InputText id="name" type="text" v-model="state.name" fluid />
@@ -112,7 +112,7 @@ const restoreHandler = () => {
 </template>
 
 <style lang="scss">
-.NutrientDialog {
+.form-modal {
   display: flex;
   flex-direction: column;
   gap: 1rem;

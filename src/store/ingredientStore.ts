@@ -20,5 +20,9 @@ export const useStore = defineStore('ingredients', () => {
     });
   };
 
-  return { ingredients, loadIngredients, replaceIngredient };
+  const removeIngredient = (id: string) => {
+    ingredients.value = ingredients.value.filter((n) => n._id !== id);
+  };
+
+  return { ingredients, loadIngredients, replaceIngredient, removeIngredient };
 });

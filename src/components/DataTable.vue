@@ -10,7 +10,7 @@ const emit = defineEmits(['edit', 'delete', 'add']);
 </script>
 
 <template>
-  <DataTable :value="props.data" tableStyle="min-width: 50rem">
+  <DataTable class="Data-table" :value="props.data" tableStyle="min-width: 50rem">
     <template #header>
       <div class="datatable-header">
         <div class="left-side">
@@ -58,3 +58,45 @@ const emit = defineEmits(['edit', 'delete', 'add']);
     </Column>
   </DataTable>
 </template>
+
+<style lang="scss">
+.Data-table.p-datatable {
+  .datatable-header {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+
+    .right-side {
+      margin-left: auto;
+    }
+
+    .right-side,
+    .left-side {
+      align-self: center;
+    }
+  }
+
+  .table-controls {
+    display: flex;
+    gap: 0.5rem;
+    justify-self: end;
+  }
+
+  .p-datatable-tbody tr .table-controls {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.1s ease,
+      visibility 0.1s ease;
+  }
+
+  .p-datatable-tbody tr:hover {
+    background-color: var(--p-surface-hover);
+
+    & .table-controls {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+</style>

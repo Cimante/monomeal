@@ -16,6 +16,8 @@ const update = useDebounceFn((event: Event) => {
       <InputIcon class="mdi mdi-magnify" />
       <InputText id="search" @input="update" />
     </IconField>
-    <label for="search">Поиск</label>
+    <label for="search">
+      <slot name="title">Поиск</slot>
+    </label>
   </IftaLabel>
 </template>

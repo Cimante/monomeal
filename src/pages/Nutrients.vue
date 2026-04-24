@@ -82,15 +82,14 @@ const handleAdd = () => {
     props: {
       onCancel: handleCancel,
       onApply: (payload: INutrient) => {
-        createNutrient(payload);
-        modalStore.closeTopModal();
+        createNutrient(payload).then(() => modalStore.closeTopModal());
       }
     }
   });
 };
 
-const createNutrient = (payload: INutrient) => {
-  NutrientsService.createNutrient(payload)
+const createNutrient = async (payload: INutrient): Promise<void> => {
+  return NutrientsService.createNutrient(payload)
     .then(() => {
       toast.add({
         severity: 'success',
@@ -120,14 +119,13 @@ const handleEdit = (payload: INutrient) => {
       init: payload,
       onCancel: handleCancel,
       onApply: (payload: INutrient) => {
-        updateNutrient(payload);
-        modalStore.closeTopModal();
+        updateNutrient(payload).then(() => modalStore.closeTopModal());
       }
     }
   });
 };
 
-const updateNutrient = (payload: INutrient) => {
+const updateNutrient = async (payload: INutrient): Promise<void> => {
   const { _id, ...data } = payload;
   if (!_id) {
     toast.add({
@@ -136,10 +134,10 @@ const updateNutrient = (payload: INutrient) => {
       detail: 'Нет ID нутриента',
       life: 4000
     });
-    return;
+    return Promise.reject();
   }
 
-  NutrientsService.updateNutrient(_id, data)
+  return NutrientsService.updateNutrient(_id, data)
     .then((res) => {
       store.replaceNutrient(res.data);
     })
