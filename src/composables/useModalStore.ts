@@ -6,13 +6,10 @@ export interface Modal {
   component: Component;
   props?: Record<string, unknown>;
   title?: string;
+  width?: number;
 }
 
-interface IOpenModal {
-  component: Component;
-  props?: Modal['props'];
-  title?: string;
-}
+type TOpenModal = Omit<Modal, 'id'>;
 
 const state = reactive<{
   modals: Modal[];
@@ -28,8 +25,8 @@ const topModal = computed(() =>
 export default function useModalStore() {
   const { modals } = toRefs(state);
 
-  function openModal({ component, props, title }: IOpenModal) {
-    modals.value.push({ id: ++id, component, props, title });
+  function openModal({ component, props, title, width }: TOpenModal) {
+    modals.value.push({ id: ++id, component, props, title, width });
   }
 
   function closeTopModal() {

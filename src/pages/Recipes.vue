@@ -5,7 +5,8 @@ import { Divider } from 'primevue';
 import useModalStore from '@/composables/useModalStore';
 import { useStore } from '@/store/recipeStore';
 import DataTable from '@/components/DataTable.vue';
-import CreateRecipe from '@/components/dialogs/CreateRecipe.vue';
+import RecipeDialog from '@/components/dialogs/RecipeDialog.vue';
+import AppliedIngredients from '@/components/AppliedIngredients.vue';
 
 const store = useStore();
 const modalStore = useModalStore();
@@ -38,7 +39,7 @@ onMounted(() => {
 
 const handleAdd = () => {
   modalStore.openModal({
-    component: CreateRecipe,
+    component: RecipeDialog,
     title: 'Создание рецепта'
   });
 };
@@ -48,6 +49,8 @@ const handleAdd = () => {
   <div>
     <h1 class="b-heading">Рецепты</h1>
     <Divider />
+
+    <AppliedIngredients />
 
     <DataTable :data="store.recipes" :columns="dataColumns" @add="handleAdd" />
   </div>

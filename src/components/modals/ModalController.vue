@@ -16,6 +16,7 @@ const { topModal, closeTopModal } = useModalStore();
         :key="topModal.id"
         :z-index="1000"
         :title="topModal.title"
+        :width="topModal.width"
         @close="closeTopModal"
       >
         <component :is="topModal.component" v-bind="topModal.props" />

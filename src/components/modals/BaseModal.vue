@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { Button } from 'primevue';
-defineProps<{ title?: string }>();
+const props = withDefaults(
+  defineProps<{
+    title?: string;
+    width?: number;
+  }>(),
+  {
+    width: 600
+  }
+);
 
 const emit = defineEmits(['close']);
 </script>
 
 <template>
   <div class="modal__container">
-    <div class="modal">
+    <div class="modal" :style="{ width: `min(95vw, ${props.width}px)` }">
       <div class="modal__header">
-        <span class="modal__title">{{ title }}</span>
+        <span class="modal__title">{{ props.title }}</span>
         <Button
           class="modal__close"
           severity="secondary"
@@ -54,8 +62,6 @@ const emit = defineEmits(['close']);
   border-radius: var(--p-border-radius-md);
   border: 1px solid var(--p-overlay-modal-border-color);
   box-shadow: 0 0 1rem rgba(12, 12, 16, 0.1);
-  width: clamp(300px, 95vw, 600px);
-  max-width: 95vw;
   max-height: 95vh;
   pointer-events: all;
 
