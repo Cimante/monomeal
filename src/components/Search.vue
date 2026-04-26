@@ -16,14 +16,14 @@ const clear = () => {
   query.value = '';
 };
 
-defineExpose({ clear });
+defineExpose({ query, clear });
 </script>
 
 <template>
   <IftaLabel>
     <IconField>
       <InputIcon class="mdi mdi-magnify" />
-      <InputText v-model="query" id="search" @input="update" />
+      <InputText v-model="query" id="search" @input="update" fluid />
     </IconField>
     <label for="search">
       <slot name="title">Поиск</slot>

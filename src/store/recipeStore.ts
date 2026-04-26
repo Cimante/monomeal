@@ -21,5 +21,9 @@ export const useStore = defineStore('recipes', () => {
     });
   };
 
-  return { recipes, loadRecipes, replaceRecipe };
+  const removeRecipe = (id: string) => {
+    recipes.value = recipes.value.filter((r) => r._id !== id);
+  };
+
+  return { recipes, loadRecipes, replaceRecipe, removeRecipe };
 });

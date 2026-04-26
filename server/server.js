@@ -275,6 +275,33 @@ app.post('/api/ingredients/new', async (req, res) => {
   }
 });
 
+// Создаёт новый ингредиент только с именем. Нужен при создании рецепта.
+app.put('/api/ingredients/new-empty', async (req, res) => {
+  try {
+    const nutrients = await collections.nutrients.find({}).toArray();
+    const nutrientsMap = nutrients.reduce((acc, curr) => {
+      acc[curr.name] = {
+        amount: 0,
+        _id: curr._id
+      };
+      return acc;
+    }, {});
+
+    const ingredient = {
+      name: req.body.name,
+      description: '',
+      labels: [],
+      nutrients: nutrientsMap,
+      isNew: true
+    };
+    const result = await collections.ingredients.insertOne(ingredient);
+    res.send(result.insertedId).status(200);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
 app.delete('/api/ingredients/:id', async (req, res) => {
   try {
     await collections.ingredients.deleteOne({

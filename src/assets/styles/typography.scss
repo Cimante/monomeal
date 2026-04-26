@@ -53,6 +53,20 @@ h6.b-heading {
   font-weight: 430;
   line-height: 1.4;
   text-wrap: balance;
+
+  &--secondary {
+    color: var(--p-button-text-secondary-color);
+  }
+
+  &--nullish {
+    @extend .b-text--secondary;
+    display: inline-block;
+    margin: 0 auto;
+  }
+
+  &--small {
+    @include adaptiveFont(12, 10);
+  }
 }
 
 .b-text-mono {

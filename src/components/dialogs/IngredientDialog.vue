@@ -68,7 +68,6 @@ onBeforeMount(async () => {
   restoreNutrientsAmount();
 });
 
-// Склеиваем данные и отправляем наверх
 const applyHandler = () => {
   const nutrients = nutrientsList.reduce(
     (acc: IIngredient['nutrients'], curr: TNutrientListItem) => {
@@ -88,41 +87,45 @@ const applyHandler = () => {
 
 <template>
   <section class="IngredientDialog form-modal">
-    <div class="form-row">
-      <IftaLabel class="form-item row-75">
-        <label for="name">Название</label>
-        <InputText id="name" type="text" v-model="state.name" fluid />
-      </IftaLabel>
-      <div class="form-item row-25">
-        <ToggleButton
-          class="toggle-btn"
-          v-model="state.isNew"
-          onLabel="Новый"
-          offLabel="Заполнен"
-        />
+    <div class="form-col">
+      <div class="form-row">
+        <IftaLabel class="form-item row-75">
+          <label for="name">Название</label>
+          <InputText id="name" type="text" v-model="state.name" fluid />
+        </IftaLabel>
+        <div class="form-item row-25">
+          <ToggleButton
+            class="toggle-btn"
+            v-model="state.isNew"
+            onLabel="Новый"
+            offLabel="Заполнен"
+          />
+        </div>
       </div>
+      <section class="form-item">
+        <Editor v-model="state.description" />
+      </section>
+      <IftaLabel class="form-item">
+        <label for="labels">Метки</label>
+        <InputText id="labels" type="text" v-model="state.labels" fluid />
+      </IftaLabel>
+      <section class="form-item nutrients-table">
+        <Divider />
+        <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
+        <br />
+        <DataTable :value="nutrientsList" size="small">
+          <Column field="name" header="Название"></Column>
+          <Column field="amount" header="Количество">
+            <template #body="slotProps">
+              <InputNumber type="number" v-model="slotProps.data.amount" :min="0" />
+              <span>&nbsp;{{ slotProps.data.units }}</span>
+            </template>
+          </Column>
+        </DataTable>
+      </section>
     </div>
-    <section class="form-item">
-      <Editor v-model="state.description" />
-    </section>
-    <IftaLabel class="form-item">
-      <label for="labels">Метки</label>
-      <InputText id="labels" type="text" v-model="state.labels" fluid />
-    </IftaLabel>
-    <section class="form-item nutrients-table">
-      <Divider />
-      <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
-      <br />
-      <DataTable :value="nutrientsList" size="small">
-        <Column field="name" header="Название"></Column>
-        <Column field="amount" header="Количество">
-          <template #body="slotProps">
-            <InputNumber type="number" v-model="slotProps.data.amount" :min="0" />
-            <span>&nbsp;{{ slotProps.data.units }}</span>
-          </template>
-        </Column>
-      </DataTable>
-    </section>
+
+    <Divider></Divider>
     <section class="form-footer">
       <Button
         v-if="props.init"
@@ -147,18 +150,6 @@ const applyHandler = () => {
 
 <style lang="scss">
 .form-modal {
-  .form-row {
-    .form-item {
-      &.row-75 {
-        flex-basis: 75%;
-      }
-
-      &.row-25 {
-        flex-basis: 25%;
-      }
-    }
-  }
-
   .toggle-btn {
     width: 100%;
     height: 100%;

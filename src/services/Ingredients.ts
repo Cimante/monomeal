@@ -20,6 +20,10 @@ export default class IngredientsService extends API {
     return this.post('/new', data);
   }
 
+  static createEmptyIngredient(name: string) {
+    return this.put('/new-empty', { name });
+  }
+
   static updateIngredient(id: string, data: IIngredient) {
     // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, data);

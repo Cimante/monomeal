@@ -15,7 +15,7 @@ import TagList from '@/components/TagList.vue';
         <ul>
           <li><del>Нутриентов</del></li>
           <li><del>Ингредиентов</del></li>
-          <li>Рецептов</li>
+          <li><del>Рецептов</del></li>
         </ul>
       </li>
       <li>
@@ -31,6 +31,7 @@ import TagList from '@/components/TagList.vue';
         / для спортсмена / для беременной"
       </li>
       <li><del>Компонент поиска с debounce</del></li>
+      <li>Добавить базовый шаблон модального окна</li>
     </ul>
 
     <br />
@@ -40,6 +41,10 @@ import TagList from '@/components/TagList.vue';
       <li>Обновлять все рецепты, которые используют данный ингредиент;</li>
       <li>Обновлять КБЖУ в рецептах, где ингредиенты изменили свои свойства;</li>
       <li>Добавить коллекцию Labels/Tags. Использовать её везде, где можно указать ярлыки;</li>
+      <li>
+        Разобраться с багом при редактировании и получении рецептов. (server.js:125:55, :125:66,
+        :104:18)
+      </li>
     </ul>
   </section>
 </template>
