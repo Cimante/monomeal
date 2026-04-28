@@ -37,8 +37,21 @@ const dataColumns = [
   }
 ];
 
+const loadRecipes = () => {
+  store.loadRecipes({
+    onError: (err) => {
+      toast.add({
+        severity: 'error',
+        summary: 'Ошибка',
+        detail: err.message,
+        life: 4000
+      });
+    }
+  });
+};
+
 onMounted(() => {
-  store.loadRecipes();
+  loadRecipes();
 });
 
 const handleAdd = () => {
@@ -65,9 +78,7 @@ const createRecipe = async (payload: IRecipe) => {
         life: 3000
       });
     })
-    .then(() => {
-      store.loadRecipes();
-    })
+    .then(loadRecipes)
     .catch((e) => {
       toast.add({
         severity: 'error',
@@ -98,6 +109,9 @@ const updateRecipe = async (payload: IRecipe) => {
   if (!_id) return Promise.reject('Recipe has no ID');
 
   return RecipesService.updateRecipe(_id, data)
+    .then((res) => {
+      store.replaceRecipe(res.data);
+    })
     .then(() => {
       toast.add({
         severity: 'success',
@@ -170,6 +184,7 @@ const deleteRecipe = (id: string) => {
     <DataTable
       :data="store.recipes"
       :columns="dataColumns"
+      :loading="store.loadingState"
       @add="handleAdd"
       @edit="handleEdit"
       @delete="handleDelete"

@@ -69,6 +69,11 @@ body {
 }
 
 .form-modal {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 
@@ -76,6 +81,18 @@ body {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .form-container {
+    display: flex;
+  }
+
+  .col-left {
+    flex-basis: 55%;
+  }
+
+  .col-right {
+    flex-basis: 45%;
   }
 
   .form-row {

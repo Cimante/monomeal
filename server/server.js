@@ -100,7 +100,7 @@ app.delete('/api/nutrients/delete/:id', async (req, res) => {
 // adds nutrients document to recipes ingredients
 const recipeNutrients = async (recipe) => {
   const exactIngredientsIds = recipe.appliedIngredients
-    .map((i) => i.id)
+    .map((i) => i._id)
     .map((id) => new ObjectId(String(id)));
 
   const ingredients = await collections.ingredients

@@ -1,14 +1,23 @@
+import type { IIngredient } from '@/types/Ingredient';
+import type { TLoadingCallbacks } from '@/types/Callbacks';
+
 import { defineStore } from 'pinia';
 import { shallowRef } from 'vue';
-
-import type { IIngredient } from '@/types/Ingredient';
 import IngredientsService from '@/services/Ingredients';
 
 export const useStore = defineStore('ingredients', () => {
   const ingredients = shallowRef<IIngredient[]>([]);
+  const loadingState = shallowRef<boolean>(false);
 
-  const loadIngredients = async () => {
-    await IngredientsService.getIngredients().then((res) => (ingredients.value = res.data));
+  const loadIngredients = async ({ onSuccess, onError }: TLoadingCallbacks<IIngredient> = {}) => {
+    loadingState.value = true;
+    await IngredientsService.getIngredients()
+      .then((res) => {
+        ingredients.value = res.data;
+        onSuccess?.(ingredients.value);
+      })
+      .catch((err) => onError?.(err))
+      .finally(() => (loadingState.value = false));
   };
 
   const replaceIngredient = (updatedIngredient: IIngredient) => {
@@ -24,5 +33,5 @@ export const useStore = defineStore('ingredients', () => {
     ingredients.value = ingredients.value.filter((n) => n._id !== id);
   };
 
-  return { ingredients, loadIngredients, replaceIngredient, removeIngredient };
+  return { ingredients, loadingState, loadIngredients, replaceIngredient, removeIngredient };
 });

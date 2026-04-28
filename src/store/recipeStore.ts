@@ -1,18 +1,29 @@
+import type { IRecipe } from '@/types/Recipe';
+import type { TLoadingCallbacks } from '@/types/Callbacks';
+
 import { defineStore } from 'pinia';
 import { shallowRef } from 'vue';
-
-import type { IRecipe } from '@/types/Recipe';
-
 import RecipesService from '@/services/Recipes';
 
 export const useStore = defineStore('recipes', () => {
   const recipes = shallowRef<IRecipe[]>([]);
+  const loadingState = shallowRef<boolean>(false);
 
-  const loadRecipes = async () => {
-    await RecipesService.getRecipes().then((res) => (recipes.value = res.data));
+  const loadRecipes = async ({ onSuccess, onError }: TLoadingCallbacks<IRecipe> = {}) => {
+    loadingState.value = true;
+    await RecipesService.getRecipes()
+      .then((res) => {
+        recipes.value = res.data;
+        onSuccess?.(res.data);
+      })
+      .catch((err) => {
+        onError?.(err);
+      })
+      .finally(() => (loadingState.value = false));
   };
 
   const replaceRecipe = (updatedRecipe: IRecipe) => {
+    if (!recipes.value) return;
     recipes.value = recipes.value.map((r) => {
       if (r._id === updatedRecipe._id) {
         return updatedRecipe;
@@ -22,8 +33,9 @@ export const useStore = defineStore('recipes', () => {
   };
 
   const removeRecipe = (id: string) => {
+    if (!recipes.value) return;
     recipes.value = recipes.value.filter((r) => r._id !== id);
   };
 
-  return { recipes, loadRecipes, replaceRecipe, removeRecipe };
+  return { recipes, loadingState, loadRecipes, replaceRecipe, removeRecipe };
 });

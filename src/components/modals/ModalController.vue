@@ -33,7 +33,7 @@ const { topModal, closeTopModal } = useModalStore();
   width: 100%;
   height: 100%;
   background-color: var(--p-mask-background);
-  backdrop-filter: blur(1px);
+  backdrop-filter: blur(2px);
   z-index: 1000;
 }
 </style>

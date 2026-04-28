@@ -62,6 +62,8 @@ h6.b-heading {
     @extend .b-text--secondary;
     display: inline-block;
     margin: 0 auto;
+    text-align: center;
+    width: 100%;
   }
 
   &--small {

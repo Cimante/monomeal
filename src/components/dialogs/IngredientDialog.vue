@@ -10,7 +10,8 @@ import {
   ToggleButton,
   DataTable,
   Column,
-  Divider
+  Divider,
+  ScrollPanel
 } from 'primevue';
 
 import { useStore } from '@/store/nutrientStore';
@@ -87,45 +88,58 @@ const applyHandler = () => {
 
 <template>
   <section class="IngredientDialog form-modal">
-    <div class="form-col">
-      <div class="form-row">
-        <IftaLabel class="form-item row-75">
-          <label for="name">Название</label>
-          <InputText id="name" type="text" v-model="state.name" fluid />
-        </IftaLabel>
-        <div class="form-item row-25">
-          <ToggleButton
-            class="toggle-btn"
-            v-model="state.isNew"
-            onLabel="Новый"
-            offLabel="Заполнен"
-          />
+    <div class="form-container">
+      <div class="form-col col-left">
+        <div class="form-col">
+          <div class="form-row">
+            <IftaLabel class="form-item row-75">
+              <label for="name">Название</label>
+              <InputText id="name" type="text" v-model="state.name" fluid />
+            </IftaLabel>
+            <div class="form-item row-25">
+              <ToggleButton
+                class="toggle-btn"
+                v-model="state.isNew"
+                onLabel="Новый"
+                offLabel="Заполнен"
+              />
+            </div>
+          </div>
+          <section class="form-item">
+            <Editor v-model="state.description" />
+          </section>
+          <IftaLabel class="form-item">
+            <label for="labels">Метки</label>
+            <InputText id="labels" type="text" v-model="state.labels" fluid />
+          </IftaLabel>
         </div>
       </div>
-      <section class="form-item">
-        <Editor v-model="state.description" />
-      </section>
-      <IftaLabel class="form-item">
-        <label for="labels">Метки</label>
-        <InputText id="labels" type="text" v-model="state.labels" fluid />
-      </IftaLabel>
-      <section class="form-item nutrients-table">
-        <Divider />
-        <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
-        <br />
-        <DataTable :value="nutrientsList" size="small">
-          <Column field="name" header="Название"></Column>
-          <Column field="amount" header="Количество">
-            <template #body="slotProps">
-              <InputNumber type="number" v-model="slotProps.data.amount" :min="0" />
-              <span>&nbsp;{{ slotProps.data.units }}</span>
-            </template>
-          </Column>
-        </DataTable>
-      </section>
+      <Divider layout="vertical" />
+      <div class="form-col col-right">
+        <section class="form-item nutrients-table">
+          <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
+          <Divider />
+          <ScrollPanel style="height: 420px">
+            <DataTable :value="nutrientsList" size="small">
+              <Column field="name" header="Название"></Column>
+              <Column field="amount" header="Количество">
+                <template #body="slotProps">
+                  <InputNumber
+                    type="number"
+                    v-model="slotProps.data.amount"
+                    :min="0"
+                    :maxFractionDigits="2"
+                  />
+                  <span>&nbsp;{{ slotProps.data.units }}</span>
+                </template>
+              </Column>
+            </DataTable>
+          </ScrollPanel>
+        </section>
+      </div>
     </div>
 
-    <Divider></Divider>
+    <Divider />
     <section class="form-footer">
       <Button
         v-if="props.init"
@@ -155,10 +169,11 @@ const applyHandler = () => {
     height: 100%;
   }
 
-  .nutrients-table {
-    position: relative;
-    height: 280px;
-    overflow-y: scroll;
-  }
+  // .nutrients-table {
+  //   position: relative;
+  //   min-height: 0;
+  //   height: 100%;
+  //   overflow-y: scroll;
+  // }
 }
 </style>

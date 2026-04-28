@@ -107,7 +107,6 @@ onBeforeMount(() => {
       <Divider layout="vertical" />
       <div class="form-col col-right">
         <AppliedIngredients ref="ingredientList" :init="state.appliedIngredients" />
-        <pre>{{ state }}</pre>
       </div>
     </div>
 
@@ -137,18 +136,6 @@ onBeforeMount(() => {
 
 <style lang="scss">
 .RecipeDialog {
-  .form-container {
-    display: flex;
-  }
-
-  .col-left {
-    flex-basis: 55%;
-  }
-
-  .col-right {
-    flex-basis: 45%;
-  }
-
   .difficulty-btns {
     height: 100%;
   }

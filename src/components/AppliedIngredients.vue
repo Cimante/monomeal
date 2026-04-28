@@ -5,6 +5,7 @@ import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
 import { Listbox, DataTable, Column, Button, InputNumber } from 'primevue';
 import IngredientsService from '@/services/Ingredients';
 import Search from '@/components/Search.vue';
+import createTemporalId from '@/ext/temporalId';
 
 type TLocalIngredient = TAppliedIngredient & {
   _temporalId: number;
@@ -40,7 +41,7 @@ const searchHandler = (query: string) => {
 const applyHandler = (item: TAppliedIngredient) => {
   const ingredient: TLocalIngredient = {
     ...item,
-    _temporalId: Date.now()
+    _temporalId: createTemporalId()
   };
 
   list.value.push(ingredient);
@@ -49,7 +50,7 @@ const applyHandler = (item: TAppliedIngredient) => {
 };
 
 const changeListboxKey = () => {
-  listboxKey.value = Math.random();
+  listboxKey.value = createTemporalId();
 };
 
 const removeIngredientHandler = (item: TLocalIngredient) => {
@@ -75,9 +76,9 @@ const loadInitialList = () => {
   if (props.init.length > 0) {
     list.value = props.init.map((i) => {
       return {
-        ...i,
-        _temporalId: Date.now(),
-        amount: 0
+        _temporalId: createTemporalId(),
+        // amount: 0,
+        ...i
       };
     });
   }
@@ -130,7 +131,7 @@ defineExpose({ getList });
 
     <Transition name="fade" mode="out-in">
       <DataTable v-if="list.length" class="ingredients-table" :value="list" size="small">
-        <Column field="name" header="Название" style="width: 45%"></Column>
+        <Column field="name" header="Название" style="width: 45%"> </Column>
         <Column field="amount" header="Количество, гр.">
           <template #body="slotProps">
             <InputNumber size="small" v-model="slotProps.data.amount" :min="0" />

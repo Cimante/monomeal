@@ -43,6 +43,8 @@ const handleAdd = () => {
   modalStore.openModal({
     title: 'Добавление ингредиента',
     component: IngredientDialog,
+    width: 960,
+    // height: 640,
     props: {
       onCancel: handleCancel,
       onApply: (payload: IIngredient) => {
@@ -77,6 +79,7 @@ const handleEdit = (payload: IIngredient) => {
   modalStore.openModal({
     title: 'Редактирование ингредиента',
     component: IngredientDialog,
+    width: 960,
     props: {
       init: payload,
       onCancel: handleCancel,
@@ -102,13 +105,15 @@ const updateIngredient = async (payload: IIngredient): Promise<void> => {
 
   return IngredientsService.updateIngredient(_id, data)
     .then((res) => {
+      store.replaceIngredient(res.data);
+    })
+    .then(() => {
       toast.add({
         severity: 'success',
         summary: 'Успешно',
         detail: 'Ингредиент обновлен',
         life: 4000
       });
-      store.replaceIngredient(res.data);
     })
     .catch((err) => {
       toast.add({
@@ -176,6 +181,7 @@ const handleCancel = () => {
     <DataTable
       :data="store.ingredients"
       :columns="dataColumns"
+      :loading="store.loadingState"
       @add="handleAdd"
       @edit="handleEdit"
       @delete="handleDelete"

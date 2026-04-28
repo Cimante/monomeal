@@ -2,15 +2,21 @@
 import { DataTable, Column, Button } from 'primevue';
 
 const props = defineProps<{
-  data: Array<unknown>;
+  data: Array<unknown> | null;
   columns: Record<'field' | 'header', string>[];
+  loading?: boolean;
 }>();
 
 const emit = defineEmits(['edit', 'delete', 'add']);
 </script>
 
 <template>
-  <DataTable class="Data-table" :value="props.data" tableStyle="min-width: 50rem">
+  <DataTable
+    class="Data-table"
+    :value="props.data"
+    :loading="props.loading"
+    tableStyle="min-width: 50rem"
+  >
     <template #header>
       <div class="datatable-header">
         <div class="left-side">
@@ -28,6 +34,9 @@ const emit = defineEmits(['edit', 'delete', 'add']);
           </slot>
         </div>
       </div>
+    </template>
+    <template #empty>
+      <p class="b-text--nullish">Нет данных</p>
     </template>
     <Column
       v-for="col in props.columns"

@@ -63,8 +63,21 @@ const dataColumns = [
   }
 ];
 
+const loadNutrients = () => {
+  store.loadNutrients({
+    onError: (err) => {
+      toast.add({
+        severity: 'error',
+        summary: 'Ошибка',
+        detail: err.message,
+        life: 4000
+      });
+    }
+  });
+};
+
 onMounted(() => {
-  store.loadNutrients();
+  loadNutrients();
 });
 
 const nutrientsFiltered = computed(() => {
@@ -98,9 +111,7 @@ const createNutrient = async (payload: INutrient): Promise<void> => {
         life: 4000
       });
     })
-    .then(() => {
-      store.loadNutrients();
-    })
+    .then(loadNutrients)
     .catch(() => {
       toast.add({
         severity: 'error',
@@ -212,11 +223,14 @@ const handleCancel = () => {
 <template>
   <section>
     <h1 class="b-heading">Нутриенты</h1>
+    <p>Здесь будет выводится список всех нутриентов</p>
+    <p>Пока что дневные нормы расчитаны на 88 кг, как бодибилдеру, и/или по минимальной границе.</p>
     <Divider />
 
     <DataTable
       :data="nutrientsFiltered"
       :columns="dataColumns"
+      :loading="store.loadingState"
       @add="handleAdd"
       @edit="handleEdit"
       @delete="handleDelete"
