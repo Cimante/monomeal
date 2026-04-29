@@ -5,10 +5,10 @@ import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
 import { Listbox, DataTable, Column, Button, InputNumber } from 'primevue';
 import IngredientsService from '@/services/Ingredients';
 import Search from '@/components/Search.vue';
-import createTemporalId from '@/ext/temporalId';
+import { v4 as uuidv4 } from 'uuid';
 
 type TLocalIngredient = TAppliedIngredient & {
-  _temporalId: number;
+  _temporalId: string;
 };
 
 const props = defineProps({
@@ -21,7 +21,7 @@ const props = defineProps({
 const list = ref<TLocalIngredient[]>([]);
 const searchResults = ref<IIngredient[]>([]);
 const searchBar = useTemplateRef('searchBar');
-const listboxKey = ref(Math.random());
+const listboxKey = ref<string>(uuidv4());
 const isDataLoaded = shallowRef(false);
 
 const searchHandler = (query: string) => {
@@ -41,7 +41,7 @@ const searchHandler = (query: string) => {
 const applyHandler = (item: TAppliedIngredient) => {
   const ingredient: TLocalIngredient = {
     ...item,
-    _temporalId: createTemporalId()
+    _temporalId: uuidv4()
   };
 
   list.value.push(ingredient);
@@ -50,7 +50,7 @@ const applyHandler = (item: TAppliedIngredient) => {
 };
 
 const changeListboxKey = () => {
-  listboxKey.value = createTemporalId();
+  listboxKey.value = uuidv4();
 };
 
 const removeIngredientHandler = (item: TLocalIngredient) => {
@@ -76,7 +76,7 @@ const loadInitialList = () => {
   if (props.init.length > 0) {
     list.value = props.init.map((i) => {
       return {
-        _temporalId: createTemporalId(),
+        _temporalId: uuidv4(),
         // amount: 0,
         ...i
       };
