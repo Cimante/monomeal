@@ -1,37 +1,19 @@
 <script setup lang="ts">
 import { Menubar } from 'primevue';
+import type { MenuItem } from 'primevue/menuitem';
+import { getRoutesByPath } from '@/router/routes.ts';
 import ChangeTheme from '@/components/ChangeTheme.vue';
 
-const items = [
-  {
-    label: 'Главная',
-    route: '/'
-  },
-  {
-    label: 'Нутриенты',
-    route: '/nutrients'
-  },
-  {
-    label: 'Ингредиенты',
-    route: '/ingredients'
-  },
-  {
-    label: 'Рецепты',
-    route: '/recipes'
-  },
-  {
-    label: 'Продукты',
-    route: '/products'
-  },
-  {
-    label: 'Пользователи',
-    route: '/users'
-  }
-];
+const newItems: MenuItem[] = getRoutesByPath('/').map((route): MenuItem => {
+  return {
+    label: route.meta && route.meta.title ? String(route.meta.title) : '???',
+    route: route.path.length > 1 ? route.path : '/'
+  };
+});
 </script>
 
 <template>
-  <Menubar :model="items" class="Menubar">
+  <Menubar :model="newItems" class="Menubar">
     <template #item="{ item }">
       <RouterLink
         v-if="item.route"
