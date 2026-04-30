@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
   sodium: {
     type: Number,
-    default: 0
+    required: true
   },
   potassium: {
     type: Number,
-    default: 0
+    required: true
   }
 });
 
@@ -17,7 +17,7 @@ const props = defineProps({
  * ratio > 1 && ratio < 2 -> moderate
  * ratio > 2 -> good
  */
-const ratio = ref(props.potassium / props.sodium);
+const ratio = computed(() => props.potassium / props.sodium);
 
 const num = new Intl.NumberFormat('ru-RU', {
   style: 'decimal',

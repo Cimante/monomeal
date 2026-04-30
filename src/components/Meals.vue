@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IIngredient } from '@/types/Ingredient';
 
-import { shallowRef, reactive } from 'vue';
+import { shallowRef, reactive, useTemplateRef } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import { Listbox, IftaLabel, InputNumber, Button, Divider } from 'primevue';
 import { v4 as uuidv4 } from 'uuid';
@@ -22,8 +22,13 @@ const newItem = reactive<TNewItem>({
   name: '',
   amount: 0
 });
+const search = useTemplateRef('search');
 
 const searchHandler = (query: string) => {
+  if (query.length === 0) {
+    searchResultsReset();
+    return;
+  }
   IngredientsService.getIngredientsByName(query).then((res) => (searchResults.value = res.data));
 };
 
@@ -32,6 +37,12 @@ const selectHandler = (item: IIngredient) => {
   newItem.name = item.name;
   newItem.amount = 0;
 
+  if (search.value) search.value.query = item.name;
+  searchResults.value = [];
+  listboxKey.value = uuidv4();
+};
+
+const searchResultsReset = () => {
   searchResults.value = [];
   listboxKey.value = uuidv4();
 };
@@ -39,6 +50,7 @@ const selectHandler = (item: IIngredient) => {
 const add = () => {
   storage.value.push({ ...newItem });
   newItemReset();
+  if (search.value) search.value.clear();
 };
 
 const newItemReset = () => {
@@ -49,10 +61,13 @@ const newItemReset = () => {
 
 const reset = () => {
   storage.value = [];
-  newItemReset();
+  resetSearch();
+};
 
-  listboxKey.value = uuidv4();
-  searchResults.value = [];
+const resetSearch = () => {
+  if (search.value) search.value.clear();
+  searchResultsReset();
+  newItemReset();
 };
 </script>
 
@@ -60,7 +75,7 @@ const reset = () => {
   <section class="Meals">
     <div class="form">
       <div class="search-container">
-        <Search @request="searchHandler">
+        <Search ref="search" @request="searchHandler">
           <template #title>Поиск по названию</template>
         </Search>
 
@@ -82,22 +97,47 @@ const reset = () => {
         label="Добавить"
         icon="mdi mdi-plus-circle-outline"
         severity="success"
+        raised
         @click="add"
       ></Button>
-      <Button label="Сбросить" icon="mdi mdi-restore" severity="danger" @click="reset"></Button>
+      <Button
+        severity="danger"
+        icon="mdi mdi-restore"
+        label="Сбросить поиск"
+        variant="text"
+        raised
+        @click="resetSearch"
+      ></Button>
     </div>
 
     <div>
       <p v-if="newItem.name">{{ newItem.name }}</p>
       <p class="b-text--secondary" v-else>Не выбрано</p>
     </div>
-
+    <Divider />
     <section class="appliedList">
-      <Divider />
       <h5 class="b-heading">В списке:</h5>
-      <div v-for="item in storage" :key="item._id">
-        <span>{{ item.name }} - {{ item.amount }} гр.</span>
-      </div>
+      <TransitionGroup name="fade">
+        <div class="appliedItem" v-for="item in storage" :key="item._id">
+          <Button
+            icon="mdi mdi-close"
+            severity="secondary"
+            rounded
+            size="small"
+            @click="storage.splice(storage.indexOf(item), 1)"
+          ></Button>
+          <span class="item-name">{{ item.name }} – {{ item.amount }} г</span>
+        </div>
+      </TransitionGroup>
+      <br />
+      <Button
+        label="Очистить список"
+        icon="mdi mdi-trash-can"
+        severity="danger"
+        variant="text"
+        raised
+        @click="reset"
+      ></Button>
     </section>
   </section>
 </template>
@@ -123,6 +163,24 @@ const reset = () => {
     left: 0;
     z-index: 1;
     width: 100%;
+  }
+
+  .appliedList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 32rem;
+
+    .appliedItem {
+      display: flex;
+      align-items: start;
+      gap: 0.5rem;
+
+      .item-name {
+        display: inline-block;
+        margin-top: 5px;
+      }
+    }
   }
 }
 </style>

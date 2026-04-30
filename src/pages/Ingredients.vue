@@ -36,7 +36,11 @@ onMounted(() => {
 });
 
 const searchHandler = (query: string) => {
-  IngredientsService.getIngredientsByName(query).then((res) => (store.ingredients = res.data));
+  const promise =
+    query.length === 0
+      ? IngredientsService.getIngredients()
+      : IngredientsService.getIngredientsByName(query);
+  promise.then((res) => (store.ingredients = res.data));
 };
 
 const handleAdd = () => {
@@ -44,7 +48,6 @@ const handleAdd = () => {
     title: 'Добавление ингредиента',
     component: IngredientDialog,
     width: 960,
-    // height: 640,
     props: {
       onCancel: handleCancel,
       onApply: (payload: IIngredient) => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, ref, onMounted } from 'vue';
+import { watch, ref, onMounted, computed } from 'vue';
 import { useStore } from '@/store/ingredientStore';
 import { useLocalStorage } from '@vueuse/core';
 import { Divider } from 'primevue';
@@ -31,6 +31,11 @@ const balances = ref({
   creatine: 0,
   bcaa: 0
 });
+
+const electrolytes = computed(() => ({
+  sodium: profile.value['Натрий']?.amount || 0,
+  potassium: profile.value['Калий']?.amount || 0
+}));
 
 const calculate = (list: TNewItem[]) => {
   profile.value = list.reduce((acc: TNutrients, curr: TNewItem) => {
@@ -103,10 +108,7 @@ const formatter = (num: number) => format.format(num);
             {{ formatter(balances.bcaa) }} мг
           </li>
           <li>
-            <sodiumPotassium
-              :sodium="profile['Натрий']?.amount"
-              :potassium="profile['Калий']?.amount"
-            />
+            <sodiumPotassium :sodium="electrolytes.sodium" :potassium="electrolytes.potassium" />
           </li>
         </ul>
       </div>
@@ -120,7 +122,6 @@ const formatter = (num: number) => format.format(num);
   .NutrientList {
     margin: 0 auto;
     columns: 3;
-    // column-rule: 3px solid red;
     column-gap: 4rem;
 
     ul {
