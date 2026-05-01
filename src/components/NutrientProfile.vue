@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { watch, ref, onMounted, computed } from 'vue';
-import { useStore } from '@/store/ingredientStore';
+import { useStore as ingredientStore } from '@/store/ingredientStore';
+import { useStore as nutrientStore } from '@/store/nutrientStore';
 import { useLocalStorage } from '@vueuse/core';
 import { Divider } from 'primevue';
 
 import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
+import Meter from '@/components/meters/Meter.vue';
 
 type TNewItem = {
   _id: string;
@@ -19,10 +21,12 @@ type TNutrients = {
   };
 };
 
-const store = useStore();
+const iStore = ingredientStore();
+const nStore = nutrientStore();
 
 onMounted(() => {
-  store.loadIngredients();
+  iStore.loadIngredients();
+  nStore.loadNutrients();
 });
 
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
@@ -40,7 +44,7 @@ const electrolytes = computed(() => ({
 const calculate = (list: TNewItem[]) => {
   profile.value = list.reduce((acc: TNutrients, curr: TNewItem) => {
     const multiplier = curr.amount / 100;
-    const targetIngredient = store.ingredients.find((i) => i._id === curr._id);
+    const targetIngredient = iStore.ingredients.find((i) => i._id === curr._id);
 
     if (targetIngredient) {
       Object.keys(targetIngredient.nutrients).forEach((nutrient) => {
@@ -72,7 +76,7 @@ const calcBalances = () => {
     profile.value['Валин']?.amount;
 };
 
-watch([storage, () => store.ingredients], ([list, _]) => calculate(list), {
+watch([storage, () => iStore.ingredients], ([list, _]) => calculate(list), {
   immediate: true,
   deep: true
 });
@@ -84,50 +88,60 @@ const format = new Intl.NumberFormat('ru-RU', {
 });
 
 const formatter = (num: number) => format.format(num);
+
+const getDailyRates = computed(() => {
+  return Object.entries(nStore.nutrients).reduce((acc: Record<string, number>, [idx, data]) => {
+    acc[data.name] = Number(data.daily_rate);
+    return acc;
+  }, {});
+});
 </script>
 
 <template>
   <section class="NutrientProfile">
+    <h4 class="b-heading">Основные:</h4>
+    <br />
     <div v-if="Object.keys(profile).length > 0" class="NutrientList">
-      <ul>
-        <li v-for="nutrient in Object.keys(profile)" :key="nutrient">
-          <span class="b-text--secondary">{{ nutrient }}:</span>
-          {{ formatter(profile[nutrient].amount) }}
-        </li>
-      </ul>
-      <Divider />
-      <div>
-        <h5 class="b-heading">Производные:</h5>
-        <ul>
-          <li>
-            <span class="b-text--secondary">Креатин:</span>
-            {{ formatter(balances.creatine) }} мг
-          </li>
-          <li>
-            <span class="b-text--secondary">BCAA:</span>
-            {{ formatter(balances.bcaa) }} мг
-          </li>
-          <li>
-            <sodiumPotassium :sodium="electrolytes.sodium" :potassium="electrolytes.potassium" />
-          </li>
-        </ul>
+      <div v-for="nutrient in Object.keys(profile)" :key="nutrient">
+        <Meter :min="0" :max="getDailyRates[nutrient] ?? 0" :value="profile[nutrient].amount">
+          <template #title>
+            <span class="b-text--secondary">{{ nutrient }}:&nbsp;</span>
+            <span>{{ formatter(profile[nutrient].amount) }}</span>
+          </template>
+        </Meter>
       </div>
     </div>
+
     <p v-else class="b-text--nullish">Нет данных</p>
+    <Divider />
+    <div style="width: 30%">
+      <h4 class="b-heading">Производные:</h4>
+      <ul>
+        <li>
+          <span class="b-text--secondary">Креатин:</span>
+          {{ formatter(balances.creatine) }} мг
+        </li>
+        <li>
+          <span class="b-text--secondary">BCAA:</span>
+          {{ formatter(balances.bcaa) }} мг
+        </li>
+        <li>
+          <sodiumPotassium :sodium="electrolytes.sodium" :potassium="electrolytes.potassium" />
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
 <style lang="scss">
 .NutrientProfile {
   .NutrientList {
-    margin: 0 auto;
+    width: 100%;
     columns: 3;
-    column-gap: 4rem;
+    column-gap: 1.5rem;
 
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    > div {
+      margin-bottom: 0.5rem;
     }
   }
 }

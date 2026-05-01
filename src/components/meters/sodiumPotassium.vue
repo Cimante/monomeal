@@ -31,17 +31,15 @@ const num = new Intl.NumberFormat('ru-RU', {
     <span class="b-text--secondary">Натриево-калиевый баланс:</span>
     <span v-if="props.sodium > 0 && props.potassium > 0">&nbsp;1:{{ num.format(ratio || 0) }}</span>
     <span v-else>&nbsp;N/A</span>
-    <div class="ratio-meter">
-      <div
-        class="meter-indicator"
-        :class="{
-          good: ratio > 2,
-          moderate: ratio > 1 && ratio < 2,
-          danger: ratio < 1
-        }"
-        :style="{ width: Math.max(0, Math.min(100, ratio * 50)) + '%' }"
-      ></div>
-    </div>
+    <div
+      class="ratio-meter"
+      :class="{
+        good: ratio > 2,
+        moderate: ratio > 1 && ratio < 2,
+        danger: ratio < 1
+      }"
+      :style="{ '--width': Math.max(0, Math.min(100, ratio * 50)) + '%' }"
+    ></div>
   </section>
 </template>
 
@@ -54,22 +52,26 @@ const num = new Intl.NumberFormat('ru-RU', {
   background: var(--p-button-secondary-background);
   border-radius: var(--p-border-radius-sm);
 
-  .meter-indicator {
-    border-radius: var(--p-border-radius-sm);
+  &.good {
+    background-color: var(--p-button-success-background);
+  }
+
+  &.moderate {
+    background-color: var(--p-button-warn-background);
+  }
+
+  &.danger {
+    background-color: var(--p-button-danger-background);
+  }
+
+  &::after {
+    content: '';
     position: absolute;
+    top: 0;
+    left: 0;
     height: 100%;
-
-    &.good {
-      background-color: var(--p-button-success-background);
-    }
-
-    &.moderate {
-      background-color: var(--p-button-warn-background);
-    }
-
-    &.danger {
-      background-color: var(--p-button-danger-background);
-    }
+    width: var(--width);
+    border-radius: var(--p-border-radius-sm);
   }
 }
 </style>
