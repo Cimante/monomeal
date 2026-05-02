@@ -21,7 +21,8 @@ const scale = computed(() => {
   if (props.max < props.min) {
     throw new Error('Неверный диапазон значений');
   }
-  return ((props.value - props.min) * 100) / props.max - props.min;
+  const value = ((props.value - props.min) * 100) / props.max - props.min;
+  return Math.max(0, Math.min(100, value));
 });
 </script>
 
@@ -31,9 +32,9 @@ const scale = computed(() => {
       <div class="Meter__title">
         <slot name="title"></slot>
       </div>
-      <div class="Meter__value">{{ scale.toFixed(0) }}%</div>
+      <div class="Meter__value">{{ (scale || 0).toFixed(0) }}%</div>
     </div>
-    <div class="Meter__scale" :style="{ '--value': Math.max(0, Math.min(100, scale)) + '%' }"></div>
+    <div class="Meter__scale" :style="{ '--value': scale + '%' }"></div>
   </section>
 </template>
 

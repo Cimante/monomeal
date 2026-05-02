@@ -48,19 +48,19 @@ const num = new Intl.NumberFormat('ru-RU', {
   width: 100%;
   display: flex;
   position: relative;
-  height: 0.25rem;
+  height: 2px;
   background: var(--p-button-secondary-background);
   border-radius: var(--p-border-radius-sm);
 
-  &.good {
+  &.good::after {
     background-color: var(--p-button-success-background);
   }
 
-  &.moderate {
+  &.moderate::after {
     background-color: var(--p-button-warn-background);
   }
 
-  &.danger {
+  &.danger::after {
     background-color: var(--p-button-danger-background);
   }
 

@@ -15,5 +15,13 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  build: {
+    target: 'esnext',
+    minify: true,
+    cssCodeSplit: true
+  },
+  preview: {
+    port: 1478
   }
 });

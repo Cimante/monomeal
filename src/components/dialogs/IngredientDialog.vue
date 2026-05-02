@@ -119,7 +119,7 @@ const applyHandler = () => {
         <section class="form-item nutrients-table">
           <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
           <Divider />
-          <ScrollPanel style="height: 420px">
+          <ScrollPanel style="height: 428px">
             <DataTable :value="nutrientsList" size="small">
               <Column field="name" header="Название"></Column>
               <Column field="amount" header="Количество">
@@ -156,24 +156,21 @@ const applyHandler = () => {
         class="p-button-secondary"
         severity="secondary"
         @click="emit('cancel')"
-      />
+      ></Button>
       <Button label="Сохранить" class="p-button-success" severity="success" @click="applyHandler" />
     </section>
   </section>
 </template>
 
 <style lang="scss">
-.form-modal {
+.IngredientDialog.form-modal {
   .toggle-btn {
     width: 100%;
     height: 100%;
   }
 
-  // .nutrients-table {
-  //   position: relative;
-  //   min-height: 0;
-  //   height: 100%;
-  //   overflow-y: scroll;
-  // }
+  .form-container {
+    padding-top: 3px;
+  }
 }
 </style>
