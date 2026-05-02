@@ -23,7 +23,7 @@ defineExpose({ query, clear });
   <IftaLabel>
     <IconField>
       <InputIcon class="mdi mdi-magnify" />
-      <InputText v-model="query" id="search" @input="update" fluid />
+      <InputText v-model="query" id="search" @input="update" fluid autocomplete="off" />
     </IconField>
     <label for="search">
       <slot name="title">Поиск</slot>

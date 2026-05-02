@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { IIngredient } from '@/types/Ingredient';
 
-import { shallowRef, reactive, useTemplateRef } from 'vue';
+import { shallowRef, reactive, useTemplateRef, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import { Listbox, IftaLabel, InputNumber, Button, Divider } from 'primevue';
-import { v4 as uuidv4 } from 'uuid';
 import IngredientsService from '@/services/Ingredients';
 import Search from '@/components/Search.vue';
 
@@ -16,7 +15,8 @@ type TNewItem = {
 
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
 const searchResults = shallowRef<IIngredient[]>([]);
-const listboxKey = shallowRef<string>(uuidv4());
+const isResultsVisible = shallowRef(false);
+const visibilityTimeout = shallowRef<ReturnType<typeof setTimeout> | null>(null);
 const newItem = reactive<TNewItem>({
   _id: '',
   name: '',
@@ -39,12 +39,12 @@ const selectHandler = (item: IIngredient) => {
 
   if (search.value) search.value.query = item.name;
   searchResults.value = [];
-  listboxKey.value = uuidv4();
 };
 
 const searchResultsReset = () => {
-  searchResults.value = [];
-  listboxKey.value = uuidv4();
+  isResultsVisible.value = false;
+  if (visibilityTimeout.value) clearTimeout(visibilityTimeout.value);
+  visibilityTimeout.value = setTimeout(() => (searchResults.value = []), 300);
 };
 
 const add = () => {
@@ -69,25 +69,34 @@ const resetSearch = () => {
   searchResultsReset();
   newItemReset();
 };
+
+watch(searchResults, (results) => {
+  if (results.length > 0) {
+    if (visibilityTimeout.value) clearTimeout(visibilityTimeout.value);
+    visibilityTimeout.value = setTimeout(() => (isResultsVisible.value = true), 300);
+  }
+});
 </script>
 
 <template>
   <section class="Meals">
     <div class="form">
       <div class="search-container">
-        <Search ref="search" @request="searchHandler">
+        <Search ref="search" @request="searchHandler" style="width: 320px">
           <template #title>Поиск по названию</template>
         </Search>
 
-        <Listbox
-          class="searchResults"
-          v-show="searchResults.length > 0"
-          :key="listboxKey"
-          :options="searchResults"
-          optionLabel="name"
-          :highlightOnSelect="false"
-          @change="selectHandler($event.value)"
-        />
+        <Transition name="fade">
+          <div v-show="isResultsVisible">
+            <Listbox
+              class="searchResults"
+              :options="searchResults"
+              optionLabel="name"
+              :highlightOnSelect="false"
+              @change="selectHandler($event.value)"
+            />
+          </div>
+        </Transition>
       </div>
       <IftaLabel class="form-item">
         <InputNumber id="amount" v-model="newItem.amount" :min="0" :maxFractionDigits="0" fluid />
@@ -112,7 +121,7 @@ const resetSearch = () => {
 
     <div>
       <p v-if="newItem.name">{{ newItem.name }}</p>
-      <p class="b-text--secondary" v-else>Не выбрано</p>
+      <p v-else class="b-text--secondary" style="padding-left: 3px">Не выбрано</p>
     </div>
     <Divider />
     <section class="appliedList">
@@ -151,17 +160,18 @@ const resetSearch = () => {
   .form {
     display: flex;
     gap: 0.5rem;
+    align-items: baseline;
   }
 
   .search-container {
     position: relative;
+    z-index: 100;
   }
 
   .searchResults {
     position: absolute;
     top: calc(100% + 0.5rem);
     left: 0;
-    z-index: 1;
     width: 100%;
   }
 
