@@ -16,7 +16,6 @@ type TNewItem = {
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
 const searchResults = shallowRef<IIngredient[]>([]);
 const isResultsVisible = shallowRef(false);
-const visibilityTimeout = shallowRef<ReturnType<typeof setTimeout> | null>(null);
 const newItem = reactive<TNewItem>({
   _id: '',
   name: '',
@@ -26,7 +25,7 @@ const search = useTemplateRef('search');
 
 const searchHandler = (query: string) => {
   if (query.length === 0) {
-    searchResultsReset();
+    isResultsVisible.value = false;
     return;
   }
   IngredientsService.getIngredientsByName(query).then((res) => (searchResults.value = res.data));
@@ -39,12 +38,6 @@ const selectHandler = (item: IIngredient) => {
 
   if (search.value) search.value.query = item.name;
   searchResults.value = [];
-};
-
-const searchResultsReset = () => {
-  isResultsVisible.value = false;
-  if (visibilityTimeout.value) clearTimeout(visibilityTimeout.value);
-  visibilityTimeout.value = setTimeout(() => (searchResults.value = []), 300);
 };
 
 const add = () => {
@@ -66,15 +59,12 @@ const reset = () => {
 
 const resetSearch = () => {
   if (search.value) search.value.clear();
-  searchResultsReset();
+  searchResults.value = [];
   newItemReset();
 };
 
 watch(searchResults, (results) => {
-  if (results.length > 0) {
-    if (visibilityTimeout.value) clearTimeout(visibilityTimeout.value);
-    visibilityTimeout.value = setTimeout(() => (isResultsVisible.value = true), 300);
-  }
+  isResultsVisible.value = results.length > 0;
 });
 </script>
 
@@ -86,7 +76,7 @@ watch(searchResults, (results) => {
           <template #title>Поиск по названию</template>
         </Search>
 
-        <Transition name="fade">
+        <Transition name="fade" @onAfterLeave="resetSearch">
           <div v-show="isResultsVisible">
             <Listbox
               class="searchResults"
@@ -119,9 +109,9 @@ watch(searchResults, (results) => {
       ></Button>
     </div>
 
-    <div>
+    <div style="padding-left: 3px">
       <p v-if="newItem.name">{{ newItem.name }}</p>
-      <p v-else class="b-text--secondary" style="padding-left: 3px">Не выбрано</p>
+      <p v-else class="b-text--secondary">Не выбрано</p>
     </div>
     <Divider />
     <section class="appliedList">
