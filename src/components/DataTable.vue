@@ -44,7 +44,11 @@ const emit = defineEmits(['edit', 'delete', 'add']);
       :field="col.field"
       :header="col.header"
       sortable
-    ></Column>
+    >
+      <template #body="slotProps" v-if="$slots[col.field]">
+        <slot :name="col.field" :data="slotProps.data[col.field]"></slot>
+      </template>
+    </Column>
     <Column>
       <template #body="slotProps">
         <div class="table-controls">

@@ -64,6 +64,10 @@ body {
   .p-tab {
     font-weight: 500;
   }
+
+  .p-tag-label {
+    font-weight: 600;
+  }
 }
 
 .form-modal {
@@ -104,16 +108,8 @@ body {
         flex-basis: 75%;
       }
 
-      &.row-67 {
-        flex-basis: 67%;
-      }
-
       &.row-50 {
         flex-basis: 50%;
-      }
-
-      &.row-33 {
-        flex-basis: 33%;
       }
 
       &.row-25 {

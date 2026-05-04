@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Chip, InputText, InputGroup, Button } from 'primevue';
+import { Chip, InputText, InputGroup, Button, IftaLabel } from 'primevue';
+
+const props = defineProps({
+  init: {
+    type: Array<string>,
+    default: () => []
+  }
+});
 
 const emit = defineEmits(['input-change', 'list-change']);
 
-const list = ref<string[]>([]);
+const list = ref<string[]>([...props.init]);
 const tag = ref<string>('');
 
 const inputHandler = () => {
@@ -28,7 +35,17 @@ const changeHandler = () => {
 <template>
   <section class="TagList">
     <InputGroup>
-      <InputText v-model="tag" @keydown.enter="inputHandler" @update:model-value="changeHandler" />
+      <IftaLabel>
+        <InputText
+          id="input"
+          v-model="tag"
+          @keydown.enter="inputHandler"
+          @update:model-value="changeHandler"
+        />
+        <label for="input">
+          <slot name="title"></slot>
+        </label>
+      </IftaLabel>
       <Button severity="secondary" icon="mdi mdi-plus-circle-outline"></Button>
     </InputGroup>
     <div class="TagList__container">
@@ -51,12 +68,12 @@ const changeHandler = () => {
 .TagList {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
 
   .TagList__container {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin-top: 0.5rem;
   }
 
   .remove-btn {

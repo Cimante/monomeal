@@ -2,7 +2,7 @@
 import type { IRecipe } from '@/types/Recipe';
 import { onMounted } from 'vue';
 import { Divider } from 'primevue';
-import { useToast, useConfirm } from 'primevue';
+import { useToast, useConfirm, Tag } from 'primevue';
 
 import useModalStore from '@/composables/useModalStore';
 import { useStore } from '@/store/recipeStore';
@@ -188,7 +188,7 @@ const deleteRecipe = (id: string) => {
 </script>
 
 <template>
-  <div>
+  <section class="Recipes">
     <h1 class="b-heading">Рецепты</h1>
     <Divider />
 
@@ -199,6 +199,29 @@ const deleteRecipe = (id: string) => {
       @add="handleAdd"
       @edit="($event) => handleEdit($event._id)"
       @delete="handleDelete"
-    />
-  </div>
+    >
+      <template #labels="slotProps">
+        <div class="table-tags">
+          <Tag
+            v-for="(item, idx) in slotProps.data"
+            :key="`${item}-${idx}`"
+            :value="item"
+            severity="secondary"
+            size="small"
+            rounded
+          />
+        </div>
+      </template>
+    </DataTable>
+  </section>
 </template>
+
+<style lang="scss">
+.Recipes {
+  .table-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+</style>

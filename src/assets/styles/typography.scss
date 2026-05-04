@@ -16,36 +16,42 @@ h1.b-heading {
   @include adaptiveFont(42, 28);
   font-weight: 500;
   letter-spacing: -0.08625rem;
+  line-height: 1.3;
 }
 
 h2.b-heading {
   @include adaptiveFont(36, 24);
   font-weight: 500;
   letter-spacing: -0.075rem;
+  line-height: 1.2;
 }
 
 h3.b-heading {
   @include adaptiveFont(28, 18);
   font-weight: 430;
   letter-spacing: -0.06375rem;
+  line-height: 1.1;
 }
 
 h4.b-heading {
   @include adaptiveFont(22, 14);
   font-weight: 430;
   letter-spacing: -0.05rem;
+  line-height: 1;
 }
 
 h5.b-heading {
   @include adaptiveFont(18, 12);
   font-weight: 430;
   letter-spacing: -0.04375rem;
+  line-height: 1;
 }
 
 h6.b-heading {
   @include adaptiveFont(14, 12);
   font-weight: 500;
   letter-spacing: -0.0375rem;
+  line-height: 1;
 }
 
 .b-text {

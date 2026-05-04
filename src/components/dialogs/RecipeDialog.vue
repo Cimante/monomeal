@@ -76,12 +76,7 @@ onBeforeMount(() => {
               <label for="name">Название</label>
               <InputText id="name" type="text" v-model="state.name" fluid />
             </IftaLabel>
-            <section class="form-item">
-              <Editor v-model="state.recipe" />
-            </section>
-
             <div class="form-item form-col">
-              <h5 class="b-heading">Тип блюда</h5>
               <SelectButton
                 id="type"
                 size="large"
@@ -90,13 +85,16 @@ onBeforeMount(() => {
                 fluid
               />
             </div>
+            <section class="form-item">
+              <Editor v-model="state.recipe" placeholder="Здесь описание рецепта по шагам" />
+            </section>
             <div class="form-row">
-              <IftaLabel class="form-item row-33">
+              <IftaLabel class="form-item time">
                 <InputNumber id="time" type="text" v-model="state.time" :min="0" fluid />
                 <label for="time">Время приготовления, минут</label>
               </IftaLabel>
 
-              <div class="form-item row-67">
+              <div class="form-item difficulty">
                 <SelectButton
                   class="difficulty-btns"
                   id="type"
@@ -109,9 +107,11 @@ onBeforeMount(() => {
               </div>
             </div>
 
+            <Divider type="dotted" />
             <div class="form-item form-col">
-              <h5 class="b-heading">Метки</h5>
-              <TagList></TagList>
+              <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
+                <template #title>Метки</template>
+              </TagList>
             </div>
           </div>
           <Divider layout="vertical" />
@@ -164,6 +164,15 @@ onBeforeMount(() => {
     padding: 0 1rem;
   }
 
+  .form-item {
+    &.time {
+      flex-basis: 30%;
+    }
+    &.difficulty {
+      flex-basis: 50%;
+    }
+  }
+
   .difficulty-btns {
     height: 100%;
   }
@@ -177,6 +186,10 @@ onBeforeMount(() => {
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
+
+    .form-restore {
+      margin-right: auto;
+    }
   }
 }
 </style>

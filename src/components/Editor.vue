@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import Editor from 'primevue/editor';
 
+const props = defineProps({
+  placeholder: {
+    type: String,
+    default: ''
+  }
+});
+
 const data = defineModel<string>();
 </script>
 
 <template>
-  <Editor v-model="data" name="description" id="description" editorStyle="height: 320px">
-    <template v-slot:toolbar>
+  <Editor v-model="data" editorStyle="height: 320px" :placeholder="props.placeholder">
+    <template #toolbar>
       <span class="ql-formats">
         <button class="ql-bold"></button>
         <button class="ql-italic"></button>

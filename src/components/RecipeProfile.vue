@@ -91,15 +91,15 @@ watch(
 
 <template>
   <section class="RecipeProfile">
-    <h3 class="b-heading">Профиль рецепта</h3>
+    <h2 class="b-heading">Профиль рецепта</h2>
 
     <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
-      <h4 class="b-heading">
+      <h3 class="b-heading">
         {{ nutrientTypesDict[key] }}
-      </h4>
+      </h3>
       <ul>
         <li v-for="item in group" :key="item.name">
-          <Meter :min="0" :max="item.daily_rate" :value="item.recipeAmount">
+          <Meter :min="0" :max="Number(item.daily_rate)" :value="item.recipeAmount">
             <template #title>
               <span>{{ item.name }}:&nbsp;</span>
               <span class="b-text--secondary">
@@ -116,18 +116,20 @@ watch(
 <style lang="scss">
 .RecipeProfile {
   padding: 0 1rem;
-
-  .profile-groups {
-    margin-top: 1rem;
+  & > .b-heading {
+    margin: 1.5rem 0;
   }
 
   .profile-groups ul {
     columns: 2;
-    column-gap: 2rem;
+    column-gap: 1rem;
     padding: 0;
     list-style: none;
+    margin: 0.6rem 0 2rem 0;
 
     li {
+      margin-bottom: 0.375rem;
+
       .Meter {
         break-inside: avoid;
       }
