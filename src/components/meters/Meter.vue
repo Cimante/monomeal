@@ -58,6 +58,7 @@ const scale = computed(() => {
       left: 0;
       height: 100%;
       width: var(--value);
+      transition: width 0.6s ease;
       border-radius: var(--p-border-radius-sm);
       background-color: color-mix(in srgb, var(--p-button-info-background), transparent 40%);
     }

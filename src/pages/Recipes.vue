@@ -89,19 +89,30 @@ const createRecipe = async (payload: IRecipe) => {
     });
 };
 
-const handleEdit = (payload: IRecipe) => {
-  modalStore.openModal({
-    component: RecipeDialog,
-    title: 'Редактирование рецепта',
-    width: 960,
-    props: {
-      init: payload,
-      onApply: (payload: IRecipe) => {
-        updateRecipe(payload).then(() => modalStore.closeTopModal());
-      },
-      onCancel: modalStore.closeTopModal
-    }
-  });
+const handleEdit = (_id: string) => {
+  RecipesService.getRecipeById(_id)
+    .then((res) => {
+      modalStore.openModal({
+        component: RecipeDialog,
+        title: 'Редактирование рецепта',
+        width: 960,
+        props: {
+          init: res.data,
+          onApply: (payload: IRecipe) => {
+            updateRecipe(payload).then(() => modalStore.closeTopModal());
+          },
+          onCancel: modalStore.closeTopModal
+        }
+      });
+    })
+    .catch((err) => {
+      toast.add({
+        severity: 'error',
+        summary: 'Ошибка',
+        detail: err.message,
+        life: 4000
+      });
+    });
 };
 
 const updateRecipe = async (payload: IRecipe) => {
@@ -186,7 +197,7 @@ const deleteRecipe = (id: string) => {
       :columns="dataColumns"
       :loading="store.loadingState"
       @add="handleAdd"
-      @edit="handleEdit"
+      @edit="($event) => handleEdit($event._id)"
       @delete="handleDelete"
     />
   </div>

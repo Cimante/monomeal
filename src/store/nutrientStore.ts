@@ -35,5 +35,11 @@ export const useStore = defineStore('nutrients', () => {
     nutrients.value = nutrients.value.filter((n) => n._id !== id);
   };
 
-  return { nutrients, loadingState, loadNutrients, replaceNutrient, removeNutrient };
+  return {
+    nutrients,
+    loadingState,
+    loadNutrients,
+    replaceNutrient,
+    removeNutrient
+  };
 });

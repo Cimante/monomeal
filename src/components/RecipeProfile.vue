@@ -1,0 +1,137 @@
+<script setup lang="ts">
+/**
+ * TODO: Оптимизировать calcRecipeProfile
+ */
+
+import type { IFilledIngredient } from '@/types/Ingredient';
+import type { INutrient } from '@/types/Nutrient';
+import { ref, onBeforeMount, watch, computed } from 'vue';
+import { useStore } from '@/store/nutrientStore';
+import Meter from '@/components/meters/Meter.vue';
+
+interface ICurrentNutrient extends INutrient {
+  recipeAmount: number;
+}
+
+const props = defineProps({
+  data: {
+    type: Array<IFilledIngredient>,
+    required: true
+  }
+});
+
+const nutrientStore = useStore();
+const data = ref<ICurrentNutrient[] | null>();
+const nutrientTypesDict = {
+  amino: 'Аминокислоты',
+  macro: 'Макронутриенты',
+  lipid_vit: 'Жирорастворимые витамины',
+  aqua_vit: 'Водорастворимые витамины',
+  minerals: 'Минералы'
+};
+
+onBeforeMount(() => {
+  nutrientStore.loadNutrients();
+});
+
+const calcRecipeProfile = (init: Array<IFilledIngredient>) => {
+  if (!nutrientStore.nutrients.length) return [];
+
+  const base = nutrientStore.nutrients.map((n) => ({
+    ...n,
+    recipeAmount: 0
+  }));
+
+  const res = init.map((d) =>
+    Object.fromEntries(
+      Object.entries(d.nutrients).map(([key, value]) => [
+        key,
+        { amount: value.amount * (d.amount / 100) }
+      ])
+    )
+  );
+
+  res.map((r) => {
+    Object.entries(r).forEach(([key, n]) => {
+      const target = base?.findIndex((d) => d.name === key);
+
+      if (base && target !== undefined) {
+        base[target].recipeAmount += n.amount;
+      }
+    });
+  });
+
+  return base;
+};
+
+const profileGrouped = computed(() => {
+  if (!data.value) return {};
+  return Object.groupBy(data.value, (d, idx) => {
+    return d.type;
+  });
+});
+
+const amountFormat = new Intl.NumberFormat('ru-RU', {
+  style: 'decimal',
+  maximumFractionDigits: 2
+});
+
+watch(
+  [() => props.data, () => nutrientStore.nutrients],
+  ([init]) => {
+    if (!nutrientStore.nutrients.length) return;
+    data.value = calcRecipeProfile(init);
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+);
+</script>
+
+<template>
+  <section class="RecipeProfile">
+    <h3 class="b-heading">Профиль рецепта</h3>
+
+    <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
+      <h4 class="b-heading">
+        {{ nutrientTypesDict[key] }}
+      </h4>
+      <ul>
+        <li v-for="item in group" :key="item.name">
+          <Meter :min="0" :max="item.daily_rate" :value="item.recipeAmount">
+            <template #title>
+              <span>{{ item.name }}:&nbsp;</span>
+              <span class="b-text--secondary">
+                {{ amountFormat.format(item.recipeAmount) }} {{ item.units }}
+              </span>
+            </template>
+          </Meter>
+        </li>
+      </ul>
+    </div>
+  </section>
+</template>
+
+<style lang="scss">
+.RecipeProfile {
+  padding: 0 1rem;
+
+  .profile-groups {
+    margin-top: 1rem;
+  }
+
+  .profile-groups ul {
+    columns: 2;
+    column-gap: 2rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      .Meter {
+        break-inside: avoid;
+      }
+    }
+  }
+}
+</style>

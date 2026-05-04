@@ -1,24 +1,21 @@
 <script setup lang="ts">
-import type { TAppliedIngredient } from '@/types/Recipe';
-import type { IIngredient } from '@/types/Ingredient';
-import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
+import type { IIngredient, IFilledIngredient } from '@/types/Ingredient';
+import { ref, useTemplateRef, shallowRef, onBeforeMount, watch } from 'vue';
 import { Listbox, DataTable, Column, Button, InputNumber } from 'primevue';
 import IngredientsService from '@/services/Ingredients';
 import Search from '@/components/Search.vue';
 import { v4 as uuidv4 } from 'uuid';
 
-type TLocalIngredient = TAppliedIngredient & {
-  _temporalId: string;
-};
-
 const props = defineProps({
   init: {
-    type: Array<TAppliedIngredient>,
+    type: Array<IFilledIngredient>,
     required: false
   }
 });
 
-const list = ref<TLocalIngredient[]>([]);
+const emit = defineEmits(['change']);
+
+const list = ref<IFilledIngredient[]>([]);
 const searchResults = ref<IIngredient[]>([]);
 const searchBar = useTemplateRef('searchBar');
 const listboxKey = ref<string>(uuidv4());
@@ -38,9 +35,10 @@ const searchHandler = (query: string) => {
   });
 };
 
-const applyHandler = (item: TAppliedIngredient) => {
-  const ingredient: TLocalIngredient = {
+const applyHandler = (item: IIngredient) => {
+  const ingredient = {
     ...item,
+    amount: 0,
     _temporalId: uuidv4()
   };
 
@@ -53,31 +51,23 @@ const changeListboxKey = () => {
   listboxKey.value = uuidv4();
 };
 
-const removeIngredientHandler = (item: TLocalIngredient) => {
-  list.value = list.value.filter((i) => i._temporalId !== item._temporalId);
+const removeIngredientHandler = (tepmoralId: string) => {
+  list.value = list.value.filter((i) => i._temporalId !== tepmoralId);
 };
 
-const createIngredient = () => {
-  if (!searchBar.value) return;
+// const createIngredient = () => {
+//   if (!searchBar.value) return;
 
-  const name = searchBar.value.query;
-  IngredientsService.createEmptyIngredient(name).then(() => {});
-};
-
-const getList = (): TAppliedIngredient[] => {
-  return list.value.map((i) => {
-    let { _temporalId, ...rest } = i;
-    return rest;
-  });
-};
+//   const name = searchBar.value.query;
+//   IngredientsService.createEmptyIngredient(name).then(() => {});
+// };
 
 const loadInitialList = () => {
   if (!props.init) return;
   if (props.init.length > 0) {
-    list.value = props.init.map((i) => {
+    list.value = props.init.map((i: IFilledIngredient) => {
       return {
         _temporalId: uuidv4(),
-        // amount: 0,
         ...i
       };
     });
@@ -88,7 +78,15 @@ onBeforeMount(() => {
   loadInitialList();
 });
 
-defineExpose({ getList });
+watch(
+  list,
+  (newList) => {
+    emit('change', newList);
+  },
+  {
+    deep: true
+  }
+);
 </script>
 
 <template>
@@ -143,7 +141,8 @@ defineExpose({ getList });
               size="small"
               severity="secondary"
               icon="mdi mdi-close"
-              @click="removeIngredientHandler(slotProps.data)"
+              rounded
+              @click="removeIngredientHandler(slotProps.data._temporalId)"
             ></Button>
           </template>
         </Column>

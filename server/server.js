@@ -97,8 +97,8 @@ app.delete('/api/nutrients/delete/:id', async (req, res) => {
 
 // === Recipes ===
 
-// adds nutrients document to recipes ingredients
-const recipeNutrients = async (recipe) => {
+// Добавляет содержание нутриентов на 100 г/мл по каждому из ингредиентов
+const recipeWithNutrientsInfo = async (recipe) => {
   const exactIngredientsIds = recipe.appliedIngredients
     .map((i) => i._id)
     .map((id) => new ObjectId(String(id)));
@@ -110,7 +110,7 @@ const recipeNutrients = async (recipe) => {
     .toArray();
 
   recipe.appliedIngredients.forEach((ingr) => {
-    let targetIngredient = ingredients.find((i) => i._id.equals(ingr.id));
+    let targetIngredient = ingredients.find((i) => i._id.equals(ingr._id));
     if (targetIngredient) {
       ingr.nutrients = targetIngredient.nutrients;
     }
@@ -119,11 +119,13 @@ const recipeNutrients = async (recipe) => {
   return recipe;
 };
 
+// Добавляет содержание нутриентов по каждому из ингредиентов в пересчёте на кол-во ингредиента
+const recipeWithNutrientsCalc = (recipe) => {};
+
 app.get('/api/recipes/', async (req, res) => {
   try {
     const recipes = await collections.recipes.find({}).toArray();
-    const enrichedRecipes = await Promise.all(recipes.map((r) => recipeNutrients(r)));
-    res.send(enrichedRecipes).status(200);
+    res.send(recipes).status(200);
   } catch (err) {
     console.log(err);
     res.sendStatus(500);
@@ -135,7 +137,11 @@ app.get('/api/recipes/:id', async (req, res) => {
     const recipe = await collections.recipes.findOne({
       _id: new ObjectId(req.params.id)
     });
-    res.send(recipe);
+
+    const enrichedRecipe = await recipeWithNutrientsInfo(recipe);
+    console.log(enrichedRecipe);
+
+    res.send(enrichedRecipe);
   } catch (err) {
     console.log(err);
     res.sendStatus(500);

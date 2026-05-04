@@ -1,9 +1,4 @@
-import type { IIngredient } from './Ingredient';
-
-export type TAppliedIngredient = {
-  ingredient: Partial<IIngredient> & Required<Pick<IIngredient, 'name'>>;
-  amount: number;
-};
+import type { TAppliedIngredient } from '@/types/Ingredient';
 
 export interface IRecipe {
   _id?: string;

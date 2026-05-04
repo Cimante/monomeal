@@ -7,3 +7,12 @@ export interface INutrient {
   daily_rate: number;
   alias: string;
 }
+
+export interface INutrientAmount {
+  amount: number;
+  _id: string;
+}
+
+export interface INutrientsAmount {
+  [key: string]: INutrientAmount;
+}

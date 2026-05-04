@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { INutrientsAmount } from '@/types/Nutrient';
 import { watch, ref, onMounted, computed } from 'vue';
 import { useStore as ingredientStore } from '@/store/ingredientStore';
 import { useStore as nutrientStore } from '@/store/nutrientStore';
@@ -14,13 +15,6 @@ type TNewItem = {
   amount: number;
 };
 
-type TNutrients = {
-  [key: string]: {
-    amount: number;
-    _id: string;
-  };
-};
-
 const iStore = ingredientStore();
 const nStore = nutrientStore();
 
@@ -30,7 +24,7 @@ onMounted(() => {
 });
 
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
-const profile = ref<TNutrients>({});
+const profile = ref<INutrientsAmount>({});
 const balances = ref({
   creatine: 0,
   bcaa: 0
@@ -42,18 +36,18 @@ const electrolytes = computed(() => ({
 }));
 
 const calculate = (list: TNewItem[]) => {
-  profile.value = list.reduce((acc: TNutrients, curr: TNewItem) => {
+  profile.value = list.reduce((acc: INutrientsAmount, curr: TNewItem) => {
     const multiplier = curr.amount / 100;
     const targetIngredient = iStore.ingredients.find((i) => i._id === curr._id);
 
     if (targetIngredient) {
-      Object.keys(targetIngredient.nutrients).forEach((nutrient) => {
-        if (acc[nutrient]) {
-          acc[nutrient].amount += targetIngredient.nutrients[nutrient].amount * multiplier;
+      Object.keys(targetIngredient.nutrients).forEach((nutrientName: string) => {
+        if (nutrientName in acc) {
+          acc[nutrientName].amount += targetIngredient.nutrients[nutrientName].amount * multiplier;
         } else {
-          acc[nutrient] = {
-            amount: targetIngredient.nutrients[nutrient].amount * multiplier,
-            _id: targetIngredient.nutrients[nutrient]._id
+          acc[nutrientName] = {
+            amount: targetIngredient.nutrients[nutrientName].amount * multiplier,
+            _id: targetIngredient.nutrients[nutrientName]._id
           };
         }
       });
