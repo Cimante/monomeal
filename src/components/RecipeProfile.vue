@@ -91,12 +91,12 @@ watch(
 
 <template>
   <section class="RecipeProfile">
-    <h2 class="b-heading">Профиль рецепта</h2>
+    <h3 class="b-heading">Профиль рецепта</h3>
 
     <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
-      <h3 class="b-heading">
+      <h4 class="b-heading">
         {{ nutrientTypesDict[key] }}
-      </h3>
+      </h4>
       <ul>
         <li v-for="item in group" :key="item.name">
           <Meter :min="0" :max="Number(item.daily_rate)" :value="item.recipeAmount">

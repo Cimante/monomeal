@@ -139,7 +139,6 @@ app.get('/api/recipes/:id', async (req, res) => {
     });
 
     const enrichedRecipe = await recipeWithNutrientsInfo(recipe);
-    console.log(enrichedRecipe);
 
     res.send(enrichedRecipe);
   } catch (err) {
