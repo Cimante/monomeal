@@ -16,6 +16,7 @@ const emit = defineEmits(['edit', 'delete', 'add']);
     :value="props.data"
     :loading="props.loading"
     tableStyle="min-width: 50rem"
+    size="small"
   >
     <template #header>
       <div class="datatable-header">
