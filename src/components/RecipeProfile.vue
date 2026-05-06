@@ -3,7 +3,7 @@
  * TODO: Оптимизировать calcRecipeProfile
  */
 
-import type { IFilledIngredient } from '@/types/Ingredient';
+import type { TFilledIngredient, IIngredientAmount } from '@/types/Ingredient';
 import type { INutrient } from '@/types/Nutrient';
 import { ref, onBeforeMount, watch, computed } from 'vue';
 import { useStore } from '@/store/nutrientStore';
@@ -15,7 +15,7 @@ interface ICurrentNutrient extends INutrient {
 
 const props = defineProps({
   data: {
-    type: Array<IFilledIngredient>,
+    type: Array<TFilledIngredient>,
     required: true
   }
 });
@@ -34,7 +34,7 @@ onBeforeMount(() => {
   nutrientStore.loadNutrients();
 });
 
-const calcRecipeProfile = (init: Array<IFilledIngredient>) => {
+const calcRecipeProfile = (init: Array<TFilledIngredient>) => {
   if (!nutrientStore.nutrients.length) return [];
 
   const base = nutrientStore.nutrients.map((n) => ({
@@ -42,14 +42,16 @@ const calcRecipeProfile = (init: Array<IFilledIngredient>) => {
     recipeAmount: 0
   }));
 
-  const res = init.map((d) =>
-    Object.fromEntries(
-      Object.entries(d.nutrients).map(([key, value]) => [
-        key,
-        { amount: value.amount * (d.amount / 100) }
-      ])
-    )
-  );
+  const res = init.map((d) => {
+    if (!d.nutrients) return d;
+
+    const entries = Object.entries(d.nutrients).map(([key, value]) => [
+      key,
+      { amount: value.amount * (d.amount / 100) }
+    ]);
+
+    return Object.fromEntries(entries);
+  });
 
   res.map((r) => {
     Object.entries(r).forEach(([key, n]) => {

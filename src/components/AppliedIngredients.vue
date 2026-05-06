@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IIngredient, IFilledIngredient } from '@/types/Ingredient';
+import type { IIngredient, TFilledIngredient } from '@/types/Ingredient';
 import { ref, useTemplateRef, shallowRef, onBeforeMount, watch } from 'vue';
 import { Listbox, DataTable, Column, Button, InputNumber } from 'primevue';
 import IngredientsService from '@/services/Ingredients';
@@ -8,14 +8,14 @@ import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({
   init: {
-    type: Array<IFilledIngredient>,
+    type: Array<TFilledIngredient>,
     required: false
   }
 });
 
 const emit = defineEmits(['change']);
 
-const list = ref<IFilledIngredient[]>([]);
+const list = ref<TFilledIngredient[]>([]);
 const searchResults = ref<IIngredient[]>([]);
 const searchBar = useTemplateRef('searchBar');
 const listboxKey = ref<string>(uuidv4());
@@ -55,21 +55,27 @@ const removeIngredientHandler = (tepmoralId: string) => {
   list.value = list.value.filter((i) => i._temporalId !== tepmoralId);
 };
 
-// const createIngredient = () => {
-//   if (!searchBar.value) return;
+const createIngredient = () => {
+  if (!searchBar.value) return;
 
-//   const name = searchBar.value.query;
-//   IngredientsService.createEmptyIngredient(name).then(() => {});
-// };
+  const name = searchBar.value.query;
+  IngredientsService.createEmptyIngredient(name).then((res) => {
+    const newItem = {
+      _temporalId: uuidv4(),
+      amount: 0,
+      ...res.data
+    };
+    list.value.push(newItem);
+    if (searchBar.value) searchBar.value.clear();
+    isDataLoaded.value = false;
+  });
+};
 
 const loadInitialList = () => {
   if (!props.init) return;
   if (props.init.length > 0) {
-    list.value = props.init.map((i: IFilledIngredient) => {
-      return {
-        _temporalId: uuidv4(),
-        ...i
-      };
+    list.value = props.init.map((i: TFilledIngredient) => {
+      return Object.assign({ _temporalId: uuidv4() }, i);
     });
   }
 };
@@ -105,26 +111,28 @@ watch(
       >
       </Listbox>
 
-      <!-- <Listbox
-        v-if="searchResults.length === 0 && isDataLoaded"
-        class="searchResults"
-        :options="['Создать ингредиент']"
-        :highlightOnSelect="false"
-        @change="createIngredient"
-      >
-        <template #option="slotProps">
-          <div class="createIngredient">
-            <i class="mdi mdi-plus-circle"></i>
-            <span>
-              {{ slotProps.option }}
-              <br />
-              <span class="b-text--secondary b-text--small">
-                с названием «{{ searchBar?.query }}»
+      <Transition name="fade" mode="out-in">
+        <Listbox
+          v-if="searchResults.length === 0 && isDataLoaded"
+          class="searchResults"
+          :options="['Создать ингредиент']"
+          :highlightOnSelect="false"
+          @change="createIngredient"
+        >
+          <template #option="slotProps">
+            <div class="createIngredient">
+              <i class="mdi mdi-plus-circle"></i>
+              <span>
+                {{ slotProps.option }}
+                <br />
+                <span class="b-text--secondary b-text--small">
+                  с названием «{{ searchBar?.query }}»
+                </span>
               </span>
-            </span>
-          </div>
-        </template>
-      </Listbox> -->
+            </div>
+          </template>
+        </Listbox>
+      </Transition>
     </div>
 
     <Transition name="fade" mode="out-in">

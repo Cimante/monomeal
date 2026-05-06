@@ -299,8 +299,18 @@ app.put('/api/ingredients/new-empty', async (req, res) => {
       nutrients: nutrientsMap,
       isNew: true
     };
-    const result = await collections.ingredients.insertOne(ingredient);
-    res.send(result.insertedId).status(200);
+    const result = await collections.ingredients
+      .insertOne(ingredient)
+      .then(async (r) => {
+        const target = await collections.ingredients.findOne({
+          _id: new ObjectId(r.insertedId)
+        });
+        res.send(target).status(200);
+      })
+      .catch((err) => {
+        console.log(err);
+        res.sendStatus(500);
+      });
   } catch (err) {
     console.log(err);
     res.sendStatus(500);

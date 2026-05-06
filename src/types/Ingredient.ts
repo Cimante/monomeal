@@ -9,8 +9,10 @@ export interface IIngredient {
   isNew: boolean;
 }
 
-export interface IFilledIngredient extends IIngredient {
-  _temporalId?: string;
-  name: string;
+export interface IIngredientAmount {
+  _temporalId: string;
+  _id: string;
   amount: number;
 }
+
+export type TFilledIngredient = IIngredientAmount & IIngredient;
