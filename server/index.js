@@ -1,0 +1,46 @@
+import { MongoClient, ObjectId } from 'mongodb';
+import { config } from 'dotenv';
+config();
+
+import express, { json } from 'express';
+import cors from 'cors';
+
+import nutrientsRouter from './src/routes/nutrients.js';
+import ingredientsRouter from './src/routes/ingredients.js';
+import recipesRouter from './src/routes/recipes.js';
+
+const app = express();
+const mongoClient = new MongoClient(process.env.DATABASE_CONNECTION);
+
+async function startServer() {
+  console.clear();
+  await mongoClient.connect();
+  const db = mongoClient.db('Monomeal');
+
+  app.use(json());
+  app.use(
+    cors({
+      origin: 'http://localhost:5173'
+    })
+  );
+
+  app.use((req, res, next) => {
+    req.db = db;
+    next();
+  });
+
+  app.use('/api/nutrients', nutrientsRouter);
+  app.use('/api/ingredients', ingredientsRouter);
+  app.use('/api/recipes', recipesRouter);
+
+  app.listen(1338, () => {
+    console.log('Сервер запущен');
+  });
+}
+
+startServer().catch(console.error);
+
+process.on('SIGINT', async () => {
+  await mongoClient.close();
+  process.exit();
+});

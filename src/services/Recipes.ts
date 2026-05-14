@@ -5,7 +5,7 @@ export default class RecipesService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/recipes';
 
   static getRecipes(smarty = false) {
-    return this.get('/', smarty);
+    return this.get('', smarty);
   }
 
   static getRecipeById(id: string, smarty = false) {

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "serve": "nodemon ./server.js localhost:1338",
+    "serve": "nodemon ./index.js localhost:1338",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

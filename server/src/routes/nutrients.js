@@ -1,0 +1,66 @@
+import express from 'express';
+import { ObjectId } from 'mongodb';
+
+const router = express.Router();
+
+router.get('', async (req, res) => {
+  try {
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    res.send(nutrients).status(200);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
+router.get('/:id', async (req, res) => {
+  try {
+    const nutrient = await req.db.collection('Nutrients').findOne({
+      _id: new ObjectId(req.params.id)
+    });
+    res.send(nutrient);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
+router.patch('/:id', async (req, res) => {
+  try {
+    const nutrient = await req.db
+      .collection('Nutrients')
+      .findOneAndUpdate(
+        { _id: new ObjectId(req.params.id) },
+        { $set: req.body },
+        { returnDocument: 'after' }
+      );
+    res.send(nutrient);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
+router.post('/new', async (req, res) => {
+  try {
+    await req.db.collection('Nutrients').insertOne(req.body);
+    res.sendStatus(200);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
+router.delete('/delete/:id', async (req, res) => {
+  try {
+    await req.db.collection('Nutrients').deleteOne({
+      _id: new ObjectId(req.params.id)
+    });
+    res.sendStatus(200);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
+export default router;

@@ -5,7 +5,7 @@ export default class NutrientsService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/nutrients';
 
   static getNutrients(smarty = false) {
-    return this.get('/', smarty);
+    return this.get('', smarty);
   }
 
   static getNutrientById(id: string) {

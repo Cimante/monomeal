@@ -5,7 +5,7 @@ export default class IngredientsService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/ingredients';
 
   static getIngredients(smarty = false) {
-    return this.get('/', smarty);
+    return this.get('', smarty);
   }
 
   static getIngredientsByName(name = '', smarty = false) {
