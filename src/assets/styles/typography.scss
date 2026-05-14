@@ -79,7 +79,7 @@ h6.b-heading {
 
 .b-text-mono {
   font-family: monospace;
-  font-size: 0.875rem;
+  @include adaptiveFont(12.25, 10.75);
 }
 
 body .p-button-label {

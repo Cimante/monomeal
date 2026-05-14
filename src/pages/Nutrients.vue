@@ -90,7 +90,7 @@ const nutrientsFiltered = computed(() => {
 
 const handleAdd = () => {
   modalStore.openModal({
-    title: 'Создание нутриента',
+    title: 'Добавление нутриента',
     component: NutrientDialog,
     props: {
       onCancel: handleCancel,
@@ -107,16 +107,16 @@ const createNutrient = async (payload: INutrient): Promise<void> => {
       toast.add({
         severity: 'success',
         summary: 'Успешно',
-        detail: 'Нутриент создан',
+        detail: 'Нутриент добавлен',
         life: 4000
       });
     })
     .then(loadNutrients)
-    .catch(() => {
+    .catch((err) => {
       toast.add({
         severity: 'error',
-        summary: 'Ошибка',
-        detail: 'Нутриент не создан',
+        summary: 'Не удалось добавить нутриент',
+        detail: err.message,
         life: 4000
       });
     });
@@ -160,11 +160,11 @@ const updateNutrient = async (payload: INutrient): Promise<void> => {
         life: 4000
       });
     })
-    .catch(() => {
+    .catch((err) => {
       toast.add({
         severity: 'error',
-        summary: 'Ошибка',
-        detail: 'Нутриент не обновлен',
+        summary: 'Не удалось обновить нутриент',
+        detail: err.message,
         life: 4000
       });
     });

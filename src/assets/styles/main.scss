@@ -24,12 +24,23 @@ a {
   color: inherit;
 }
 
+code {
+  @extend .b-text-mono;
+  border-radius: var(--p-border-radius-sm);
+  padding: 0 var(--p-border-radius-sm);
+  background-color: var(--p-gray-200);
+}
+
 html.dark {
   color-scheme: dark;
 
   img,
   picture {
     filter: brightness(75%);
+  }
+
+  code {
+    background-color: var(--p-gray-700);
   }
 }
 

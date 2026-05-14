@@ -121,8 +121,8 @@ const updateIngredient = async (payload: IIngredient): Promise<void> => {
     .catch((err) => {
       toast.add({
         severity: 'error',
-        summary: 'Ошибка',
-        detail: `Ингредиент не обновлен\n\n${err}`,
+        summary: 'Ингредиент не обновлен',
+        detail: err.message,
         life: 4000
       });
     });

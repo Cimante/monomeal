@@ -50,6 +50,11 @@ const newItems: MenuItem[] = getRoutesByPath('/').map((route): MenuItem => {
   top: 0.25rem;
   z-index: 990;
 
+  &.p-menubar {
+    background-color: color-mix(in srgb, var(--p-menubar-background), transparent 20%);
+    backdrop-filter: blur(4px);
+  }
+
   &__link {
     display: inline-flex;
     gap: 0.25rem;
@@ -67,6 +72,12 @@ const newItems: MenuItem[] = getRoutesByPath('/').map((route): MenuItem => {
 
   .p-menubar-item.p-focus > .p-menubar-item-content {
     background: transparent;
+  }
+}
+
+html.dark {
+  .p-menubar {
+    background-color: color-mix(in srgb, var(--p-menubar-background), transparent 15%);
   }
 }
 </style>

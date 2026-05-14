@@ -57,7 +57,7 @@ onMounted(() => {
 const handleAdd = () => {
   modalStore.openModal({
     component: RecipeDialog,
-    title: 'Создание рецепта',
+    title: 'Добавление рецепта',
     width: 960,
     props: {
       onApply: (payload: IRecipe) => {
@@ -74,16 +74,16 @@ const createRecipe = async (payload: IRecipe) => {
       toast.add({
         severity: 'success',
         summary: 'Успешно',
-        detail: 'Рецепт успешно создан',
+        detail: 'Рецепт добавлен',
         life: 3000
       });
     })
     .then(loadRecipes)
-    .catch((e) => {
+    .catch((err) => {
       toast.add({
         severity: 'error',
-        summary: 'Ошибка',
-        detail: e.message,
+        summary: 'Не удалось добавить рецепт',
+        detail: err.message,
         life: 3000
       });
     });
@@ -95,7 +95,7 @@ const handleEdit = (_id: string) => {
       modalStore.openModal({
         component: RecipeDialog,
         title: 'Редактирование рецепта',
-        width: 960,
+        width: 1200,
         props: {
           init: res.data,
           onApply: (payload: IRecipe) => {
@@ -108,7 +108,7 @@ const handleEdit = (_id: string) => {
     .catch((err) => {
       toast.add({
         severity: 'error',
-        summary: 'Ошибка',
+        summary: 'Не удалось обновить рецепт',
         detail: err.message,
         life: 4000
       });

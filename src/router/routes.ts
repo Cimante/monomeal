@@ -58,7 +58,7 @@ export const routes: readonly RouteRecordRaw[] = [
         name: 'TestMeal',
         path: '/test',
         meta: {
-          title: 'Тестовое'
+          title: 'Тестовый режим'
         },
         component: () => import('@/pages/TestMeal.vue')
       }

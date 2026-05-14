@@ -129,6 +129,7 @@ const applyHandler = () => {
                     v-model="slotProps.data.amount"
                     :min="0"
                     :maxFractionDigits="3"
+                    size="small"
                   />
                   <span>&nbsp;{{ slotProps.data.units }}</span>
                 </template>
