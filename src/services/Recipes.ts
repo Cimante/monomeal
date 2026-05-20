@@ -1,4 +1,4 @@
-import API from './API';
+import API from '@/services/API';
 import type { IRecipe } from '@/types/Recipe';
 
 export default class RecipesService extends API {

@@ -8,6 +8,7 @@ import cors from 'cors';
 import nutrientsRouter from './src/routes/nutrients.js';
 import ingredientsRouter from './src/routes/ingredients.js';
 import recipesRouter from './src/routes/recipes.js';
+import usersRouter from './src/routes/users.js';
 
 const app = express();
 const mongoClient = new MongoClient(process.env.DATABASE_CONNECTION);
@@ -32,6 +33,7 @@ async function startServer() {
   app.use('/api/nutrients', nutrientsRouter);
   app.use('/api/ingredients', ingredientsRouter);
   app.use('/api/recipes', recipesRouter);
+  app.use('/api/users', usersRouter);
 
   app.listen(1338, () => {
     console.log('Сервер запущен');

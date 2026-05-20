@@ -7,7 +7,7 @@ axios.interceptors.response.use(
   (error) => errorCatch<typeof error>(error)
 );
 
-export default abstract class API {
+export default class API {
   static api = '';
 
   protected static get(path: string, smarty = false) {

@@ -1,4 +1,4 @@
-import API from './API';
+import API from '@/services/API';
 import type { INutrient } from '@/types/Nutrient';
 
 export default class NutrientsService extends API {

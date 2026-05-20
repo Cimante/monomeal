@@ -23,6 +23,8 @@ const scale = computed(() => {
   }
   return Math.min(100, ((props.value - props.min) * 100) / props.max - props.min);
 });
+
+defineExpose({ scale });
 </script>
 
 <template>
@@ -42,6 +44,7 @@ const scale = computed(() => {
   .Meter__heading {
     display: flex;
     justify-content: space-between;
+    align-items: end;
   }
   .Meter__scale {
     position: relative;
