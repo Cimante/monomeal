@@ -11,6 +11,7 @@ export interface INutrient {
 export interface INutrientAmount {
   amount: number;
   _id: string;
+  type?: INutrient['type'];
 }
 
 export interface INutrientsAmount {

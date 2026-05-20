@@ -105,7 +105,7 @@ const emit = defineEmits(['edit', 'delete', 'add']);
   }
 
   .p-datatable-tbody tr:hover {
-    background-color: var(--p-surface-hover);
+    background-color: initial;
 
     & .table-controls {
       opacity: 1;

@@ -21,8 +21,7 @@ const scale = computed(() => {
   if (props.max < props.min) {
     throw new Error('Неверный диапазон значений');
   }
-  const value = ((props.value - props.min) * 100) / props.max - props.min;
-  return Math.max(0, Math.min(100, value));
+  return Math.min(100, ((props.value - props.min) * 100) / props.max - props.min);
 });
 </script>
 
@@ -34,7 +33,7 @@ const scale = computed(() => {
       </div>
       <div class="Meter__value">{{ (scale || 0).toFixed(0) }}%</div>
     </div>
-    <div class="Meter__scale" :style="{ '--value': scale + '%' }"></div>
+    <div class="Meter__scale" :style="{ '--value': Math.max(0, Math.min(100, scale)) + '%' }"></div>
   </section>
 </template>
 
@@ -48,8 +47,7 @@ const scale = computed(() => {
     position: relative;
     width: 100%;
     height: 2px;
-    background: var(--p-button-secondary-background);
-    border-radius: var(--p-border-radius-sm);
+    background-color: color-mix(in srgb, var(--p-button-contrast-background), transparent 90%);
 
     &::after {
       content: '';
@@ -59,8 +57,7 @@ const scale = computed(() => {
       height: 100%;
       width: var(--value);
       transition: width 0.6s ease;
-      border-radius: var(--p-border-radius-sm);
-      background-color: color-mix(in srgb, var(--p-button-info-background), transparent 40%);
+      background-color: color-mix(in srgb, var(--p-button-contrast-background), transparent 15%);
     }
   }
 }

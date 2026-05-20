@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { INutrientsAmount } from '@/types/Nutrient';
+import type { INutrientsAmount, INutrientAmount } from '@/types/Nutrient';
 import { watch, ref, onMounted, computed } from 'vue';
 import { useStore as ingredientStore } from '@/store/ingredientStore';
 import { useStore as nutrientStore } from '@/store/nutrientStore';
@@ -30,10 +30,24 @@ const balances = ref({
   bcaa: 0
 });
 
+type TProfileGrouped = {
+  [key: string]: any;
+};
+
+const profileGrouped = ref<TProfileGrouped>({});
+
 const electrolytes = computed(() => ({
   sodium: profile.value['Натрий']?.amount || 0,
   potassium: profile.value['Калий']?.amount || 0
 }));
+
+const nutrientTypesDict: Record<string, string> = {
+  amino: 'Аминокислоты',
+  macro: 'Макронутриенты',
+  lipid_vit: 'Жирорастворимые витамины',
+  aqua_vit: 'Водорастворимые витамины',
+  minerals: 'Минералы'
+};
 
 const calculate = (list: TNewItem[]) => {
   profile.value = list.reduce((acc: INutrientsAmount, curr: TNewItem) => {
@@ -45,15 +59,25 @@ const calculate = (list: TNewItem[]) => {
         if (nutrientName in acc) {
           acc[nutrientName].amount += targetIngredient.nutrients[nutrientName].amount * multiplier;
         } else {
+          const nutrient = nStore.nutrients.find((n) => n.name === nutrientName);
           acc[nutrientName] = {
             amount: targetIngredient.nutrients[nutrientName].amount * multiplier,
-            _id: targetIngredient.nutrients[nutrientName]._id
+            _id: targetIngredient.nutrients[nutrientName]._id,
+            type: nutrient?.type
           };
         }
       });
     }
     return acc;
   }, {});
+
+  profileGrouped.value = Object.groupBy(
+    Object.entries(profile.value),
+    (entry: [string, INutrientAmount]) => {
+      const [_, value] = entry;
+      return value.type || 'unknown';
+    }
+  );
 
   calcBalances();
 };
@@ -70,10 +94,16 @@ const calcBalances = () => {
     profile.value['Валин']?.amount;
 };
 
-watch([storage, () => iStore.ingredients], ([list, _]) => calculate(list), {
-  immediate: true,
-  deep: true
-});
+watch(
+  [storage, () => iStore.ingredients, () => nStore.nutrients],
+  ([list, ingredients, nutrients]) => {
+    if (!ingredients.length || !nutrients.length) return;
+    calculate(list);
+  },
+  {
+    deep: true
+  }
+);
 
 const format = new Intl.NumberFormat('ru-RU', {
   style: 'decimal',
@@ -93,16 +123,21 @@ const getDailyRates = computed(() => {
 
 <template>
   <section class="NutrientProfile">
-    <h4 class="b-heading">Основные:</h4>
-    <br />
     <div v-if="Object.keys(profile).length > 0" class="NutrientList">
-      <div v-for="nutrient in Object.keys(profile)" :key="nutrient">
-        <Meter :min="0" :max="getDailyRates[nutrient] ?? 0" :value="profile[nutrient].amount">
-          <template #title>
-            <span class="b-text--secondary">{{ nutrient }}:&nbsp;</span>
-            <span>{{ formatter(profile[nutrient].amount) }}</span>
-          </template>
-        </Meter>
+      <div v-for="key in Object.keys(profileGrouped)" :key="key" class="NutrientList__group">
+        <h4 class="b-heading">{{ nutrientTypesDict[key] }}</h4>
+        <div
+          v-for="nutrient in profileGrouped[key]"
+          :key="nutrient"
+          class="NutrientList__group-item"
+        >
+          <Meter :min="0" :max="getDailyRates[nutrient[0]] ?? 0" :value="nutrient[1].amount">
+            <template #title>
+              <span class="b-text">{{ nutrient[0] }}:&nbsp;</span>
+              <span class="b-text--secondary">{{ formatter(nutrient[1].amount) }}</span>
+            </template>
+          </Meter>
+        </div>
       </div>
     </div>
 
@@ -133,8 +168,18 @@ const getDailyRates = computed(() => {
     width: 100%;
     columns: 3;
     column-gap: 1.5rem;
+    padding: 0.5rem 0;
 
-    > div {
+    &__group {
+      margin-bottom: 2rem;
+      break-inside: avoid;
+
+      .b-heading {
+        margin-bottom: 0.5rem;
+      }
+    }
+
+    &__group-item {
       margin-bottom: 0.5rem;
     }
   }
