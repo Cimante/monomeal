@@ -3,11 +3,12 @@
  * TODO: Оптимизировать calcRecipeProfile
  */
 
-import type { TFilledIngredient, IIngredientAmount } from '@/types/Ingredient';
+import type { TFilledIngredient } from '@/types/Ingredient';
 import type { INutrient } from '@/types/Nutrient';
 import { ref, onBeforeMount, watch, computed } from 'vue';
 import { useStore } from '@/store/nutrientStore';
 import Meter from '@/components/meters/Meter.vue';
+import { nutrientTypeDict } from '@/ext/dicts';
 
 interface ICurrentNutrient extends INutrient {
   recipeAmount: number;
@@ -22,13 +23,6 @@ const props = defineProps({
 
 const nutrientStore = useStore();
 const data = ref<ICurrentNutrient[] | null>();
-const nutrientTypesDict = {
-  amino: 'Аминокислоты',
-  macro: 'Макронутриенты',
-  lipid_vit: 'Жирорастворимые витамины',
-  aqua_vit: 'Водорастворимые витамины',
-  minerals: 'Минералы'
-};
 
 onBeforeMount(() => {
   nutrientStore.loadNutrients();
@@ -47,7 +41,7 @@ const calcRecipeProfile = (init: Array<TFilledIngredient>) => {
 
     const entries = Object.entries(d.nutrients).map(([key, value]) => [
       key,
-      { amount: value.amount * (d.amount / 100) }
+      { amount: value.amount * (Number(d.amount) / 100) }
     ]);
 
     return Object.fromEntries(entries);
@@ -97,7 +91,7 @@ watch(
 
     <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
       <h4 class="b-heading">
-        {{ nutrientTypesDict[key] }}
+        {{ nutrientTypeDict[key] }}
       </h4>
       <ul>
         <li v-for="item in group" :key="item.name">

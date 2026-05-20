@@ -11,38 +11,18 @@ import useModalStore from '@/composables/useModalStore';
 import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 
+import { nutrientTypeDict } from '@/ext/dicts';
+
 const store = useStore();
 const modalStore = useModalStore();
 const toast = useToast();
 const confirm = useConfirm();
 
-const typeFilter = shallowRef('All');
-const options = [
-  {
-    label: 'Все',
-    value: 'All'
-  },
-  {
-    label: 'Аминокислоты',
-    value: 'amino'
-  },
-  {
-    label: 'Макронутриенты',
-    value: 'macro'
-  },
-  {
-    label: 'Жирорастворимые витамины',
-    value: 'lipid_vit'
-  },
-  {
-    label: 'Водорастворимые витамины',
-    value: 'aqua_vit'
-  },
-  {
-    label: 'Минералы',
-    value: 'minerals'
-  }
-];
+const typeFilter = shallowRef(null);
+const options = Object.entries(nutrientTypeDict).map(([key, value]) => ({
+  label: value,
+  value: key
+}));
 
 const dataColumns = [
   {
@@ -82,7 +62,7 @@ onMounted(() => {
 
 const nutrientsFiltered = computed(() => {
   if (store.nutrients.length === 0) return [];
-  if (typeFilter.value !== 'All') {
+  if (typeFilter.value) {
     return store.nutrients.filter((nutrient) => nutrient.type === typeFilter.value);
   }
   return store.nutrients;
@@ -243,6 +223,7 @@ const handleCancel = () => {
           optionValue="value"
           placeholder="Выбрать раздел"
           size="small"
+          :showClear="typeFilter !== 'All'"
         ></Select>
       </template>
     </DataTable>

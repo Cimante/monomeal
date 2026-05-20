@@ -8,6 +8,7 @@ import { Divider } from 'primevue';
 
 import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
 import Meter from '@/components/meters/Meter.vue';
+import { nutrientTypeDict } from '@/ext/dicts';
 
 type TNewItem = {
   _id: string;
@@ -40,14 +41,6 @@ const electrolytes = computed(() => ({
   sodium: profile.value['Натрий']?.amount || 0,
   potassium: profile.value['Калий']?.amount || 0
 }));
-
-const nutrientTypesDict: Record<string, string> = {
-  amino: 'Аминокислоты',
-  macro: 'Макронутриенты',
-  lipid_vit: 'Жирорастворимые витамины',
-  aqua_vit: 'Водорастворимые витамины',
-  minerals: 'Минералы'
-};
 
 const calculate = (list: TNewItem[]) => {
   profile.value = list.reduce((acc: INutrientsAmount, curr: TNewItem) => {
@@ -125,7 +118,7 @@ const getDailyRates = computed(() => {
   <section class="NutrientProfile">
     <div v-if="Object.keys(profile).length > 0" class="NutrientList">
       <div v-for="key in Object.keys(profileGrouped)" :key="key" class="NutrientList__group">
-        <h4 class="b-heading">{{ nutrientTypesDict[key] }}</h4>
+        <h4 class="b-heading">{{ nutrientTypeDict[key] }}</h4>
         <div
           v-for="nutrient in profileGrouped[key]"
           :key="nutrient"

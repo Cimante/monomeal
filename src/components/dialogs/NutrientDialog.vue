@@ -3,6 +3,7 @@ import type { INutrient } from '@/types/Nutrient';
 import { reactive } from 'vue';
 import { InputText, IftaLabel, Select, InputNumber, Button, Divider } from 'primevue';
 import Editor from '@/components/Editor.vue';
+import { nutrientTypeDict } from '@/ext/dicts';
 
 const props = withDefaults(
   defineProps<{
@@ -14,34 +15,10 @@ const props = withDefaults(
 const emit = defineEmits(['cancel', 'apply']);
 
 const state = reactive(Object.assign({}, props.init));
-
-type TTypeOptions = {
-  name: string;
-  type: INutrient['type'];
-};
-
-const typeOptions: TTypeOptions[] = [
-  {
-    name: 'Макронутриент',
-    type: 'macro'
-  },
-  {
-    name: 'Аминокислота',
-    type: 'amino'
-  },
-  {
-    name: 'Водорастворимый витамин',
-    type: 'aqua_vit'
-  },
-  {
-    name: 'Жирорастворимый витамин',
-    type: 'lipid_vit'
-  },
-  {
-    name: 'Минерал',
-    type: 'minerals'
-  }
-];
+const typeOptions = Object.entries(nutrientTypeDict).map(([key, value]) => ({
+  name: value,
+  type: key
+}));
 
 const restoreHandler = () => {
   Object.assign(state, props.init);
@@ -66,7 +43,7 @@ const restoreHandler = () => {
           optionLabel="name"
           optionValue="type"
           fluid
-        />
+        ></Select>
         <label for="type">Тип</label>
       </IftaLabel>
 
