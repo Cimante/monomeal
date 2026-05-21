@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Button } from 'primevue';
+
 const props = withDefaults(
   defineProps<{
     title?: string;
@@ -88,6 +89,17 @@ const emit = defineEmits(['close']);
 
   .modal__close {
     flex-shrink: 0;
+  }
+
+  .modal__footer {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+
+    .form-restore {
+      margin-right: auto;
+    }
   }
 }
 

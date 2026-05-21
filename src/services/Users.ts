@@ -13,7 +13,7 @@ export default class UsersService extends API {
   }
 
   static createUser(data: IUser) {
-    return this.post('', data);
+    return this.put('/new', data);
   }
 
   static updateUser(id: string, data: Omit<IUser, '_id'>) {

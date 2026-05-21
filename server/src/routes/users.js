@@ -27,7 +27,10 @@ router.get('/:id', async (req, res) => {
 
 router.put('/new', async (req, res) => {
   try {
-    await req.db.collection('Users').insertOne(req.body);
+    const newUser = {
+      _id: new ObjectId(req.body._id || null)
+    };
+    await req.db.collection('Users').insertOne(Object.assign(req.body, newUser));
     res.sendStatus(200);
   } catch (err) {
     console.log(err);

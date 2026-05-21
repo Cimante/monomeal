@@ -16,6 +16,7 @@ import {
 
 import { useStore } from '@/store/nutrientStore';
 import Editor from '@/components/Editor.vue';
+import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
 type TNutrientListItem = {
   _id: string;
@@ -141,25 +142,7 @@ const applyHandler = () => {
     </div>
 
     <Divider />
-    <section class="form-footer">
-      <Button
-        v-if="props.init"
-        class="form-restore"
-        severity="info"
-        variant="text"
-        rounded
-        icon="mdi mdi-restore"
-        title="Сбросить изменения"
-        @click="restoreHandler"
-      ></Button>
-      <Button
-        label="Отменить"
-        class="p-button-secondary"
-        severity="secondary"
-        @click="emit('cancel')"
-      ></Button>
-      <Button label="Сохранить" class="p-button-success" severity="success" @click="applyHandler" />
-    </section>
+    <DialogFooter @apply="applyHandler" @cancel="emit('cancel')" @restore="restoreHandler" />
   </section>
 </template>
 

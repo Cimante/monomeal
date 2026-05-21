@@ -7,6 +7,7 @@ import { useStore } from '@/store/userStore';
 import UserService from '@/services/Users';
 import useModalStore from '@/composables/useModalStore';
 import UserDialog from '@/components/dialogs/UserDialog.vue';
+import { useLocalStorage } from '@vueuse/core';
 
 const store = useStore();
 const modalStore = useModalStore();
@@ -28,6 +29,14 @@ const columns = [
     header: 'Пресет'
   }
 ];
+
+const currentUser = useLocalStorage<IUser | null>('currentUser', null, {
+  mergeDefaults: true,
+  serializer: {
+    read: (data: string): IUser | null => JSON.parse(data),
+    write: (data: IUser | null) => JSON.stringify(data)
+  }
+});
 
 onBeforeMount(() => {
   store.loadUsers();
@@ -67,11 +76,14 @@ const editHandler = (data: IUser) => {
   });
 };
 
-const deleteHandler = (id: string) => {
-  UserService.deleteUser(id).finally(() => {
+const deleteHandler = (data: IUser) => {
+  UserService.deleteUser(data._id).finally(() => {
     store.loadUsers();
   });
 };
+
+const loadUser = (data: IUser) => (currentUser.value = data);
+const unloadUser = () => (currentUser.value = null);
 </script>
 
 <template>
@@ -83,9 +95,38 @@ const deleteHandler = (id: string) => {
       :columns="columns"
       :loading="store.loadingState"
       @add="addHandler"
-      @edit="editHandler"
-      @delete="deleteHandler"
     >
+      <template #controls="slotProps">
+        <Button
+          v-if="currentUser && slotProps.data._id === currentUser._id"
+          size="small"
+          icon="mdi mdi-eject"
+          severity="help"
+          @click="unloadUser"
+        ></Button>
+        <Button
+          v-else
+          size="small"
+          icon="mdi mdi-plus-thick"
+          @click="loadUser(slotProps.data)"
+        ></Button>
+        <Button
+          size="small"
+          label="Изменить"
+          severity="warn"
+          icon="mdi mdi-text-box-edit-outline"
+          @click="editHandler(slotProps.data)"
+        ></Button>
+        <Button
+          size="small"
+          label="Удалить"
+          severity="danger"
+          icon="mdi mdi-close"
+          @click="deleteHandler(slotProps.data)"
+        ></Button>
+      </template>
     </DataTable>
+
+    <pre>{{ currentUser }}</pre>
   </section>
 </template>

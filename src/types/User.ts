@@ -1,9 +1,9 @@
 export default interface IUser {
   _id: string;
-  username: string;
+  name: string;
   weight: number;
-  target: 'lose' | 'maintain' | 'gain';
   gender: 'male' | 'female';
+  target: 'lose' | 'maintain' | 'gain';
   userSettings: {
     preset: 'default' | 'sport' | 'pregnancy' | 'breastfeeding';
   };

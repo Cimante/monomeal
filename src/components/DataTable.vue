@@ -53,20 +53,22 @@ const emit = defineEmits(['edit', 'delete', 'add']);
     <Column>
       <template #body="slotProps">
         <div class="table-controls">
-          <Button
-            size="small"
-            label="Изменить"
-            severity="warn"
-            icon="mdi mdi-text-box-edit-outline"
-            @click="emit('edit', slotProps.data)"
-          ></Button>
-          <Button
-            size="small"
-            label="Удалить"
-            severity="danger"
-            icon="mdi mdi-close"
-            @click="emit('delete', slotProps.data)"
-          ></Button>
+          <slot name="controls" :data="slotProps.data">
+            <Button
+              size="small"
+              label="Изменить"
+              severity="warn"
+              icon="mdi mdi-text-box-edit-outline"
+              @click="emit('edit', slotProps.data)"
+            ></Button>
+            <Button
+              size="small"
+              label="Удалить"
+              severity="danger"
+              icon="mdi mdi-close"
+              @click="emit('delete', slotProps.data)"
+            ></Button>
+          </slot>
         </div>
       </template>
     </Column>

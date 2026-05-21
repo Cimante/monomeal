@@ -14,6 +14,7 @@ import Editor from '@/components/Editor.vue';
 import TagList from '@/components/TagList.vue';
 import AppliedIngredients from '@/components/AppliedIngredients.vue';
 import RecipeProfile from '@/components/RecipeProfile.vue';
+import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
 const props = defineProps<{
   init?: {
@@ -130,30 +131,7 @@ onBeforeMount(() => {
     </ScrollPanel>
 
     <Divider />
-    <section class="form-footer">
-      <Button
-        v-if="props.init"
-        class="form-restore"
-        severity="info"
-        variant="text"
-        rounded
-        icon="mdi mdi-restore"
-        title="Сбросить изменения"
-        @click="restoreHandler"
-      ></Button>
-      <Button
-        label="Отменить"
-        class="p-button-secondary"
-        severity="secondary"
-        @click="emit('cancel')"
-      ></Button>
-      <Button
-        label="Сохранить"
-        class="p-button-success"
-        severity="success"
-        @click="saveHandler"
-      ></Button>
-    </section>
+    <DialogFooter @apply="saveHandler" @cancel="emit('cancel')" @restore="restoreHandler" />
   </section>
 </template>
 
@@ -180,16 +158,6 @@ onBeforeMount(() => {
   .ingredients-table {
     min-height: 0;
     overflow: scroll;
-  }
-
-  .form-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-
-    .form-restore {
-      margin-right: auto;
-    }
   }
 }
 </style>

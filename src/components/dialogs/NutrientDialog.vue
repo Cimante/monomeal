@@ -3,6 +3,7 @@ import type { INutrient } from '@/types/Nutrient';
 import { reactive } from 'vue';
 import { InputText, IftaLabel, Select, InputNumber, Button, Divider } from 'primevue';
 import Editor from '@/components/Editor.vue';
+import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
 const props = withDefaults(
@@ -70,38 +71,7 @@ const restoreHandler = () => {
       </IftaLabel>
     </div>
 
-    <Divider></Divider>
-    <section class="form-footer">
-      <Button
-        v-if="props.init"
-        class="form-restore"
-        severity="info"
-        variant="text"
-        rounded
-        icon="mdi mdi-restore"
-        title="Сбросить изменения"
-        @click="restoreHandler"
-      ></Button>
-      <Button
-        label="Отменить"
-        class="p-button-secondary"
-        severity="secondary"
-        @click="emit('cancel')"
-      />
-      <Button
-        label="Сохранить"
-        class="p-button-success"
-        severity="success"
-        @click="emit('apply', state)"
-      />
-    </section>
+    <Divider />
+    <DialogFooter @apply="emit('apply')" @cancel="emit('cancel')" @restore="restoreHandler" />
   </section>
 </template>
-
-<style lang="scss">
-.form-modal {
-  .form-restore {
-    margin-right: auto;
-  }
-}
-</style>
