@@ -94,7 +94,7 @@ router.post('/new', async (req, res) => {
 // Создаёт новый ингредиент только с именем. Нужен при создании рецепта.
 router.put('/new-empty', async (req, res) => {
   try {
-    const nutrients = await collections.nutrients.find({}).toArray();
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
     const nutrientsMap = nutrients.reduce((acc, curr) => {
       acc[curr.name] = {
         amount: 0,

@@ -72,6 +72,18 @@ const restoreHandler = () => {
     </div>
 
     <Divider />
-    <DialogFooter @apply="emit('apply')" @cancel="emit('cancel')" @restore="restoreHandler" />
+    <DialogFooter
+      @apply="emit('apply', state)"
+      @cancel="emit('cancel')"
+      @restore="restoreHandler"
+    />
   </section>
 </template>
+
+<style lang="scss">
+.form-item {
+  input {
+    font-variant-numeric: tabular-nums;
+  }
+}
+</style>

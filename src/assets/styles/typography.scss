@@ -78,11 +78,18 @@ h6.b-heading {
 }
 
 .b-text-mono {
-  font-family: monospace;
   @include adaptiveFont(12.25, 10.75);
 }
 
 body .p-button-label {
   @include adaptiveFont(14, 12);
   font-weight: 500;
+}
+
+pre,
+code,
+kbd,
+samp,
+.b-text-mono {
+  font-family: 'Jetbrains Mono', monospace;
 }

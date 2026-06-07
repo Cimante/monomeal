@@ -41,6 +41,8 @@ defineExpose({ scale });
 
 <style lang="scss">
 .Meter {
+  font-variant-numeric: tabular-nums;
+
   .Meter__heading {
     display: flex;
     justify-content: space-between;

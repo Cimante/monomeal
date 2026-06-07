@@ -25,7 +25,7 @@ const columns = [
     header: 'Цель'
   },
   {
-    field: 'preset',
+    field: 'userSettings.preset',
     header: 'Пресет'
   }
 ];
@@ -107,7 +107,7 @@ const unloadUser = () => (currentUser.value = null);
         <Button
           v-else
           size="small"
-          icon="mdi mdi-plus-thick"
+          icon="mdi mdi-download-multiple"
           @click="loadUser(slotProps.data)"
         ></Button>
         <Button
