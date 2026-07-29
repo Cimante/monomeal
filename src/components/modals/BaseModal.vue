@@ -85,6 +85,7 @@ const emit = defineEmits(['close']);
   .modal__body {
     width: 100%;
     min-height: 0;
+    overflow-y: auto;
   }
 
   .modal__close {

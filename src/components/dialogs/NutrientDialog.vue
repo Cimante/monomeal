@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { INutrient } from '@/types/Nutrient';
-import { reactive } from 'vue';
-import { InputText, IftaLabel, Select, InputNumber, Button, Divider } from 'primevue';
+import { reactive, toRaw } from 'vue';
+import { InputText, IftaLabel, Select, InputNumber, Divider, Fieldset } from 'primevue';
 import Editor from '@/components/Editor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
@@ -15,14 +15,14 @@ const props = withDefaults(
 
 const emit = defineEmits(['cancel', 'apply']);
 
-const state = reactive(Object.assign({}, props.init));
+const state = reactive(Object.assign({}, toRaw(props.init)));
 const typeOptions = Object.entries(nutrientTypeDict).map(([key, value]) => ({
   name: value,
   type: key
 }));
 
 const restoreHandler = () => {
-  Object.assign(state, props.init);
+  Object.assign(state, toRaw(props.init));
 };
 </script>
 
@@ -36,30 +36,19 @@ const restoreHandler = () => {
       <section class="form-item">
         <Editor v-model="state.description" />
       </section>
-      <IftaLabel class="form-item">
-        <Select
-          id="type"
-          v-model="state.type"
-          :options="typeOptions"
-          optionLabel="name"
-          optionValue="type"
-          fluid
-        ></Select>
-        <label for="type">Тип</label>
-      </IftaLabel>
-
       <div class="form-row">
         <IftaLabel class="form-item">
-          <InputNumber
-            id="daily_rate"
-            v-model="state.daily_rate.fixed"
-            :min="0"
-            :maxFractionDigits="2"
+          <Select
+            id="type"
+            v-model="state.type"
+            :options="typeOptions"
+            optionLabel="name"
+            optionValue="type"
             fluid
-            :suffix="` ${state.units}`"
-          />
-          <label for="daily_rate">Дневная норма</label>
+          ></Select>
+          <label for="type">Тип</label>
         </IftaLabel>
+
         <IftaLabel class="form-item">
           <label for="units">Единицы измерения</label>
           <InputText id="units" type="text" v-model="state.units" fluid />
@@ -70,6 +59,151 @@ const restoreHandler = () => {
         <label for="alias">Прочие названия</label>
         <InputText id="alias" type="text" v-model="state.alias" fluid />
       </IftaLabel>
+
+      <Fieldset legend="Дневные нормы" class="form-set">
+        <div class="form-item grid-item">
+          <label for="">Фиксированная</label>
+          <InputNumber
+            v-model="state.daily_rate.fixed"
+            :min="0"
+            :maxFractionDigits="2"
+            fluid
+            :suffix="` ${state.units}`"
+          ></InputNumber>
+        </div>
+        <div class="form-item grid-item">
+          <label for="">Стандартная</label>
+          <div class="form-row">
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.common.min"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+            <span>&nbsp;—&nbsp;</span>
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.common.max"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+          </div>
+        </div>
+        <div class="form-item grid-item">
+          <label for="">Для спортсменов</label>
+          <div class="form-row">
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.sport.min"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+            <span>&nbsp;—&nbsp;</span>
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.sport.max"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+          </div>
+        </div>
+        <div class="form-item grid-item">
+          <label for="">При беременности</label>
+          <div class="form-row">
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.pregnancy.min"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+            <span>&nbsp;—&nbsp;</span>
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.pregnancy.max"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+          </div>
+        </div>
+        <div class="form-item grid-item">
+          <label for="">При кормлении грудью</label>
+          <div class="form-row">
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.breastfeeding.min"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+            <span>&nbsp;—&nbsp;</span>
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.breastfeeding.max"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+          </div>
+        </div>
+        <div class="form-item grid-item">
+          <label for="">Для мужчин</label>
+          <div class="form-row">
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.male.min"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+            <span>&nbsp;—&nbsp;</span>
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.male.max"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+          </div>
+        </div>
+        <div class="form-item grid-item">
+          <label for="">Для женщин</label>
+          <div class="form-row">
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.female.min"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+            <span>&nbsp;—&nbsp;</span>
+            <InputNumber
+              size="small"
+              v-model="state.daily_rate.female.max"
+              :min="0"
+              :maxFractionDigits="2"
+              fluid
+              :suffix="` ${state.units}`"
+            ></InputNumber>
+          </div>
+        </div>
+      </Fieldset>
     </div>
 
     <Divider />
@@ -85,6 +219,33 @@ const restoreHandler = () => {
 .form-item {
   input {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+.form-set {
+  .p-fieldset-content-container .p-fieldset-content {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    width: 100%;
+
+    .grid-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+
+      &:first-child {
+        grid-column: 1 / 3;
+      }
+
+      .form-row {
+        align-items: center;
+      }
+
+      label {
+        padding-left: 3px;
+      }
+    }
   }
 }
 </style>
