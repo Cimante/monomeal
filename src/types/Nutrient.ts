@@ -6,26 +6,6 @@ export interface INutrient {
   name: string;
   description: string;
   units: string;
-  daily_rate: number;
-  alias: string;
-}
-
-export interface INutrientAmount {
-  amount: number;
-  _id: string;
-  type?: TNutrientType;
-}
-
-export interface INutrientsAmount {
-  [key: string]: INutrientAmount;
-}
-
-interface INutrientExtend {
-  _id: string;
-  type: TNutrientType;
-  name: string;
-  description: string;
-  units: string;
   alias: string;
   daily_rate: {
     fixed: number | null; // Если значение фиксированное и не зависит ни от чего
@@ -53,9 +33,20 @@ interface INutrientExtend {
       min: number | null;
       max: number | null;
     };
-    ageFactor: {
-      min: number | null;
-      max: number | null;
-    };
   };
+}
+
+export interface INutrientAmount {
+  amount:
+    | number
+    | {
+        min: number | null;
+        max: number | null;
+      };
+  _id: string;
+  type?: TNutrientType;
+}
+
+export interface INutrientsAmount {
+  [key: string]: INutrientAmount;
 }

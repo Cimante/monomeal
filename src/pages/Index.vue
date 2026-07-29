@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Divider } from 'primevue';
+import Meter from '@/components/meters/Meter.vue';
 </script>
 
 <template>
@@ -8,11 +9,17 @@ import { Divider } from 'primevue';
     <Divider />
 
     <ol class="b-text">
-      <li>Добавить пользовательские профили. Там добавим настройки отображения дневной нормы.</li>
       <li>
-        Обновить тип
-        <code>INutrient</code>
-        – добавить разные формы дневных норм
+        <del>
+          Добавить пользовательские профили. Там добавим настройки отображения дневной нормы.
+        </del>
+      </li>
+      <li>
+        <del>
+          Обновить тип
+          <code>INutrient</code>
+          – добавить разные формы дневных норм
+        </del>
       </li>
       <li>
         Добавить отображение диапазона в компонент
@@ -25,13 +32,33 @@ import { Divider } from 'primevue';
       </li>
       <li>В тестовом режиме отображать нутриентный профиль только при загруженном пользователе.</li>
       <li>
-        Обновить тип <code>INutrientAmount</code> – поле <code>amount</code> может быть диапазоном
-      </li>
-      <li>
-        Дополнить диалоги ингредиента: содержание нутриента может быть диапазоном или фиксированным
+        <del
+          >Обновить тип <code>INutrientAmount</code> – поле <code>amount</code> может быть
+          диапазоном</del
+        >
       </li>
     </ol>
     <p>После этого можно переходить к основной механике – подбора рациона</p>
+
+    <Divider />
+
+    <Meter :range="{ min: 0, max: 200 }" :value="{ min: 10, max: 80 }">
+      <template #title>
+        <span>Тестовый прогресс в диапазоне</span>
+      </template>
+    </Meter>
+
+    <Meter :range="{ min: 0, max: 200 }" :value="{ min: null, max: 80 }">
+      <template #title>
+        <span>Тестовый прогресс с min = null</span>
+      </template>
+    </Meter>
+
+    <Meter :range="{ min: 0, max: 200 }" :value="{ min: 10, max: null }">
+      <template #title>
+        <span>Тестовый прогресс с max = null</span>
+      </template>
+    </Meter>
 
     <Divider />
 

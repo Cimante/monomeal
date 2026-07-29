@@ -121,7 +121,7 @@ const formatter = (num: number) => format.format(num);
 
 const getDailyRates = computed(() => {
   return Object.entries(nStore.nutrients).reduce((acc: Record<string, number>, [idx, data]) => {
-    acc[data.name] = Number(data.daily_rate);
+    acc[data.name] = Number(data.daily_rate.fixed);
     return acc;
   }, {});
 });

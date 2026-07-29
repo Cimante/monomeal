@@ -23,3 +23,9 @@ public/images/*
 *.njsproj
 *.sln
 *.sw?
+
+components.d.ts
+
+# OS
+.DS_Store
+Thumbs.db

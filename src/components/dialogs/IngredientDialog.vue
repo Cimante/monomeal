@@ -131,8 +131,8 @@ const applyHandler = () => {
                     :min="0"
                     :maxFractionDigits="3"
                     size="small"
+                    :suffix="`&nbsp;${slotProps.data.units}`"
                   />
-                  <span>&nbsp;{{ slotProps.data.units }}</span>
                 </template>
               </Column>
             </DataTable>

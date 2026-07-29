@@ -95,7 +95,7 @@ watch(
       </h4>
       <ul>
         <li v-for="item in group" :key="item.name">
-          <Meter :min="0" :max="Number(item.daily_rate)" :value="item.recipeAmount">
+          <Meter :min="0" :max="Number(item.daily_rate.fixed)" :value="item.recipeAmount">
             <template #title>
               <span>{{ item.name }}:&nbsp;</span>
               <span class="b-text--secondary">
