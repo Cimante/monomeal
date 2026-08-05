@@ -5,6 +5,7 @@
 @import './sensitive';
 @import './link-underline';
 @import './typography';
+@import './modals';
 
 :root {
   color-scheme: light dark;
@@ -78,64 +79,5 @@ body {
 
   .p-tag-label {
     font-weight: 600;
-  }
-}
-
-.form-modal {
-  position: relative;
-  height: 100%;
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-
-  .form-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .form-container {
-    display: flex;
-  }
-
-  .col-left {
-    flex-basis: 55%;
-  }
-
-  .col-right {
-    flex-basis: 45%;
-  }
-
-  .form-row {
-    display: flex;
-    gap: 0.5rem;
-
-    .form-item {
-      flex: 1;
-
-      &.row-75 {
-        flex-basis: 75%;
-      }
-
-      &.row-50 {
-        flex-basis: 50%;
-      }
-
-      &.row-25 {
-        flex-basis: 25%;
-      }
-    }
-  }
-
-  .form-footer {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-  }
-
-  .form-restore {
-    margin-right: auto;
   }
 }

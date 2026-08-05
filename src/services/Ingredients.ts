@@ -24,7 +24,7 @@ export default class IngredientsService extends API {
     return this.put('/new-empty', { name });
   }
 
-  static updateIngredient(id: string, data: IIngredient) {
+  static updateIngredient(id: string, data: Partial<IIngredient>) {
     // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, data);
   }

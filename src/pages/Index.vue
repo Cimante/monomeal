@@ -27,10 +27,8 @@ import Meter from '@/components/meters/Meter.vue';
           <code>Meter</code>
         </del>
       </li>
-      <li>Дополнить диалог создания/редактирования нутриентов: добавить формы дневных норм</li>
       <li>
-        Колонка «Дневная норма» показывается только при загруженном профиле и расчитывается
-        индивидуально.
+        <del>Дополнить диалог создания/редактирования нутриентов: добавить формы дневных норм</del>
       </li>
       <li>В тестовом режиме отображать нутриентный профиль только при загруженном пользователе.</li>
       <li>
@@ -41,27 +39,6 @@ import Meter from '@/components/meters/Meter.vue';
       </li>
     </ol>
     <p>После этого можно переходить к основной механике – подбора рациона</p>
-
-    <Divider />
-
-    <Meter :range="{ min: 0, max: 200 }" :value="{ min: 10, max: 80 }">
-      <template #title>
-        <span>Тестовый прогресс в диапазоне</span>
-      </template>
-    </Meter>
-
-    <Meter :range="{ min: 0, max: 200 }" :value="{ min: null, max: 80 }">
-      <template #title>
-        <span>Тестовый прогресс с min = null</span>
-      </template>
-    </Meter>
-
-    <Meter :range="{ min: 0, max: 200 }" :value="{ min: 10, max: null }">
-      <template #title>
-        <span>Тестовый прогресс с max = null</span>
-      </template>
-    </Meter>
-
     <Divider />
 
     <div class="Todos">

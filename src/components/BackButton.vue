@@ -20,7 +20,6 @@ const back = () =>
     label="Back"
     severity="secondary"
     icon="mdi mdi-chevron-left"
-    size="small"
     @click="back"
   ></Button>
 </template>

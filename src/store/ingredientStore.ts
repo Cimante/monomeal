@@ -20,6 +20,14 @@ export const useStore = defineStore('ingredients', () => {
       .finally(() => (loadingState.value = false));
   };
 
+  const getIngredientById = (id: string) => {
+    const search = ingredients.value.find((n) => n._id === id);
+    if (!search) {
+      throw new Error('Ингредиент не найден');
+    }
+    return search;
+  };
+
   const replaceIngredient = (updatedIngredient: IIngredient) => {
     ingredients.value = ingredients.value.map((i) => {
       if (i._id === updatedIngredient._id) {
@@ -33,5 +41,12 @@ export const useStore = defineStore('ingredients', () => {
     ingredients.value = ingredients.value.filter((n) => n._id !== id);
   };
 
-  return { ingredients, loadingState, loadIngredients, replaceIngredient, removeIngredient };
+  return {
+    ingredients,
+    loadingState,
+    loadIngredients,
+    getIngredientById,
+    replaceIngredient,
+    removeIngredient
+  };
 });

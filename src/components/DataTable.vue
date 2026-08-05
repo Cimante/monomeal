@@ -7,7 +7,11 @@ const props = defineProps<{
   loading?: boolean;
 }>();
 
-const emit = defineEmits(['edit', 'delete', 'add']);
+const emit = defineEmits<{
+  add: [void];
+  edit: [id: string];
+  delete: [id: string];
+}>();
 </script>
 
 <template>
@@ -16,7 +20,6 @@ const emit = defineEmits(['edit', 'delete', 'add']);
     :value="props.data"
     :loading="props.loading"
     tableStyle="min-width: 50rem"
-    size="small"
   >
     <template #header>
       <div class="datatable-header">
@@ -59,14 +62,14 @@ const emit = defineEmits(['edit', 'delete', 'add']);
               label="Изменить"
               severity="warn"
               icon="mdi mdi-text-box-edit-outline"
-              @click="emit('edit', slotProps.data)"
+              @click="emit('edit', slotProps.data._id)"
             ></Button>
             <Button
               size="small"
               label="Удалить"
               severity="danger"
               icon="mdi mdi-close"
-              @click="emit('delete', slotProps.data)"
+              @click="emit('delete', slotProps.data._id)"
             ></Button>
           </slot>
         </div>

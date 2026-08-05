@@ -1,17 +1,31 @@
 <script setup lang="ts">
-/**
- * TODO: Оптимизировать calcRecipeProfile
- */
-
 import type { TFilledIngredient } from '@/types/Ingredient';
-import type { INutrient } from '@/types/Nutrient';
-import { ref, onBeforeMount, watch, computed } from 'vue';
+import type { INutrient, TNutrientType } from '@/types/Nutrient';
+import { ref, onBeforeMount, computed, nextTick } from 'vue';
 import { useStore } from '@/store/nutrientStore';
 import Meter from '@/components/meters/Meter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
-interface ICurrentNutrient extends INutrient {
-  recipeAmount: number;
+type TAmount = {
+  min: number | null;
+  max: number | null;
+};
+
+interface TNutrientSummary {
+  [key: string]: {
+    min: number | null;
+    max: number | null;
+    _id: string;
+  };
+}
+
+interface IIngredientProfile {
+  name: string;
+  _id: string;
+  units: string;
+  type: TNutrientType;
+  nutrientTotalAmount: TAmount;
+  daily_rate: INutrient['daily_rate'];
 }
 
 const props = defineProps({
@@ -22,90 +36,113 @@ const props = defineProps({
 });
 
 const nutrientStore = useStore();
-const data = ref<ICurrentNutrient[] | null>();
+const data = ref<IIngredientProfile[]>([]);
 
-onBeforeMount(() => {
-  nutrientStore.loadNutrients();
-});
+const amountRound = (amount: number) => {
+  return Number(amount.toFixed(3));
+};
 
-const calcRecipeProfile = (init: Array<TFilledIngredient>) => {
-  if (!nutrientStore.nutrients.length) return [];
+// Считает диапазоны нутриентов одного игредиента
+const calcAmount = (ingredient: TFilledIngredient): TNutrientSummary => {
+  return Object.entries(ingredient.nutrients).reduce((acc, [key, data]) => {
+    const amount: TAmount = {
+      min: null,
+      max: null
+    };
+    const ingredientAmount = ingredient.amount / 100;
 
-  const base = nutrientStore.nutrients.map((n) => ({
-    ...n,
-    recipeAmount: 0
-  }));
+    if (typeof data.amount === 'number') {
+      amount.min = data.amount * ingredientAmount;
+    } else if (typeof data.amount === 'object') {
+      if (data.amount.min) amount.min = data.amount.min * ingredientAmount;
+      if (data.amount.max) amount.max = data.amount.max * ingredientAmount;
+    }
 
-  const res = init.map((d) => {
-    if (!d.nutrients) return d;
+    return {
+      ...acc,
+      [key]: {
+        ...amount,
+        _id: data._id
+      }
+    };
+  }, {});
+};
 
-    const entries = Object.entries(d.nutrients).map(([key, value]) => [
-      key,
-      { amount: value.amount * (Number(d.amount) / 100) }
-    ]);
+// Из массива ингредиентов получаем список диапазонов нутриентов
+const calcRecipeProfile = (ingredients: Array<TFilledIngredient>): IIngredientProfile[] => {
+  const sum = ingredients.reduce((acc: TNutrientSummary, curr) => {
+    const summary: TNutrientSummary = calcAmount(curr);
 
-    return Object.fromEntries(entries);
-  });
-
-  res.map((r) => {
-    Object.entries(r).forEach(([key, n]) => {
-      const target = base?.findIndex((d) => d.name === key);
-
-      if (base && target !== undefined) {
-        base[target].recipeAmount += n.amount;
+    Object.entries(summary).forEach(([key, value]) => {
+      if (!acc[key]) {
+        acc[key] = { ...value };
+      } else {
+        if (value.min !== null && acc[key].min !== null) acc[key].min = acc[key].min + value.min;
+        if (value.max !== null && acc[key].max !== null) acc[key].max = acc[key].max + value.max;
       }
     });
+
+    return acc;
+  }, {});
+
+  const result = Object.entries(sum).map(([_, data]) => {
+    const n = nutrientStore.getNutrientById(data._id);
+
+    return {
+      _id: data._id,
+      name: n?.name ?? '',
+      nutrientTotalAmount: {
+        min: data.min ? amountRound(data.min) : null,
+        max: data.max ? amountRound(data.max) : null
+      },
+      type: n?.type,
+      units: n?.units,
+      daily_rate: n?.daily_rate
+    };
   });
 
-  return base;
+  return result;
 };
 
 const profileGrouped = computed(() => {
-  if (!data.value) return {};
+  if (!data.value || Object.keys(data.value).length === 0) return null;
   return Object.groupBy(data.value, (d, idx) => {
     return d.type;
   });
 });
 
-const amountFormat = new Intl.NumberFormat('ru-RU', {
-  style: 'decimal',
-  maximumFractionDigits: 2
+onBeforeMount(() => {
+  nutrientStore.loadNutrients().then(() => {
+    data.value = calcRecipeProfile(props.data);
+  });
 });
-
-watch(
-  [() => props.data, () => nutrientStore.nutrients],
-  ([init]) => {
-    if (!nutrientStore.nutrients.length) return;
-    data.value = calcRecipeProfile(init);
-  },
-  {
-    deep: true,
-    immediate: true
-  }
-);
 </script>
 
 <template>
   <section class="RecipeProfile">
     <h3 class="b-heading">Профиль рецепта</h3>
-
-    <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
-      <h4 class="b-heading">
-        {{ nutrientTypeDict[key] }}
-      </h4>
-      <ul>
-        <li v-for="item in group" :key="item.name">
-          <Meter :min="0" :max="Number(item.daily_rate.fixed)" :value="item.recipeAmount">
-            <template #title>
-              <span>{{ item.name }}:&nbsp;</span>
-              <span class="b-text--secondary">
-                {{ amountFormat.format(item.recipeAmount) }} {{ item.units }}
-              </span>
-            </template>
-          </Meter>
-        </li>
-      </ul>
-    </div>
+    <template v-if="profileGrouped">
+      <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
+        <h4 class="b-heading">
+          {{ nutrientTypeDict[key] }}
+        </h4>
+        <ul>
+          <li v-for="item in group" :key="item.name">
+            <Meter
+              :range="{ min: 0, max: item.daily_rate?.fixed }"
+              :value="item.nutrientTotalAmount"
+            >
+              <template #title>
+                <span>{{ item.name }}:&nbsp;</span>
+              </template>
+              <template #units>
+                <span>{{ item.units }}</span>
+              </template>
+            </Meter>
+          </li>
+        </ul>
+      </div>
+    </template>
   </section>
 </template>
 
@@ -124,7 +161,7 @@ watch(
     margin: 0.6rem 0 2rem 0;
 
     li {
-      margin-bottom: 0.375rem;
+      margin-bottom: 0.25rem;
 
       .Meter {
         break-inside: avoid;

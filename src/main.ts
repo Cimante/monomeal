@@ -34,6 +34,8 @@ const DefautPreset = definePreset(Aura, {
 app.use(router);
 app.use(pinia);
 app.use(PrimeVue, {
+  license:
+    'eyJpZCI6IjkxNzk3ZWRmLTllZGEtNGEyNy04NzRiLThkM2ZmZWNlYzc1YyIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3ODU5MTY2MTIsImV4cCI6MTgxNzQ1MjYxMn0.3SN5_QMOlTPDYQuXOKOMFgoy3Dz8SXD0H-TrX3nYFLLiOg0PeSLJAfWfzGaDG6wdK8-NV5cQCLcneVNwuokjAw',
   theme: {
     preset: DefautPreset,
     options: {

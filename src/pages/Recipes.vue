@@ -89,8 +89,8 @@ const createRecipe = async (payload: IRecipe) => {
     });
 };
 
-const handleEdit = (_id: string) => {
-  RecipesService.getRecipeById(_id)
+const handleEdit = (id: string) => {
+  RecipesService.getRecipeById(id)
     .then((res) => {
       modalStore.openModal({
         component: RecipeDialog,
@@ -108,7 +108,7 @@ const handleEdit = (_id: string) => {
     .catch((err) => {
       toast.add({
         severity: 'error',
-        summary: 'Не удалось обновить рецепт',
+        summary: 'Не удалось получить рецепт',
         detail: err.message,
         life: 4000
       });
@@ -141,7 +141,7 @@ const updateRecipe = async (payload: IRecipe) => {
     });
 };
 
-const handleDelete = (payload: IRecipe) => {
+const handleDelete = (id: string) => {
   confirm.require({
     message: 'Вы действительно хотите удалить рецепт?',
     header: 'Подтверждение',
@@ -155,10 +155,7 @@ const handleDelete = (payload: IRecipe) => {
       label: 'Удалить',
       severity: 'danger'
     },
-    accept: () => {
-      if (!payload._id) return;
-      deleteRecipe(payload._id);
-    },
+    accept: () => deleteRecipe(id),
     reject: () => {}
   });
 };
@@ -197,7 +194,7 @@ const deleteRecipe = (id: string) => {
       :columns="dataColumns"
       :loading="store.loadingState"
       @add="handleAdd"
-      @edit="($event) => handleEdit($event._id)"
+      @edit="handleEdit"
       @delete="handleDelete"
     >
       <template #labels="slotProps">

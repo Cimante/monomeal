@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import type { IRecipe } from '@/types/Recipe';
 import { ref, onBeforeMount, useTemplateRef } from 'vue';
-import {
-  IftaLabel,
-  InputText,
-  InputNumber,
-  SelectButton,
-  Button,
-  Divider,
-  ScrollPanel
-} from 'primevue';
+import { IftaLabel, InputText, InputNumber, SelectButton, Divider } from 'primevue';
 import Editor from '@/components/Editor.vue';
 import TagList from '@/components/TagList.vue';
 import AppliedIngredients from '@/components/AppliedIngredients.vue';
@@ -69,66 +61,71 @@ onBeforeMount(() => {
 
 <template>
   <section class="RecipeDialog">
-    <ScrollPanel style="height: 640px">
-      <div class="form-modal">
-        <div class="form-container">
-          <div class="form-col col-left">
-            <IftaLabel class="form-item">
-              <label for="name">Название</label>
-              <InputText id="name" type="text" v-model="state.name" fluid />
-            </IftaLabel>
-            <div class="form-item form-col">
-              <SelectButton
-                id="type"
-                size="large"
-                v-model="state.type"
-                :options="['Завтрак', 'Обед', 'Ужин', 'Перекус']"
-                fluid
-              />
-            </div>
-            <section class="form-item">
-              <Editor v-model="state.recipe" placeholder="Здесь описание рецепта по шагам" />
-            </section>
-            <div class="form-row">
-              <IftaLabel class="form-item time">
-                <InputNumber id="time" type="text" v-model="state.time" :min="0" fluid />
-                <label for="time">Время приготовления, минут</label>
+    <ScrollArea style="height: 640px">
+      <ScrollAreaViewport>
+        <ScrollAreaContent>
+          <div class="form-modal">
+            <div class="form-col">
+              <IftaLabel class="form-item">
+                <label for="name">Название</label>
+                <InputText id="name" type="text" v-model="state.name" fluid />
               </IftaLabel>
-
-              <div class="form-item difficulty">
+              <div class="form-item form-col">
                 <SelectButton
-                  class="difficulty-btns"
                   id="type"
-                  v-model="state.difficulty"
-                  :options="difficultyOptions"
-                  optionLabel="name"
-                  optionValue="value"
+                  size="large"
+                  v-model="state.type"
+                  :options="['Завтрак', 'Обед', 'Ужин', 'Перекус']"
                   fluid
                 />
               </div>
-            </div>
+              <section class="form-item">
+                <Editor v-model="state.recipe" placeholder="Здесь описание рецепта по шагам" />
+              </section>
+              <div class="form-row">
+                <IftaLabel class="form-item time">
+                  <InputNumber id="time" type="text" v-model="state.time" :min="0" fluid />
+                  <label for="time">Время приготовления, минут</label>
+                </IftaLabel>
 
-            <Divider type="dotted" />
-            <div class="form-item form-col">
-              <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
-                <template #title>Метки</template>
-              </TagList>
+                <div class="form-item difficulty">
+                  <SelectButton
+                    class="difficulty-btns"
+                    id="type"
+                    v-model="state.difficulty"
+                    :options="difficultyOptions"
+                    optionLabel="name"
+                    optionValue="value"
+                    fluid
+                  />
+                </div>
+              </div>
+
+              <Divider type="dotted" />
+              <div class="form-item form-col">
+                <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
+                  <template #title>Метки</template>
+                </TagList>
+              </div>
+            </div>
+            <Divider layout="vertical" />
+            <div class="form-col">
+              <AppliedIngredients
+                ref="ingredientList"
+                :init="state.appliedIngredients"
+                @change="(list) => (state.appliedIngredients = list)"
+              />
             </div>
           </div>
-          <Divider layout="vertical" />
-          <div class="form-col col-right">
-            <AppliedIngredients
-              ref="ingredientList"
-              :init="state.appliedIngredients"
-              @change="(list) => (state.appliedIngredients = list)"
-            />
-          </div>
-        </div>
-      </div>
 
-      <Divider />
-      <RecipeProfile :data="state.appliedIngredients"></RecipeProfile>
-    </ScrollPanel>
+          <Divider />
+          <RecipeProfile :data="state.appliedIngredients"></RecipeProfile>
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
+      <ScrollAreaScrollbar orientation="vertical">
+        <ScrollAreaHandle />
+      </ScrollAreaScrollbar>
+    </ScrollArea>
 
     <Divider />
     <DialogFooter @apply="saveHandler" @cancel="emit('cancel')" @restore="restoreHandler" />
@@ -138,8 +135,8 @@ onBeforeMount(() => {
 <style lang="scss">
 .RecipeDialog {
   .form-modal {
+    grid-template-columns: 1fr 30px 1fr;
     height: initial;
-    padding: 0 1rem;
   }
 
   .form-item {

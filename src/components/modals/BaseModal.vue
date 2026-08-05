@@ -11,13 +11,13 @@ const props = withDefaults(
   }
 );
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
 </script>
 
 <template>
   <div class="modal__container">
     <div class="modal" :style="{ width: `min(95vw, ${props.width}px)` }">
-      <div class="modal__header">
+      <section class="modal__header">
         <span class="modal__title">{{ props.title }}</span>
         <Button
           class="modal__close"
@@ -27,10 +27,10 @@ const emit = defineEmits(['close']);
           icon="mdi mdi-close"
           @click="emit('close')"
         ></Button>
-      </div>
-      <div class="modal__body">
+      </section>
+      <section class="modal__body">
         <slot></slot>
-      </div>
+      </section>
     </div>
   </div>
 </template>
@@ -73,34 +73,22 @@ const emit = defineEmits(['close']);
     width: 100%;
     padding-left: 0.5rem;
     gap: 1rem;
-  }
 
-  .modal__title {
-    line-height: 1;
-    font-weight: 500;
-    @include adaptiveFont(22, 16);
-    text-wrap: pretty;
+    .modal__title {
+      line-height: 1;
+      font-weight: 500;
+      @include adaptiveFont(22, 16);
+      text-wrap: pretty;
+    }
   }
 
   .modal__body {
     width: 100%;
-    min-height: 0;
-    overflow-y: auto;
+    flex-grow: 1;
   }
 
   .modal__close {
     flex-shrink: 0;
-  }
-
-  .modal__footer {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-
-    .form-restore {
-      margin-right: auto;
-    }
   }
 }
 

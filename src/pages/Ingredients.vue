@@ -78,7 +78,17 @@ const createIngredient = async (payload: IIngredient): Promise<void> => {
     });
 };
 
-const handleEdit = (payload: IIngredient) => {
+const handleEdit = (id: string) => {
+  if (!id) return;
+
+  const target = store.getIngredientById(id);
+  if (target === null) {
+    throw new Error('Ингредиент не найден');
+  }
+  openEditModal(target);
+};
+
+const openEditModal = (payload: IIngredient) => {
   modalStore.openModal({
     title: 'Редактирование ингредиента',
     component: IngredientDialog,
@@ -128,7 +138,7 @@ const updateIngredient = async (payload: IIngredient): Promise<void> => {
     });
 };
 
-const handleDelete = (payload: IIngredient) => {
+const handleDelete = (id: string) => {
   confirm.require({
     message: 'Вы действительно хотите удалить ингредиент?',
     header: 'Подтверждение',
@@ -142,10 +152,7 @@ const handleDelete = (payload: IIngredient) => {
       label: 'Удалить',
       severity: 'danger'
     },
-    accept: () => {
-      const id = payload._id;
-      if (id) deleteIngredient(id).then();
-    },
+    accept: () => deleteIngredient(id),
     reject: () => {}
   });
 };

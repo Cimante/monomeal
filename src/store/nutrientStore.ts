@@ -2,16 +2,16 @@ import type { INutrient } from '@/types/Nutrient';
 import type { TLoadingCallbacks } from '@/types/Callbacks';
 
 import { defineStore } from 'pinia';
-import { shallowRef } from 'vue';
+import { ref } from 'vue';
 import NutrientsService from '@/services/Nutrients';
 
 export const useStore = defineStore('nutrients', () => {
-  const nutrients = shallowRef<INutrient[]>([]);
-  const loadingState = shallowRef<boolean>(false);
+  const nutrients = ref<INutrient[]>([]);
+  const loadingState = ref<boolean>(false);
 
   const loadNutrients = async ({ onSuccess, onError }: TLoadingCallbacks<INutrient> = {}) => {
     loadingState.value = true;
-    await NutrientsService.getNutrients()
+    return NutrientsService.getNutrients()
       .then((res) => {
         nutrients.value = res.data;
         onSuccess?.(nutrients.value);
@@ -20,6 +20,14 @@ export const useStore = defineStore('nutrients', () => {
         onError?.(err);
       })
       .finally(() => (loadingState.value = false));
+  };
+
+  const getNutrientById = (id: string): INutrient => {
+    const search = nutrients.value.find((n) => n._id === id);
+    if (!search) {
+      throw new Error('Нутриент не найден');
+    }
+    return search;
   };
 
   const replaceNutrient = (updatedNutrient: INutrient) => {
@@ -39,6 +47,7 @@ export const useStore = defineStore('nutrients', () => {
     nutrients,
     loadingState,
     loadNutrients,
+    getNutrientById,
     replaceNutrient,
     removeNutrient
   };

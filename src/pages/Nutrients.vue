@@ -34,10 +34,6 @@ const dataColumns = [
     header: 'Единицы измерения'
   },
   {
-    field: 'daily_rate',
-    header: 'Дневная норма'
-  },
-  {
     field: 'alias',
     header: 'Прочие названия'
   }
@@ -72,6 +68,7 @@ const handleAdd = () => {
   modalStore.openModal({
     title: 'Добавление нутриента',
     component: NutrientDialog,
+    width: 960,
     props: {
       onCancel: handleCancel,
       onApply: (payload: INutrient) => {
@@ -102,10 +99,21 @@ const createNutrient = async (payload: INutrient): Promise<void> => {
     });
 };
 
-const handleEdit = (payload: INutrient) => {
+const handleEdit = (id: string) => {
+  if (!id) return;
+
+  const res = store.getNutrientById(id);
+  if (res === null) {
+    throw new Error('Нутриент не найден');
+  }
+  openEditModal(res);
+};
+
+const openEditModal = (payload: INutrient) => {
   modalStore.openModal({
     title: 'Редактирование нутриента',
     component: NutrientDialog,
+    width: 960,
     props: {
       init: payload,
       onCancel: handleCancel,
@@ -150,7 +158,7 @@ const updateNutrient = async (payload: INutrient): Promise<void> => {
     });
 };
 
-const handleDelete = (payload: INutrient) => {
+const handleDelete = (id: string) => {
   confirm.require({
     message: 'Вы действительно хотите удалить нутриент?',
     header: 'Подтверждение',
@@ -164,10 +172,7 @@ const handleDelete = (payload: INutrient) => {
       label: 'Удалить',
       severity: 'danger'
     },
-    accept: () => {
-      const id = payload._id;
-      if (id) deleteNutrient(id);
-    },
+    accept: () => deleteNutrient(id),
     reject: () => {}
   });
 };
@@ -203,8 +208,6 @@ const handleCancel = () => {
 <template>
   <section>
     <h1 class="b-heading">Нутриенты</h1>
-    <p>Здесь будет выводится список всех нутриентов</p>
-    <p>Пока что дневные нормы расчитаны на 88 кг, как бодибилдеру, и/или по минимальной границе.</p>
     <Divider />
 
     <DataTable
@@ -222,7 +225,6 @@ const handleCancel = () => {
           optionLabel="label"
           optionValue="value"
           placeholder="Выбрать раздел"
-          size="small"
           :showClear="typeFilter !== 'All'"
         ></Select>
       </template>

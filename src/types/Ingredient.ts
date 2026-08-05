@@ -15,4 +15,4 @@ export interface IIngredientAmount {
   amount: number;
 }
 
-export type TFilledIngredient = Partial<IIngredientAmount> & IIngredient;
+export type TFilledIngredient = IIngredientAmount & IIngredient;

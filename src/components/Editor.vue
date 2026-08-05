@@ -5,6 +5,10 @@ const props = defineProps({
   placeholder: {
     type: String,
     default: ''
+  },
+  height: {
+    type: String,
+    default: '30rem'
   }
 });
 
@@ -12,7 +16,7 @@ const data = defineModel<string>();
 </script>
 
 <template>
-  <Editor v-model="data" editorStyle="height: 320px" :placeholder="props.placeholder">
+  <Editor v-model="data" :editorStyle="{ height: props.height }" :placeholder="props.placeholder">
     <template #toolbar>
       <span class="ql-formats">
         <button class="ql-bold"></button>
