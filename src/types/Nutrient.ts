@@ -1,4 +1,4 @@
-export type TNutrientType = 'macro' | 'amino' | 'lipid_vit' | 'aqua_vit' | 'minerals';
+export type TNutrientType = 'macro' | 'amino' | 'lipid_vit' | 'aqua_vit' | 'minerals' | 'other';
 
 export interface INutrient {
   _id: string;
@@ -37,12 +37,10 @@ export interface INutrient {
 }
 
 export interface INutrientAmount {
-  amount:
-    | number
-    | {
-        min: number | null;
-        max: number | null;
-      };
+  amount: {
+    min: number | null;
+    max: number | null;
+  };
   _id: string;
   type?: TNutrientType;
 }

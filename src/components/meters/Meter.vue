@@ -37,20 +37,26 @@ const maxValueScale = computed(() => {
 
 const valueFormat = computed(() => {
   if (props.value.min && props.value.max) {
+    if (props.value.min === props.value.max) {
+      return props.value.min.toFixed(props.precision);
+    }
     return `${props.value.min.toFixed(props.precision)} - ${props.value.max.toFixed(props.precision)}`;
   } else if (props.value.min) {
     return `${props.value.min.toFixed(props.precision)}`;
   } else if (props.value.max) {
-    return `${props.value.max?.toFixed(props.precision)}`;
+    return `${props.value.max.toFixed(props.precision)}`;
   } else {
     return 'N/A';
   }
 });
 
 const percentScale = computed(() => {
+  const min = Math.max(0, Math.min(100, minValueScale.value));
+  const max = Math.max(0, Math.min(100, maxValueScale.value));
+
   return {
-    min: Math.max(0, Math.min(100, minValueScale.value)) + '%',
-    max: Math.max(0, Math.min(100, maxValueScale.value)) + '%'
+    min,
+    max: Math.max(0, max - min)
   };
 });
 
@@ -59,6 +65,8 @@ const getPath = (s: number) => {
   const s4 = s / 4;
   return `M 0,${s} l ${s},-${s} M -${s4},${s4} l ${s2},-${s2} M ${s / 1.333},${s * 1.25} l ${s2},-${s2}`;
 };
+
+defineExpose({ percentScale });
 </script>
 
 <template>
@@ -87,17 +95,12 @@ const getPath = (s: number) => {
 
       <rect
         class="Meter__scale-max"
-        :width="percentScale.max"
+        :width="percentScale.max + '%'"
         height="100%"
-        :x="percentScale.min"
+        :x="percentScale.min + '%'"
         fill="url(#dashed)"
       />
-      <rect
-        class="Meter__scale-min"
-        :width="percentScale.min"
-        height="100%"
-        fill="var(--p-button-contrast-background)"
-      />
+      <rect class="Meter__scale-min" :width="percentScale.min + '%'" height="100%" />
     </svg>
   </section>
 </template>
@@ -124,6 +127,7 @@ const getPath = (s: number) => {
     &-max {
       position: absolute;
       top: 0;
+      fill: light-dark(#121212, #cacaca);
     }
   }
 

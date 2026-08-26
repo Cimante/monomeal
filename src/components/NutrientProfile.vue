@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { INutrientsAmount, INutrientAmount } from '@/types/Nutrient';
+import type { INutrientsAmount, INutrientAmount, TNutrientType, INutrient } from '@/types/Nutrient';
 import { watch, ref, onMounted, computed, useTemplateRef, shallowRef, nextTick } from 'vue';
 import { useStore as ingredientStore } from '@/store/ingredientStore';
 import { useStore as nutrientStore } from '@/store/nutrientStore';
@@ -8,7 +8,7 @@ import { Divider } from 'primevue';
 
 import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
 import Meter from '@/components/meters/Meter.vue';
-import { nutrientTypeDict } from '@/ext/dicts';
+import { translateNutrientType } from '@/ext/dicts';
 
 type TNewItem = {
   _id: string;
@@ -26,33 +26,68 @@ onMounted(() => {
 
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
 const profile = ref<INutrientsAmount>({});
-const balances = ref({
-  creatine: 0,
-  bcaa: 0
+const balances = ref<Record<string, { min: number; max: number }>>({
+  creatine: {
+    min: 0,
+    max: 0
+  },
+  bcaa: {
+    min: 0,
+    max: 0
+  }
 });
 
 const MetersArray = useTemplateRef('MetersArray');
-const rate = shallowRef(0);
+const rate = ref({
+  min: 0,
+  max: 0
+});
 
 const getRate = () => {
   if (!MetersArray.value) return 0;
-  const v = MetersArray.value?.reduce((acc, curr) => {
-    let c = Number(curr?.scale) || 0;
-    return acc + c;
-  }, 0);
-  return v / MetersArray.value.length;
+  const v = MetersArray.value?.reduce(
+    (acc, curr) => {
+      acc.min += Number(curr?.percentScale.min);
+      acc.max += Number(curr?.percentScale.max);
+      return acc;
+    },
+    {
+      min: 0,
+      max: 0
+    }
+  );
+  return {
+    min: v.min / MetersArray.value.length,
+    max: v.max / MetersArray.value.length
+  };
 };
 
-type TProfileGrouped = {
-  [key: string]: any;
-};
-
+type TProfileGrouped = Partial<Record<TNutrientType | 'unknown', [string, INutrientAmount][]>>;
 const profileGrouped = ref<TProfileGrouped>({});
 
 const electrolytes = computed(() => ({
-  sodium: profile.value['Натрий']?.amount || 0,
-  potassium: profile.value['Калий']?.amount || 0
+  sodium: {
+    min: profile.value['Натрий']?.amount.min || 0,
+    max: profile.value['Натрий']?.amount.max || 0
+  },
+  potassium: {
+    min: profile.value['Калий']?.amount.min || 0,
+    max: profile.value['Калий']?.amount.max || 0
+  }
 }));
+
+const convertAmountToRange = (
+  amount: INutrientAmount['amount']
+): { min: number | null; max: number | null } => {
+  if (typeof amount === 'number') {
+    return {
+      min: amount,
+      max: amount
+    };
+  } else {
+    return amount;
+  }
+};
 
 const calculate = (list: TNewItem[]) => {
   profile.value = list.reduce((acc: INutrientsAmount, curr: TNewItem) => {
@@ -60,13 +95,31 @@ const calculate = (list: TNewItem[]) => {
     const targetIngredient = iStore.ingredients.find((i) => i._id === curr._id);
 
     if (targetIngredient) {
-      Object.keys(targetIngredient.nutrients).forEach((nutrientName: string) => {
+      Object.entries(targetIngredient.nutrients).forEach(([nutrientName, nutrientData]) => {
+        const nutrientAmount = convertAmountToRange(nutrientData.amount);
         if (nutrientName in acc) {
-          acc[nutrientName].amount += targetIngredient.nutrients[nutrientName].amount * multiplier;
+          let resultAmount = acc[nutrientName].amount;
+
+          if (resultAmount.min === null) {
+            resultAmount.min = nutrientAmount.min;
+          } else {
+            resultAmount.min += nutrientAmount.min ? nutrientAmount.min * multiplier : 0;
+          }
+
+          if (resultAmount.max !== null) {
+            resultAmount.max += nutrientAmount.max ? nutrientAmount.max * multiplier : 0;
+          } else {
+            resultAmount.max = nutrientAmount.max;
+          }
+
+          acc[nutrientName].amount = resultAmount;
         } else {
-          const nutrient = nStore.nutrients.find((n) => n.name === nutrientName);
+          const nutrient = nStore.nutrients.find((n) => n._id === nutrientData._id);
           acc[nutrientName] = {
-            amount: targetIngredient.nutrients[nutrientName].amount * multiplier,
+            amount: {
+              min: nutrientAmount.min ? nutrientAmount.min * multiplier : null,
+              max: nutrientAmount.max ? nutrientAmount.max * multiplier : null
+            },
             _id: targetIngredient.nutrients[nutrientName]._id,
             type: nutrient?.type
           };
@@ -80,24 +133,59 @@ const calculate = (list: TNewItem[]) => {
     Object.entries(profile.value),
     (entry: [string, INutrientAmount]) => {
       const [_, value] = entry;
-      return value.type || 'unknown';
+      return value.type || 'other';
     }
   );
 
   calcBalances();
-  nextTick(() => (rate.value = getRate()));
+  nextTick(() => {
+    Object.assign(rate.value, getRate());
+  });
 };
 
 const calcBalances = () => {
-  balances.value.creatine =
-    profile.value['Глицин']?.amount +
-    profile.value['Аргинин']?.amount +
-    profile.value['Метионин']?.amount;
+  balances.value.creatine = calcCreatineBalance();
+  balances.value.bcaa = calcBCAABalance();
+};
 
-  balances.value.bcaa =
-    profile.value['Лейцин']?.amount +
-    profile.value['Изолейцин']?.amount +
-    profile.value['Валин']?.amount;
+const calcCreatineBalance = () => {
+  let creatineMin = [
+    profile.value['Глицин']?.amount?.min,
+    profile.value['Аргинин']?.amount?.min,
+    profile.value['Метионин']?.amount?.min
+  ]
+    .filter((item) => item !== null)
+    .reduce((acc, curr) => acc + curr, 0);
+
+  let creatineMax = [
+    profile.value['Глицин']?.amount?.max,
+    profile.value['Аргинин']?.amount?.max,
+    profile.value['Метионин']?.amount?.max
+  ]
+    .filter((item) => item !== null)
+    .reduce((acc, curr) => acc + curr, 0);
+
+  return { min: creatineMin, max: creatineMax };
+};
+
+const calcBCAABalance = () => {
+  let bcaaMin = [
+    profile.value['Лейцин']?.amount?.min,
+    profile.value['Изолейцин']?.amount?.min,
+    profile.value['Валин']?.amount?.min
+  ]
+    .filter((item) => item !== null)
+    .reduce((acc, curr) => acc + curr, 0);
+
+  let bcaaMax = [
+    profile.value['Лейцин']?.amount?.max,
+    profile.value['Изолейцин']?.amount?.max,
+    profile.value['Валин']?.amount?.max
+  ]
+    .filter((item) => item !== null)
+    .reduce((acc, curr) => acc + curr, 0);
+
+  return { min: bcaaMin, max: bcaaMax };
 };
 
 watch(
@@ -105,6 +193,9 @@ watch(
   ([list, ingredients, nutrients]) => {
     if (!ingredients.length || !nutrients.length) return;
     calculate(list);
+    if (nutrients.length > 0) {
+      setDailyRates(nutrients);
+    }
   },
   {
     deep: true
@@ -119,40 +210,42 @@ const format = new Intl.NumberFormat('ru-RU', {
 
 const formatter = (num: number) => format.format(num);
 
-const getDailyRates = computed(() => {
-  return Object.entries(nStore.nutrients).reduce((acc: Record<string, number>, [idx, data]) => {
+const dailyRates = ref<Record<string, number>>();
+const setDailyRates = (nutrients: INutrient[]) => {
+  dailyRates.value = Object.entries(nutrients).reduce((acc: Record<string, number>, [_, data]) => {
     acc[data.name] = Number(data.daily_rate.fixed);
     return acc;
   }, {});
-});
+};
 </script>
 
 <template>
   <section class="NutrientProfile">
     <div>
-      <Meter :min="0" :max="100" :value="rate">
+      <Meter :range="{ min: 0, max: 100 }" :value="rate">
         <template #title>
-          <h4 class="b-heading rate-title">Общий рейтинг:&nbsp;{{ formatter(rate) }}</h4>
+          <h4 class="b-heading rate-title">Общий рейтинг</h4>
         </template>
       </Meter>
       <br />
     </div>
 
-    <div v-if="Object.keys(profile).length > 0" class="NutrientList">
+    <div v-if="Object.keys(profile).length > 0 && dailyRates" class="NutrientList">
       <div v-for="key in Object.keys(profileGrouped)" :key="key" class="NutrientList__group">
-        <h4 class="b-heading">{{ nutrientTypeDict[key] }}</h4>
+        <h4 class="b-heading">{{ translateNutrientType(key) }}</h4>
         <Meter
-          v-for="nutrient in profileGrouped[key]"
-          :key="nutrient"
-          :min="0"
-          :max="getDailyRates[nutrient[0]] ?? 0"
+          v-for="nutrient in profileGrouped[key as TNutrientType]"
+          :key="nutrient[1]._id"
+          :range="{
+            min: 0,
+            max: dailyRates[nutrient[0]] || null
+          }"
           :value="nutrient[1].amount"
           ref="MetersArray"
           class="NutrientList__group-item"
         >
           <template #title>
             <span class="b-text">{{ nutrient[0] }}:&nbsp;</span>
-            <span class="b-text--secondary">{{ formatter(nutrient[1].amount) }}</span>
           </template>
         </Meter>
       </div>
@@ -166,14 +259,17 @@ const getDailyRates = computed(() => {
       <ul>
         <li>
           <span class="b-text--secondary">Креатин:</span>
-          {{ formatter(balances.creatine) }} мг
+          {{ formatter(balances.creatine.min) }} – {{ formatter(balances.creatine.max) }} мг
         </li>
         <li>
           <span class="b-text--secondary">BCAA:</span>
-          {{ formatter(balances.bcaa) }} мг
+          {{ formatter(balances.bcaa.min) }} – {{ formatter(balances.bcaa.max) }} мг
         </li>
         <li>
-          <sodiumPotassium :sodium="electrolytes.sodium" :potassium="electrolytes.potassium" />
+          <sodiumPotassium
+            :sodium="electrolytes.sodium.min"
+            :potassium="electrolytes.potassium.min"
+          />
         </li>
       </ul>
     </div>

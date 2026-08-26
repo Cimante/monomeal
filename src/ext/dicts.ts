@@ -1,13 +1,17 @@
 import type { INutrient } from '@/types/Nutrient';
 
-const nutrientTypeDict: Record<INutrient['type'], string> = {
+const nutrientTypeDict: Record<string | INutrient['type'], string> = {
   amino: 'Аминокислоты',
   macro: 'Макронутриенты',
   lipid_vit: 'Жирорастворимые витамины',
   aqua_vit: 'Водорастворимые витамины',
-  minerals: 'Минералы'
+  minerals: 'Минералы',
   // vit_like: 'Витамино-подобные',
-  // other: 'Прочее'
+  other: 'Прочее'
 };
 
-export { nutrientTypeDict };
+const translateNutrientType = (type: string) => {
+  return nutrientTypeDict[type] || type;
+};
+
+export { nutrientTypeDict, translateNutrientType };

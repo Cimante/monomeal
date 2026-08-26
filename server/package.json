@@ -1,26 +1,27 @@
 {
-  "name": "monotest2",
+  "name": "monomeal-server",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "serve": "nodemon ./index.js localhost:1338",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "nodemon ./index.js localhost:1338"
   },
+  "keywords": [],
   "author": "",
   "license": "ISC",
+  "type": "module",
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.5.0",
-    "express": "^4.21.2",
-    "mongodb": "^6.12.0"
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongodb": "^7.5.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.27.0",
-    "eslint": "^9.27.0",
-    "eslint-config-prettier": "^10.1.5",
-    "globals": "^16.1.0",
-    "nodemon": "^3.1.10",
-    "prettier": "3.5.3"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.9.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.9.6"
   }
 }

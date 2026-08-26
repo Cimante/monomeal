@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-const props = defineProps({
-  sodium: {
-    type: Number,
-    required: true
-  },
-  potassium: {
-    type: Number,
-    required: true
-  }
-});
+interface Props {
+  sodium: number;
+  potassium: number;
+}
+
+const props = defineProps<Props>();
 
 /**
  * ratio < 1 -> bad
