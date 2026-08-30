@@ -169,7 +169,6 @@ watch(searchResults, (results) => {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    width: 32rem;
 
     .appliedItem {
       display: flex;
@@ -178,7 +177,7 @@ watch(searchResults, (results) => {
 
       .item-name {
         display: inline-block;
-        margin-top: 5px;
+        margin-top: 1.75px;
       }
     }
   }

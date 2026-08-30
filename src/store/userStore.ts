@@ -3,11 +3,20 @@ import type { TLoadingCallbacks } from '@/types/Callbacks';
 
 import { defineStore } from 'pinia';
 import { shallowRef } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
 import UserService from '@/services/Users';
 
 export const useStore = defineStore('users', () => {
   const users = shallowRef<IUser[]>([]);
   const loadingState = shallowRef<boolean>(false);
+
+  const currentUser = useLocalStorage<IUser | null>('currentUser', null, {
+    mergeDefaults: true,
+    serializer: {
+      read: (data: string): IUser | null => JSON.parse(data),
+      write: (data: IUser | null) => JSON.stringify(data)
+    }
+  });
 
   const loadUsers = async ({ onSuccess, onError }: TLoadingCallbacks<IUser> = {}) => {
     loadingState.value = true;
@@ -36,5 +45,20 @@ export const useStore = defineStore('users', () => {
     users.value = users.value.filter((n) => n._id !== id);
   };
 
-  return { users, loadingState, loadUsers, replaceUser, removeUser };
+  const loadUser = (data: IUser) => {
+    currentUser.value = data;
+  };
+
+  const unloadUser = () => (currentUser.value = null);
+
+  return {
+    users,
+    currentUser,
+    loadingState,
+    loadUsers,
+    loadUser,
+    replaceUser,
+    removeUser,
+    unloadUser
+  };
 });

@@ -7,7 +7,6 @@ import { useStore } from '@/store/userStore';
 import UserService from '@/services/Users';
 import useModalStore from '@/composables/useModalStore';
 import UserDialog from '@/components/dialogs/UserDialog.vue';
-import { useLocalStorage } from '@vueuse/core';
 
 const store = useStore();
 const modalStore = useModalStore();
@@ -29,14 +28,6 @@ const columns = [
     header: 'Пресет'
   }
 ];
-
-const currentUser = useLocalStorage<IUser | null>('currentUser', null, {
-  mergeDefaults: true,
-  serializer: {
-    read: (data: string): IUser | null => JSON.parse(data),
-    write: (data: IUser | null) => JSON.stringify(data)
-  }
-});
 
 onBeforeMount(() => {
   store.loadUsers();
@@ -81,9 +72,6 @@ const deleteHandler = (data: IUser) => {
     store.loadUsers();
   });
 };
-
-const loadUser = (data: IUser) => (currentUser.value = data);
-const unloadUser = () => (currentUser.value = null);
 </script>
 
 <template>
@@ -98,17 +86,17 @@ const unloadUser = () => (currentUser.value = null);
     >
       <template #controls="slotProps">
         <Button
-          v-if="currentUser && slotProps.data._id === currentUser._id"
+          v-if="store.currentUser && slotProps.data._id === store.currentUser._id"
           size="small"
           icon="mdi mdi-eject"
           severity="help"
-          @click="unloadUser"
+          @click="store.unloadUser"
         ></Button>
         <Button
           v-else
           size="small"
           icon="mdi mdi-download-multiple"
-          @click="loadUser(slotProps.data)"
+          @click="store.loadUser(slotProps.data)"
         ></Button>
         <Button
           size="small"
@@ -127,6 +115,6 @@ const unloadUser = () => (currentUser.value = null);
       </template>
     </DataTable>
 
-    <pre>{{ currentUser }}</pre>
+    <pre>{{ store.currentUser }}</pre>
   </section>
 </template>

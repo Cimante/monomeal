@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import type { INutrientsAmount, INutrientAmount, TNutrientType, INutrient } from '@/types/Nutrient';
-import { watch, ref, onMounted, computed, useTemplateRef, shallowRef, nextTick } from 'vue';
+import { watch, ref, onMounted, computed, useTemplateRef, nextTick } from 'vue';
 import { useStore as ingredientStore } from '@/store/ingredientStore';
 import { useStore as nutrientStore } from '@/store/nutrientStore';
+import { useStore as userStore } from '@/store/userStore';
 import { useLocalStorage } from '@vueuse/core';
 import { Divider } from 'primevue';
 
 import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
 import Meter from '@/components/meters/Meter.vue';
 import { translateNutrientType } from '@/ext/dicts';
+import useDailyRates from '@/composables/useDailyRates';
 
 type TNewItem = {
   _id: string;
@@ -18,6 +20,7 @@ type TNewItem = {
 
 const iStore = ingredientStore();
 const nStore = nutrientStore();
+const uStore = userStore();
 
 onMounted(() => {
   iStore.loadIngredients();
@@ -210,12 +213,24 @@ const format = new Intl.NumberFormat('ru-RU', {
 
 const formatter = (num: number) => format.format(num);
 
-const dailyRates = ref<Record<string, number>>();
+const dailyRates = ref<Record<string, INutrientAmount['amount']>>();
 const setDailyRates = (nutrients: INutrient[]) => {
-  dailyRates.value = Object.entries(nutrients).reduce((acc: Record<string, number>, [_, data]) => {
-    acc[data.name] = Number(data.daily_rate.fixed);
-    return acc;
-  }, {});
+  dailyRates.value = Object.entries(nutrients).reduce(
+    (acc: Record<string, INutrientAmount['amount']>, [_, data]) => {
+      if (uStore.currentUser) {
+        const rates = useDailyRates(uStore.currentUser, data);
+        acc[data.name] = rates.relevant;
+      } else {
+        acc[data.name] = {
+          min: data.daily_rate.fixed,
+          max: data.daily_rate.fixed
+        };
+      }
+
+      return acc;
+    },
+    {}
+  );
 };
 </script>
 
@@ -238,14 +253,14 @@ const setDailyRates = (nutrients: INutrient[]) => {
           :key="nutrient[1]._id"
           :range="{
             min: 0,
-            max: dailyRates[nutrient[0]] || null
+            max: dailyRates[nutrient[0]].max
           }"
           :value="nutrient[1].amount"
           ref="MetersArray"
           class="NutrientList__group-item"
         >
           <template #title>
-            <span class="b-text">{{ nutrient[0] }}:&nbsp;</span>
+            <span class="b-text">{{ nutrient[0] }}&nbsp;</span>
           </template>
         </Meter>
       </div>
