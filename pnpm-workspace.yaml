@@ -1,3 +1,6 @@
 allowBuilds:
   '@parcel/watcher': false
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@eslint/plugin-kit@0.7.3'
+  - eslint@10.10.0

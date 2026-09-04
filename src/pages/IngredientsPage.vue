@@ -8,7 +8,7 @@ import useModalStore from '@/composables/useModalStore';
 import IngredientsService from '@/services/Ingredients';
 
 import DataTable from '@/components/DataTable.vue';
-import Search from '@/components/Search.vue';
+import Search from '@/components/SearchBar.vue';
 import IngredientDialog from '@/components/dialogs/IngredientDialog.vue';
 import type { IIngredient } from '@/types/Ingredient';
 

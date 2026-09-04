@@ -8,7 +8,7 @@ import { useLocalStorage } from '@vueuse/core';
 import { Divider } from 'primevue';
 
 import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
-import Meter from '@/components/meters/Meter.vue';
+import Meter from '@/components/meters/RangeMeter.vue';
 import { translateNutrientType } from '@/ext/dicts';
 import useDailyRates from '@/composables/useDailyRates';
 

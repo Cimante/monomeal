@@ -2,7 +2,7 @@
 import type { IRecipe } from '@/types/Recipe';
 import { ref, onBeforeMount, useTemplateRef } from 'vue';
 import { IftaLabel, InputText, InputNumber, SelectButton, Divider } from 'primevue';
-import Editor from '@/components/Editor.vue';
+import Editor from '@/components/TextEditor.vue';
 import TagList from '@/components/TagList.vue';
 import AppliedIngredients from '@/components/AppliedIngredients.vue';
 import RecipeProfile from '@/components/RecipeProfile.vue';

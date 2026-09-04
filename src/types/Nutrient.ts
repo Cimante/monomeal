@@ -1,3 +1,5 @@
+import type { Nullable } from './_UtilityTypes';
+
 export type TNutrientType = 'macro' | 'amino' | 'lipid_vit' | 'aqua_vit' | 'minerals' | 'other';
 
 export interface INutrient {
@@ -8,38 +10,38 @@ export interface INutrient {
   units: string;
   alias: string;
   daily_rate: {
-    fixed: number | null; // Если значение фиксированное и не зависит ни от чего
+    fixed: Nullable<number>; // Если значение фиксированное и не зависит ни от чего
     common: {
-      min: number | null;
-      max: number | null;
+      min: Nullable<number>;
+      max: Nullable<number>;
     };
     sport: {
-      min: number | null;
-      max: number | null;
+      min: Nullable<number>;
+      max: Nullable<number>;
     };
     pregnancy: {
-      min: number | null;
-      max: number | null;
+      min: Nullable<number>;
+      max: Nullable<number>;
     };
     breastfeeding: {
-      min: number | null;
-      max: number | null;
+      min: Nullable<number>;
+      max: Nullable<number>;
     };
     male: {
-      min: number | null;
-      max: number | null;
+      min: Nullable<number>;
+      max: Nullable<number>;
     };
     female: {
-      min: number | null;
-      max: number | null;
+      min: Nullable<number>;
+      max: Nullable<number>;
     };
   };
 }
 
 export interface INutrientAmount {
   amount: {
-    min: number | null;
-    max: number | null;
+    min: Nullable<number>;
+    max: Nullable<number>;
   };
   _id: string;
   type?: TNutrientType;

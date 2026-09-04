@@ -32,19 +32,6 @@ code {
   background-color: var(--p-gray-200);
 }
 
-html.dark {
-  color-scheme: dark;
-
-  img,
-  picture {
-    filter: brightness(75%);
-  }
-
-  code {
-    background-color: var(--p-gray-700);
-  }
-}
-
 body {
   .p-dialog-content {
     padding: 0 2rem 1.5rem 1.25rem;

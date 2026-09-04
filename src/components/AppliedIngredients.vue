@@ -3,7 +3,7 @@ import type { IIngredient, TFilledIngredient } from '@/types/Ingredient';
 import { ref, useTemplateRef, shallowRef, onBeforeMount, watch } from 'vue';
 import { Listbox, DataTable, Column, Button, InputNumber } from 'primevue';
 import IngredientsService from '@/services/Ingredients';
-import Search from '@/components/Search.vue';
+import Search from '@/components/SearchBar.vue';
 import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({

@@ -2,7 +2,7 @@
 import type { INutrient } from '@/types/Nutrient';
 import { reactive, toRaw } from 'vue';
 import { InputText, IftaLabel, Select, InputNumber, Divider, Fieldset } from 'primevue';
-import Editor from '@/components/Editor.vue';
+import Editor from '@/components/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 

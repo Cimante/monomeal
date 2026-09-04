@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { TFilledIngredient } from '@/types/Ingredient';
 import type { INutrient, TNutrientType } from '@/types/Nutrient';
-import { ref, onBeforeMount, computed, nextTick } from 'vue';
+import { ref, onBeforeMount, computed } from 'vue';
 import { useStore } from '@/store/nutrientStore';
-import Meter from '@/components/meters/Meter.vue';
+import Meter from '@/components/meters/RangeMeter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
 type TAmount = {
@@ -36,7 +36,7 @@ const props = defineProps({
 });
 
 const nutrientStore = useStore();
-const data = ref<IIngredientProfile[]>([]);
+const localData = ref<IIngredientProfile[]>([]);
 
 const amountRound = (amount: number) => {
   return Number(amount.toFixed(3));
@@ -105,15 +105,15 @@ const calcRecipeProfile = (ingredients: Array<TFilledIngredient>): IIngredientPr
 };
 
 const profileGrouped = computed(() => {
-  if (!data.value || Object.keys(data.value).length === 0) return null;
-  return Object.groupBy(data.value, (d, idx) => {
+  if (!localData.value || Object.keys(localData.value).length === 0) return null;
+  return Object.groupBy(localData.value, (d, idx) => {
     return d.type;
   });
 });
 
 onBeforeMount(() => {
   nutrientStore.loadNutrients().then(() => {
-    data.value = calcRecipeProfile(props.data);
+    localData.value = calcRecipeProfile(props.data);
   });
 });
 </script>

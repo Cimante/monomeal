@@ -12,7 +12,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Главная'
         },
-        component: () => import('@/pages/Index.vue')
+        component: () => import('@/pages/IndexPage.vue')
       },
       {
         name: 'Nutrients',
@@ -20,7 +20,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Нутриенты'
         },
-        component: () => import('@/pages/Nutrients.vue')
+        component: () => import('@/pages/NutrientsPage.vue')
       },
       {
         name: 'Ingredients',
@@ -28,7 +28,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Ингредиенты'
         },
-        component: () => import('@/pages/Ingredients.vue')
+        component: () => import('@/pages/IngredientsPage.vue')
       },
       {
         name: 'Recipes',
@@ -36,7 +36,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Рецепты'
         },
-        component: () => import('@/pages/Recipes.vue')
+        component: () => import('@/pages/RecipesPage.vue')
       },
       {
         name: 'Products',
@@ -44,7 +44,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Продукты'
         },
-        component: () => import('@/pages/Products.vue')
+        component: () => import('@/pages/ProductsPage.vue')
       },
       {
         name: 'Users',
@@ -52,7 +52,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Пользователи'
         },
-        component: () => import('@/pages/Users.vue')
+        component: () => import('@/pages/UsersPage.vue')
       },
       {
         name: 'TestMeal',
@@ -60,7 +60,7 @@ export const routes: readonly RouteRecordRaw[] = [
         meta: {
           title: 'Тестовый режим'
         },
-        component: () => import('@/pages/TestMeal.vue')
+        component: () => import('@/pages/TestMealPage.vue')
       }
     ]
   },

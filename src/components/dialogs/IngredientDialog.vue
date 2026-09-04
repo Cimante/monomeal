@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IIngredient } from '@/types/Ingredient';
-import type { INutrient } from '@/types/Nutrient';
+import type { INutrient, INutrientAmount } from '@/types/Nutrient';
 import { reactive, onBeforeMount } from 'vue';
 import {
   InputText,
@@ -13,13 +13,13 @@ import {
 } from 'primevue';
 
 import { useStore } from '@/store/nutrientStore';
-import Editor from '@/components/Editor.vue';
+import Editor from '@/components/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
 type TNutrientListItem = {
   _id: string;
   name: string;
-  amount: number;
+  amount: INutrientAmount['amount'];
   units: string;
 };
 
@@ -39,17 +39,28 @@ const nutrientsList: TNutrientListItem[] = reactive([]);
 
 const getNutrientsList = (): TNutrientListItem[] => {
   return nutrientStore.nutrients.reduce((acc: TNutrientListItem[], curr: INutrient) => {
-    acc.push({ name: curr.name, amount: 0, _id: curr._id, units: curr.units });
+    acc.push({ name: curr.name, amount: { min: 0, max: 0 }, _id: curr._id, units: curr.units });
     return acc;
   }, []);
 };
 
 const restoreNutrientsAmount = () => {
   nutrientsList.forEach((n) => {
+    n.amount = {
+      min: 0,
+      max: 0
+    };
+
     if (props.init?.nutrients[n.name]?.amount) {
-      n.amount = props.init?.nutrients[n.name].amount;
-    } else {
-      n.amount = 0;
+      let amount = props.init?.nutrients[n.name].amount;
+      if (typeof amount === 'number') {
+        n.amount = {
+          min: amount,
+          max: amount
+        };
+      } else {
+        n.amount = amount;
+      }
     }
   });
 };
@@ -119,7 +130,17 @@ const applyHandler = () => {
                     <template #body="slotProps">
                       <InputNumber
                         type="number"
-                        v-model="slotProps.data.amount"
+                        v-model="slotProps.data.amount.min"
+                        :min="0"
+                        :maxFractionDigits="3"
+                        size="small"
+                        :suffix="`&nbsp;${slotProps.data.units}`"
+                        @change="(e: number) => (slotProps.data.amount.max = e)"
+                      />
+                      <span>&nbsp;—&nbsp;</span>
+                      <InputNumber
+                        type="number"
+                        v-model="slotProps.data.amount.max"
                         :min="0"
                         :maxFractionDigits="3"
                         size="small"

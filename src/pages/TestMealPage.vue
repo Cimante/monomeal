@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Tabs, Tab, TabList, TabPanels, TabPanel, Divider } from 'primevue';
-import Meals from '@/components/Meals.vue';
+import MealsList from '@/components/MealsList.vue';
 import NutrientProfile from '@/components/NutrientProfile.vue';
 </script>
 
@@ -16,7 +16,7 @@ import NutrientProfile from '@/components/NutrientProfile.vue';
       </TabList>
       <TabPanels>
         <TabPanel value="0">
-          <Meals />
+          <MealsList />
         </TabPanel>
         <TabPanel value="1">
           <NutrientProfile />

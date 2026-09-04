@@ -5,7 +5,7 @@ import { shallowRef, reactive, useTemplateRef, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import { Listbox, IftaLabel, InputNumber, Button, Divider } from 'primevue';
 import IngredientsService from '@/services/Ingredients';
-import Search from '@/components/Search.vue';
+import Search from '@/components/SearchBar.vue';
 
 type TNewItem = {
   _id: string;

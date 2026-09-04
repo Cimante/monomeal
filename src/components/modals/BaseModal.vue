@@ -62,7 +62,7 @@ const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
   background-color: var(--p-overlay-modal-background);
   border-radius: var(--p-border-radius-md);
   border: 1px solid var(--p-overlay-modal-border-color);
-  box-shadow: 0 0 1rem rgba(12, 12, 16, 0.1);
+  box-shadow: light-dark(0 0 1rem rgba(12, 12, 16, 0.1), 0 0 1rem rgba(12, 12, 16, 0.5));
   max-height: 95vh;
   pointer-events: all;
 
@@ -89,12 +89,6 @@ const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
 
   .modal__close {
     flex-shrink: 0;
-  }
-}
-
-html.dark {
-  .modal {
-    box-shadow: 0 0 1rem rgba(12, 12, 16, 0.5);
   }
 }
 
