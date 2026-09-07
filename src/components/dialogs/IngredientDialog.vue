@@ -135,7 +135,7 @@ const applyHandler = () => {
                         :maxFractionDigits="3"
                         size="small"
                         :suffix="`&nbsp;${slotProps.data.units}`"
-                        @change="(e: number) => (slotProps.data.amount.max = e)"
+                        @input="(e) => (slotProps.data.amount.max = e.value)"
                       />
                       <span>&nbsp;—&nbsp;</span>
                       <InputNumber
@@ -183,6 +183,10 @@ const applyHandler = () => {
     flex-direction: column;
     height: 100%;
     min-height: 0;
+
+    .p-inputnumber-input {
+      max-width: 80px;
+    }
   }
 }
 </style>
