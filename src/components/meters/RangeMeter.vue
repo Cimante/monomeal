@@ -72,7 +72,7 @@ defineExpose({ percentScale });
 <template>
   <section class="Meter">
     <div class="Meter__heading">
-      <div class="Meter__title">
+      <div v-if="$slots.title" class="Meter__title">
         <slot name="title"></slot>
       </div>
       <div class="Meter__value b-text--secondary">
@@ -102,6 +102,9 @@ defineExpose({ percentScale });
       />
       <rect class="Meter__scale-min" :width="percentScale.min + '%'" height="100%" />
     </svg>
+    <div v-if="$slots.footer" class="Meter__footer">
+      <slot name="footer"></slot>
+    </div>
   </section>
 </template>
 
@@ -131,7 +134,9 @@ defineExpose({ percentScale });
     }
   }
 
-  .Meter__value {
+  .Meter__value,
+  .Meter__footer {
+    margin-left: auto;
     font-size: 0.875rem;
   }
 }

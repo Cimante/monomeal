@@ -7,8 +7,9 @@ import { useStore as userStore } from '@/store/userStore';
 import { useLocalStorage } from '@vueuse/core';
 import { Divider } from 'primevue';
 
-import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
 import Meter from '@/components/meters/RangeMeter.vue';
+import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
+import BCAA from '@/components/meters/BCAA.vue';
 import { translateNutrientType } from '@/ext/dicts';
 import useDailyRates from '@/composables/useDailyRates';
 
@@ -31,10 +32,6 @@ const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true }
 const profile = ref<INutrientsAmount>({});
 const balances = ref<Record<string, { min: number; max: number }>>({
   creatine: {
-    min: 0,
-    max: 0
-  },
-  bcaa: {
     min: 0,
     max: 0
   }
@@ -148,7 +145,6 @@ const calculate = (list: TNewItem[]) => {
 
 const calcBalances = () => {
   balances.value.creatine = calcCreatineBalance();
-  balances.value.bcaa = calcBCAABalance();
 };
 
 const calcCreatineBalance = () => {
@@ -169,26 +165,6 @@ const calcCreatineBalance = () => {
     .reduce((acc, curr) => acc + curr, 0);
 
   return { min: creatineMin, max: creatineMax };
-};
-
-const calcBCAABalance = () => {
-  let bcaaMin = [
-    profile.value['Лейцин']?.amount?.min,
-    profile.value['Изолейцин']?.amount?.min,
-    profile.value['Валин']?.amount?.min
-  ]
-    .filter((item) => item !== null)
-    .reduce((acc, curr) => acc + curr, 0);
-
-  let bcaaMax = [
-    profile.value['Лейцин']?.amount?.max,
-    profile.value['Изолейцин']?.amount?.max,
-    profile.value['Валин']?.amount?.max
-  ]
-    .filter((item) => item !== null)
-    .reduce((acc, curr) => acc + curr, 0);
-
-  return { min: bcaaMin, max: bcaaMax };
 };
 
 watch(
@@ -269,24 +245,26 @@ const setDailyRates = (nutrients: INutrient[]) => {
     <p v-else class="b-text--nullish">Нет данных</p>
     <Divider />
 
-    <div style="width: 30%">
-      <h4 class="b-heading">Производные:</h4>
-      <ul>
-        <li>
-          <span class="b-text--secondary">Креатин:</span>
-          {{ formatter(balances.creatine.min) }} – {{ formatter(balances.creatine.max) }} мг
-        </li>
-        <li>
-          <span class="b-text--secondary">BCAA:</span>
-          {{ formatter(balances.bcaa.min) }} – {{ formatter(balances.bcaa.max) }} мг
-        </li>
-        <li>
-          <sodiumPotassium
-            :sodium="electrolytes.sodium.min"
-            :potassium="electrolytes.potassium.min"
-          />
-        </li>
-      </ul>
+    <div style="width: 33%; display: flex; flex-direction: column; gap: 1rem">
+      <h4 class="b-heading">Производные</h4>
+      <div>
+        <span class="b-text--secondary">Креатин:</span>
+        {{ formatter(balances.creatine.min) }} – {{ formatter(balances.creatine.max) }} мг
+      </div>
+      <div>
+        <BCAA
+          :leucine="profile['Лейцин']?.amount"
+          :isoleucine="profile['Изолейцин']?.amount"
+          :valine="profile['Валин']?.amount"
+          :max-range="6000"
+        />
+      </div>
+      <div>
+        <sodiumPotassium
+          :sodium="electrolytes.sodium.min"
+          :potassium="electrolytes.potassium.min"
+        />
+      </div>
     </div>
   </section>
 </template>
