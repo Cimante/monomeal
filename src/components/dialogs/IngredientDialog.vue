@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IIngredient } from '@/types/Ingredient';
 import type { INutrient, INutrientAmount } from '@/types/Nutrient';
-import { reactive, onBeforeMount } from 'vue';
+import { reactive, onBeforeMount, isReadonly, toRaw } from 'vue';
 import {
   InputText,
   InputNumber,
@@ -35,11 +35,16 @@ const emit = defineEmits(['apply', 'cancel']);
 const nutrientStore = useStore();
 
 const state = reactive(Object.assign({ isNew: true }, props.init));
-const nutrientsList: TNutrientListItem[] = reactive([]);
+const nutrientsList = reactive<TNutrientListItem[]>([]);
 
 const getNutrientsList = (): TNutrientListItem[] => {
   return nutrientStore.nutrients.reduce((acc: TNutrientListItem[], curr: INutrient) => {
-    acc.push({ name: curr.name, amount: { min: 0, max: 0 }, _id: curr._id, units: curr.units });
+    acc.push({
+      name: curr.name,
+      amount: { min: null, max: null },
+      _id: curr._id,
+      units: curr.units
+    });
     return acc;
   }, []);
 };
@@ -47,12 +52,12 @@ const getNutrientsList = (): TNutrientListItem[] => {
 const restoreNutrientsAmount = () => {
   nutrientsList.forEach((n) => {
     n.amount = {
-      min: 0,
-      max: 0
+      min: null,
+      max: null
     };
 
     if (props.init?.nutrients[n.name]?.amount) {
-      let amount = props.init?.nutrients[n.name].amount;
+      let amount = toRaw(props.init?.nutrients[n.name].amount);
       if (typeof amount === 'number') {
         n.amount = {
           min: amount,
@@ -145,6 +150,12 @@ const applyHandler = () => {
                         :maxFractionDigits="3"
                         size="small"
                         :suffix="`&nbsp;${slotProps.data.units}`"
+                        @input="
+                          (e) =>
+                            typeof e.value === 'number' &&
+                            e.value < slotProps.data.amount.min &&
+                            (slotProps.data.amount.min = e.value)
+                        "
                       />
                     </template>
                   </Column>

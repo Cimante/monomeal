@@ -51,12 +51,43 @@ router.post('/new', async (req, res) => {
   }
 });
 
+// Удаляет нутриент и обновляет ингредиенты
 router.delete('/delete/:id', async (req, res) => {
   try {
-    await req.db.collection('Nutrients').deleteOne({
-      _id: new ObjectId(req.params.id)
-    });
-    res.sendStatus(200);
+    const targetID = new ObjectId(req.params.id);
+
+    const nutrientName = await req.db
+      .collection('Nutrients')
+      .findOne({
+        _id: targetID
+      })
+      .then((r) => r.name)
+      .catch((err) => {
+        console.log(err);
+        res.sendStatus(500);
+      });
+
+    await req.db
+      .collection('Nutrients')
+      .deleteOne({
+        _id: targetID
+      })
+      .then(() => {
+        let target = `nutrients.${nutrientName}`;
+        req.db.collection('Ingredients').updateMany(
+          {},
+          {
+            $unset: {
+              [target]: ''
+            }
+          }
+        );
+      })
+      .then(() => res.sendStatus(200))
+      .catch((err) => {
+        console.log(err);
+        res.sendStatus(500);
+      });
   } catch (err) {
     console.log(err);
     res.sendStatus(500);
