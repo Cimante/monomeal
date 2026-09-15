@@ -11,7 +11,6 @@ import Meter from '@/components/meters/RangeMeter.vue';
 import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
 import BCAA from '@/components/meters/BCAA.vue';
 import { translateNutrientType } from '@/ext/dicts';
-import useDailyRates from '@/composables/useDailyRates';
 
 type TNewItem = {
   _id: string;
@@ -121,7 +120,8 @@ const calculate = (list: TNewItem[]) => {
               max: nutrientAmount.max ? nutrientAmount.max * multiplier : null
             },
             _id: targetIngredient.nutrients[nutrientName]._id,
-            type: nutrient?.type
+            type: nutrient?.type,
+            units: nutrient?.units
           };
         }
       });
@@ -172,9 +172,6 @@ watch(
   ([list, ingredients, nutrients]) => {
     if (!ingredients.length || !nutrients.length) return;
     calculate(list);
-    if (nutrients.length > 0) {
-      setDailyRates(nutrients);
-    }
   },
   {
     deep: true
@@ -188,26 +185,6 @@ const format = new Intl.NumberFormat('ru-RU', {
 });
 
 const formatter = (num: number) => format.format(num);
-
-const dailyRates = ref<Record<string, INutrientAmount['amount']>>();
-const setDailyRates = (nutrients: INutrient[]) => {
-  dailyRates.value = Object.entries(nutrients).reduce(
-    (acc: Record<string, INutrientAmount['amount']>, [_, data]) => {
-      if (uStore.currentUser) {
-        const rates = useDailyRates(uStore.currentUser, data);
-        acc[data.name] = rates.relevant;
-      } else {
-        acc[data.name] = {
-          min: data.daily_rate.fixed,
-          max: data.daily_rate.fixed
-        };
-      }
-
-      return acc;
-    },
-    {}
-  );
-};
 </script>
 
 <template>
@@ -221,7 +198,7 @@ const setDailyRates = (nutrients: INutrient[]) => {
       <br />
     </div>
 
-    <div v-if="Object.keys(profile).length > 0 && dailyRates" class="NutrientList">
+    <div v-if="Object.keys(profile).length > 0 && uStore.currentUser" class="NutrientList">
       <div v-for="key in Object.keys(profileGrouped)" :key="key" class="NutrientList__group">
         <h4 class="b-heading">{{ translateNutrientType(key) }}</h4>
         <Meter
@@ -229,7 +206,7 @@ const setDailyRates = (nutrients: INutrient[]) => {
           :key="nutrient[1]._id"
           :range="{
             min: 0,
-            max: dailyRates[nutrient[0]].max
+            max: uStore.currentUser.dailyRates[nutrient[0]].max
           }"
           :value="nutrient[1].amount"
           ref="MetersArray"
@@ -238,11 +215,12 @@ const setDailyRates = (nutrients: INutrient[]) => {
           <template #title>
             <span class="b-text">{{ nutrient[0] }}&nbsp;</span>
           </template>
+          <template #units>{{ nutrient[1].units }}</template>
         </Meter>
       </div>
     </div>
 
-    <p v-else class="b-text--nullish">Нет данных</p>
+    <p v-else class="b-text--nullish">Нет загруженного профиля</p>
     <Divider />
 
     <div style="width: 33%; display: flex; flex-direction: column; gap: 1rem">

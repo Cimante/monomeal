@@ -1,4 +1,4 @@
-import type IUser from '@/types/User';
+import type { IUser } from '@/types/User';
 import type { TLoadingCallbacks } from '@/types/Callbacks';
 
 import { defineStore } from 'pinia';
@@ -31,18 +31,23 @@ export const useStore = defineStore('users', () => {
       .finally(() => (loadingState.value = false));
   };
 
-  const replaceUser = (updatedRecipe: IUser) => {
+  const replaceUser = (updatedUser: IUser) => {
     if (!users.value) return;
-    users.value = users.value.map((r) => {
-      if (r._id === updatedRecipe._id) {
-        return updatedRecipe;
-      }
-      return r;
+
+    UserService.updateUser(updatedUser._id, updatedUser).then(() => {
+      users.value = users.value.map((r) => {
+        if (r._id === updatedUser._id) {
+          return updatedUser;
+        }
+        return r;
+      });
     });
   };
 
   const removeUser = (id: string) => {
-    users.value = users.value.filter((n) => n._id !== id);
+    UserService.deleteUser(id).then(() => {
+      users.value = users.value.filter((n) => n._id !== id);
+    });
   };
 
   const loadUser = (data: IUser) => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type IUser from '@/types/User';
+import type { ICreateUser, IUser } from '@/types/User';
 import { onBeforeMount } from 'vue';
 import { Divider, Button } from 'primevue';
 import DataTable from '@/components/DataTable.vue';
@@ -38,7 +38,7 @@ const addHandler = () => {
     title: 'Добавить пользователя',
     component: UserDialog,
     props: {
-      onApply: (data: IUser) => {
+      onApply: (data: ICreateUser) => {
         UserService.createUser(data).then(() => {
           store.loadUsers();
           modalStore.closeTopModal();

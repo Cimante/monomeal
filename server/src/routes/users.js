@@ -1,5 +1,6 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
+import calcUserDailyRates from '../utils/calcUserDailyRates.js';
 
 const router = express.Router();
 
@@ -28,9 +29,14 @@ router.get('/:id', async (req, res) => {
 router.put('/new', async (req, res) => {
   try {
     const newUser = {
-      _id: new ObjectId(req.body._id || null)
+      _id: new ObjectId()
     };
-    await req.db.collection('Users').insertOne(Object.assign(req.body, newUser));
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    const dailyRates = calcUserDailyRates(req.body, nutrients);
+
+    Object.assign(newUser, req.body, dailyRates);
+
+    await req.db.collection('Users').insertOne(newUser);
     res.sendStatus(200);
   } catch (err) {
     console.log(err);
@@ -40,6 +46,11 @@ router.put('/new', async (req, res) => {
 
 router.patch('/:id', async (req, res) => {
   try {
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    const dailyRates = calcUserDailyRates(req.body, nutrients);
+
+    Object.assign(req.body, dailyRates);
+
     await req.db.collection('Users').updateOne(
       {
         _id: new ObjectId(req.params.id)

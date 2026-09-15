@@ -35,6 +35,14 @@ export interface INutrient {
       min: Nullable<number>;
       max: Nullable<number>;
     };
+    weightFactor: {
+      min: Nullable<number>;
+      max: Nullable<number>;
+    };
+    weightFactorSport: {
+      min: Nullable<number>;
+      max: Nullable<number>;
+    };
   };
 }
 
@@ -45,6 +53,7 @@ export interface INutrientAmount {
   };
   _id: string;
   type?: TNutrientType;
+  units?: string;
 }
 
 export interface INutrientsAmount {

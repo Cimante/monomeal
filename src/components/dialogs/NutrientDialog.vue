@@ -108,7 +108,6 @@ const restoreHandler = () => {
             <label for="">Стандартная</label>
             <div class="form-row">
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.common.min"
                 :min="0"
                 :maxFractionDigits="2"
@@ -117,7 +116,6 @@ const restoreHandler = () => {
               ></InputNumber>
               <span>&nbsp;—&nbsp;</span>
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.common.max"
                 :min="0"
                 :maxFractionDigits="2"
@@ -127,10 +125,30 @@ const restoreHandler = () => {
             </div>
           </div>
           <div class="form-item grid-item">
+            <label for="">Стандартная на 1 кг веса</label>
+            <div class="form-row">
+              <InputNumber
+                v-model="state.daily_rate.weightFactor.min"
+                :min="0"
+                :maxFractionDigits="2"
+                fluid
+                :suffix="` ${state.units}`"
+              ></InputNumber>
+              <span>&nbsp;—&nbsp;</span>
+              <InputNumber
+                v-model="state.daily_rate.weightFactor.max"
+                :min="0"
+                :maxFractionDigits="2"
+                fluid
+                :suffix="` ${state.units}`"
+              ></InputNumber>
+            </div>
+          </div>
+
+          <div class="form-item grid-item">
             <label for="">Для спортсменов</label>
             <div class="form-row">
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.sport.min"
                 :min="0"
                 :maxFractionDigits="2"
@@ -139,7 +157,6 @@ const restoreHandler = () => {
               ></InputNumber>
               <span>&nbsp;—&nbsp;</span>
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.sport.max"
                 :min="0"
                 :maxFractionDigits="2"
@@ -149,11 +166,10 @@ const restoreHandler = () => {
             </div>
           </div>
           <div class="form-item grid-item">
-            <label for="">При беременности</label>
+            <label for="">Для спортсменов на 1 кг веса</label>
             <div class="form-row">
               <InputNumber
-                size="small"
-                v-model="state.daily_rate.pregnancy.min"
+                v-model="state.daily_rate.weightFactorSport.min"
                 :min="0"
                 :maxFractionDigits="2"
                 fluid
@@ -161,30 +177,7 @@ const restoreHandler = () => {
               ></InputNumber>
               <span>&nbsp;—&nbsp;</span>
               <InputNumber
-                size="small"
-                v-model="state.daily_rate.pregnancy.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">При кормлении грудью</label>
-            <div class="form-row">
-              <InputNumber
-                size="small"
-                v-model="state.daily_rate.breastfeeding.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                size="small"
-                v-model="state.daily_rate.breastfeeding.max"
+                v-model="state.daily_rate.weightFactorSport.max"
                 :min="0"
                 :maxFractionDigits="2"
                 fluid
@@ -196,7 +189,6 @@ const restoreHandler = () => {
             <label for="">Для мужчин</label>
             <div class="form-row">
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.male.min"
                 :min="0"
                 :maxFractionDigits="2"
@@ -205,7 +197,6 @@ const restoreHandler = () => {
               ></InputNumber>
               <span>&nbsp;—&nbsp;</span>
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.male.max"
                 :min="0"
                 :maxFractionDigits="2"
@@ -218,7 +209,6 @@ const restoreHandler = () => {
             <label for="">Для женщин</label>
             <div class="form-row">
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.female.min"
                 :min="0"
                 :maxFractionDigits="2"
@@ -227,8 +217,47 @@ const restoreHandler = () => {
               ></InputNumber>
               <span>&nbsp;—&nbsp;</span>
               <InputNumber
-                size="small"
                 v-model="state.daily_rate.female.max"
+                :min="0"
+                :maxFractionDigits="2"
+                fluid
+                :suffix="` ${state.units}`"
+              ></InputNumber>
+            </div>
+          </div>
+          <div class="form-item grid-item">
+            <label for="">При беременности</label>
+            <div class="form-row">
+              <InputNumber
+                v-model="state.daily_rate.pregnancy.min"
+                :min="0"
+                :maxFractionDigits="2"
+                fluid
+                :suffix="` ${state.units}`"
+              ></InputNumber>
+              <span>&nbsp;—&nbsp;</span>
+              <InputNumber
+                v-model="state.daily_rate.pregnancy.max"
+                :min="0"
+                :maxFractionDigits="2"
+                fluid
+                :suffix="` ${state.units}`"
+              ></InputNumber>
+            </div>
+          </div>
+          <div class="form-item grid-item">
+            <label for="">При кормлении грудью</label>
+            <div class="form-row">
+              <InputNumber
+                v-model="state.daily_rate.breastfeeding.min"
+                :min="0"
+                :maxFractionDigits="2"
+                fluid
+                :suffix="` ${state.units}`"
+              ></InputNumber>
+              <span>&nbsp;—&nbsp;</span>
+              <InputNumber
+                v-model="state.daily_rate.breastfeeding.max"
                 :min="0"
                 :maxFractionDigits="2"
                 fluid

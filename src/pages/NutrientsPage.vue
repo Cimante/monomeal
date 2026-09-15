@@ -6,6 +6,7 @@ import { useToast, useConfirm } from 'primevue';
 import type { INutrient } from '@/types/Nutrient';
 
 import { useStore } from '@/store/nutrientStore';
+import { useStore as userStore } from '@/store/userStore';
 import NutrientsService from '@/services/Nutrients';
 import useModalStore from '@/composables/useModalStore';
 import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
@@ -14,6 +15,7 @@ import DataTable from '@/components/DataTable.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
 const store = useStore();
+const uStore = userStore();
 const modalStore = useModalStore();
 const toast = useToast();
 const confirm = useConfirm();
@@ -23,21 +25,6 @@ const options = Object.entries(nutrientTypeDict).map(([key, value]) => ({
   label: value,
   value: key
 }));
-
-const dataColumns = [
-  {
-    field: 'name',
-    header: 'Название'
-  },
-  {
-    field: 'units',
-    header: 'Единицы измерения'
-  },
-  {
-    field: 'alias',
-    header: 'Прочие названия'
-  }
-];
 
 const loadNutrients = () => {
   store.loadNutrients({
@@ -56,12 +43,45 @@ onMounted(() => {
   loadNutrients();
 });
 
+const dataColumns = computed(() => {
+  const d = [
+    {
+      field: 'name',
+      header: 'Название'
+    }
+  ];
+  if (uStore.currentUser) d.push({ field: 'daily_rate', header: 'Дневная норма' });
+  return d.concat([
+    {
+      field: 'units',
+      header: 'Единицы измерения'
+    },
+    {
+      field: 'alias',
+      header: 'Прочие названия'
+    }
+  ]);
+});
+
+const nutrientsLocal = computed(() => {
+  return store.nutrients.map((n) => {
+    if (!uStore.currentUser) return n;
+    const r = uStore.currentUser.dailyRates[n.name] || null;
+    console.log(uStore.currentUser);
+    return {
+      ...n,
+      daily_rate: `${r?.min || 0} – ${r?.max || 0}`
+    };
+  });
+});
+
 const nutrientsFiltered = computed(() => {
-  if (store.nutrients.length === 0) return [];
+  if (nutrientsLocal.value.length === 0) return [];
   if (typeFilter.value) {
-    return store.nutrients.filter((nutrient) => nutrient.type === typeFilter.value);
+    return nutrientsLocal.value.filter((nutrient) => nutrient.type === typeFilter.value);
   }
-  return store.nutrients;
+  console.log(nutrientsLocal.value);
+  return nutrientsLocal.value;
 });
 
 const handleAdd = () => {
