@@ -46,6 +46,14 @@ const defaultState = {
     female: {
       min: 0,
       max: 0
+    },
+    weightFactor: {
+      min: 0,
+      max: 0
+    },
+    weightFactorSport: {
+      min: 0,
+      max: 0
     }
   }
 };
@@ -269,7 +277,7 @@ const restoreHandler = () => {
       </div>
       <div class="form-col">
         <section class="form-item">
-          <Editor v-model="state.description" />
+          <Editor v-model="state.description" height="34.6rem" />
         </section>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
 import recipeWithNutrientsInfo from '../utils/recipeWithNutrientsInfo.js';
+import { recipeNutrientsRange } from '../utils/recipeNutrients.js';
 
 const router = express.Router();
 
@@ -35,9 +36,10 @@ router.patch('/:id', async (req, res) => {
       .collection('Recipes')
       .findOneAndUpdate(
         { _id: new ObjectId(req.params.id) },
-        { $set: req.body },
+        { $set: recipeNutrientsRange(req.body) },
         { returnDocument: 'after' }
       );
+
     res.send(recipe);
   } catch (err) {
     console.log(err);

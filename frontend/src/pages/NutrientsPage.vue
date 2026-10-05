@@ -67,7 +67,6 @@ const nutrientsLocal = computed(() => {
   return store.nutrients.map((n) => {
     if (!uStore.currentUser) return n;
     const r = uStore.currentUser.dailyRates[n.name] || null;
-    console.log(uStore.currentUser);
     return {
       ...n,
       daily_rate: `${r?.min || 0} – ${r?.max || 0}`
@@ -80,7 +79,6 @@ const nutrientsFiltered = computed(() => {
   if (typeFilter.value) {
     return nutrientsLocal.value.filter((nutrient) => nutrient.type === typeFilter.value);
   }
-  console.log(nutrientsLocal.value);
   return nutrientsLocal.value;
 });
 
