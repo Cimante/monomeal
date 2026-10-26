@@ -198,7 +198,7 @@ const formatter = (num: number) => format.format(num);
       <br />
     </div>
 
-    <div v-if="Object.keys(profile).length > 0 && uStore.currentUser" class="NutrientList">
+    <div v-if="Object.keys(profileGrouped).length > 0 && uStore.currentUser" class="NutrientList">
       <div v-for="key in Object.keys(profileGrouped)" :key="key" class="NutrientList__group">
         <h4 class="b-heading">{{ translateNutrientType(key) }}</h4>
         <Meter
@@ -206,7 +206,7 @@ const formatter = (num: number) => format.format(num);
           :key="nutrient[1]._id"
           :range="{
             min: 0,
-            max: uStore.currentUser.dailyRates[nutrient[0]].max
+            max: uStore.currentUser?.dailyRates[nutrient[0]]?.max || 0
           }"
           :value="nutrient[1].amount"
           ref="MetersArray"

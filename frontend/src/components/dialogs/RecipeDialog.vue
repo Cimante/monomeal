@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IRecipe } from '@/types/Recipe';
-import { ref, onBeforeMount, useTemplateRef } from 'vue';
+import { ref, onBeforeMount, useTemplateRef, computed } from 'vue';
 import { IftaLabel, InputText, InputNumber, SelectButton, Divider } from 'primevue';
 import Editor from '@/components/TextEditor.vue';
 import TagList from '@/components/TagList.vue';
@@ -23,6 +23,7 @@ const state = ref<IRecipe>({
   name: '',
   recipe: '',
   type: null,
+  servings: 0,
   time: 0,
   difficulty: null,
   appliedIngredients: [],
@@ -54,6 +55,15 @@ const saveHandler = () => {
   }
 };
 
+const servingSize = computed(() => {
+  if (state.value.servings) {
+    return (
+      state.value.appliedIngredients.reduce((acc, curr) => (acc += curr.amount), 0) /
+      state.value.servings
+    );
+  } else return 0;
+});
+
 onBeforeMount(() => {
   Object.assign(state.value, props.init);
 });
@@ -83,9 +93,28 @@ onBeforeMount(() => {
                 <Editor v-model="state.recipe" placeholder="Здесь описание рецепта по шагам" />
               </section>
               <div class="form-row">
+                <IftaLabel class="form-item servings">
+                  <InputNumber
+                    id="servings"
+                    type="text"
+                    v-model="state.servings"
+                    :min="0"
+                    :max="100"
+                    fluid
+                  />
+                  <label for="servings">Количество порций</label>
+                </IftaLabel>
+
                 <IftaLabel class="form-item time">
-                  <InputNumber id="time" type="text" v-model="state.time" :min="0" fluid />
-                  <label for="time">Время приготовления, минут</label>
+                  <InputNumber
+                    id="time"
+                    type="text"
+                    v-model="state.time"
+                    :min="0"
+                    fluid
+                    suffix="&nbsp;мин."
+                  />
+                  <label for="time">Время приготовления</label>
                 </IftaLabel>
 
                 <div class="form-item difficulty">
@@ -117,9 +146,11 @@ onBeforeMount(() => {
               />
             </div>
           </div>
-
           <Divider />
-          <RecipeProfile :data="state.appliedIngredients"></RecipeProfile>
+          <RecipeProfile
+            :data="state.appliedIngredients"
+            :servings="state.servings"
+          ></RecipeProfile>
         </ScrollAreaContent>
       </ScrollAreaViewport>
       <ScrollAreaScrollbar orientation="vertical">
@@ -140,8 +171,9 @@ onBeforeMount(() => {
   }
 
   .form-item {
+    &.servings,
     &.time {
-      flex-basis: 30%;
+      flex-basis: 25%;
     }
     &.difficulty {
       flex-basis: 50%;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TFilledIngredient } from '@/types/Ingredient';
 import type { INutrient, TNutrientType } from '@/types/Nutrient';
-import { ref, onBeforeMount, computed } from 'vue';
+import { ref, onBeforeMount, computed, watch } from 'vue';
 import { useStore } from '@/store/nutrientStore';
 import Meter from '@/components/meters/RangeMeter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
@@ -32,6 +32,10 @@ const props = defineProps({
   data: {
     type: Array<TFilledIngredient>,
     required: true
+  },
+  servings: {
+    type: Number,
+    default: 1
   }
 });
 
@@ -49,7 +53,7 @@ const calcAmount = (ingredient: TFilledIngredient): TNutrientSummary => {
       min: null,
       max: null
     };
-    const ingredientAmount = ingredient.amount / 100;
+    const ingredientAmount = ingredient.amount / 100 / props.servings;
 
     if (typeof data.amount === 'number') {
       amount.min = data.amount * ingredientAmount;
@@ -116,11 +120,18 @@ onBeforeMount(() => {
     localData.value = calcRecipeProfile(props.data);
   });
 });
+
+watch(
+  () => props.servings,
+  () => {
+    localData.value = calcRecipeProfile(props.data);
+  }
+);
 </script>
 
 <template>
   <section class="RecipeProfile">
-    <h3 class="b-heading">Профиль рецепта</h3>
+    <h3 class="b-heading">Нутриентный профиль рецепта на порцию</h3>
     <template v-if="profileGrouped">
       <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
         <h4 class="b-heading">
