@@ -26,6 +26,10 @@ const columns = [
   {
     field: 'userSettings.preset',
     header: 'Пресет'
+  },
+  {
+    field: 'targetCalories',
+    header: 'Цель калорий'
   }
 ];
 

@@ -1,18 +1,28 @@
 import type { Nullable } from './_UtilityTypes';
-
+import type { IRecipe } from './Recipe';
+export interface TMealTime {
+  name: string;
+  group: IRecipe['type'];
+  caloriePercent: number; // 0 - 100
+}
 export interface ICreateUser {
   name: string;
+  age: number;
   weight: number;
+  height: number;
   gender: 'male' | 'female';
   target: 'lose' | 'maintain' | 'gain';
   userSettings: {
     preset: 'default' | 'sport' | 'pregnancy' | 'breastfeeding';
+    activityType: 0 | 1 | 2 | 3 | 4;
   };
+  mealtimes: TMealTime[];
+  targetCalories: number;
 }
 
 export interface IUser extends ICreateUser {
   _id: string;
-  dailyRates: {
+  dailyRates?: {
     [key: string]: {
       _id: string;
       type: string;
