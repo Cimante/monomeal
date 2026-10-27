@@ -47,9 +47,14 @@ router.put('/new', async (req, res) => {
 router.patch('/:id', async (req, res) => {
   try {
     const nutrients = await req.db.collection('Nutrients').find({}).toArray();
-    const dailyRates = calcUserDailyRates(req.body, nutrients);
+    const dailyRates = await calcUserDailyRates(req.body, nutrients);
 
-    Object.assign(req.body, dailyRates);
+    dailyRates['Калории'].min = dailyRates['Калории'].max = req.body.userSettings.calories;
+    dailyRates['Белки'].min = dailyRates['Белки'].max = req.body.userSettings.proteins;
+    dailyRates['Жиры'].min = dailyRates['Жиры'].max = req.body.userSettings.lipids;
+    dailyRates['Углеводы'].min = dailyRates['Углеводы'].max = req.body.userSettings.carbs;
+
+    Object.assign(req.body, { dailyRates });
 
     await req.db.collection('Users').updateOne(
       {

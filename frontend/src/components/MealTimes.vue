@@ -5,7 +5,7 @@ import { DataTable, Column, Button, InputText, Select, InputNumber } from 'prime
 
 const props = defineProps<{
   mealtimes: IUser['mealtimes'];
-  calories: IUser['targetCalories'];
+  calories: IUser['userSettings']['calories'];
 }>();
 
 const mealtimesList = ref<TMealTime[]>([...props.mealtimes]);
@@ -111,7 +111,7 @@ defineExpose({ mealtimesList });
           <div class="calorie-percent">
             <Divider layout="vertical" />
             <span class="b-text--secondary">
-              {{ (props.calories / 100) * slotProps.data.caloriePercent }}&nbsp;ккал.
+              {{ Math.floor((props.calories / 100) * slotProps.data.caloriePercent) }}&nbsp;ккал.
             </span>
           </div>
         </template>

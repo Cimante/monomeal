@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { IUser } from '@/types/User';
+import type { IUser, UserState } from '@/types/User';
 import { ref, toRaw, useTemplateRef, computed, shallowRef, watch } from 'vue';
 import { InputText, Select, IftaLabel, InputNumber, SelectButton, Divider } from 'primevue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import MealTimes from '@/components/MealTimes.vue';
 
-import { caloriesTargetCalc } from '@/ext/caloriesTargetCalc';
-import type { ICaloriesTargetProps } from '@/ext/caloriesTargetCalc';
+import type { ICaloriesTargetProps } from '@/ext/macronutrientsCalc.ts';
+import MacronutrientsCalc from '@/components/MacronutrientsCalc.vue';
 
 type GenderSelect = {
   label: string;
@@ -54,10 +54,13 @@ const defaultState: IUser = {
   target: 'maintain',
   userSettings: {
     preset: 'default',
-    activityType: 0
+    activityType: 0,
+    calories: 0,
+    proteins: 0,
+    lipids: 0,
+    carbs: 0
   },
-  mealtimes: [],
-  targetCalories: 0
+  mealtimes: []
 };
 
 const state = ref<IUser>(structuredClone(Object.assign(defaultState, toRaw(props.init))));
@@ -131,14 +134,18 @@ const selectOptions: ISelectOptions = {
   ]
 };
 
-const caloriesCalcProps = computed((): ICaloriesTargetProps => {
+const targetsUserProps = computed((): ICaloriesTargetProps & UserState => {
   return {
     gender: state.value.gender,
     age: state.value.age,
     weight: state.value.weight,
     height: state.value.height,
     activityType: state.value.userSettings.activityType,
-    target: state.value.target
+    target: state.value.target,
+    calories: state.value.userSettings.calories,
+    proteins: state.value.userSettings.proteins,
+    lipids: state.value.userSettings.lipids,
+    carbs: state.value.userSettings.carbs
   };
 });
 
@@ -151,10 +158,9 @@ const applyHandler = () => {
   emit('apply', state.value);
 };
 
-const predictedCalories = shallowRef<number>(0);
-watch(caloriesCalcProps, (p) => {
-  predictedCalories.value = caloriesTargetCalc(p);
-});
+const macronutrientsHandler = (m: UserState) => {
+  state.value.userSettings = { ...state.value.userSettings, ...m };
+};
 </script>
 
 <template>
@@ -236,36 +242,13 @@ watch(caloriesCalcProps, (p) => {
       </IftaLabel>
     </div>
     <Divider />
-    <div class="form-row">
-      <div class="form-col">
-        <IftaLabel>
-          <InputNumber
-            id="calories"
-            v-model="state.targetCalories"
-            :min="1000"
-            :max="10000"
-            :maxFractionDigits="1"
-            fluid
-          />
-          <label for="calories">Цель калорий</label>
-        </IftaLabel>
-        <Transition name="fade" mode="out-in">
-          <span
-            class="b-text--secondary predicted-calories"
-            v-show="
-              !Number.isNaN(predictedCalories) &&
-              predictedCalories > 0 &&
-              state.targetCalories !== predictedCalories
-            "
-            @click="state.targetCalories = predictedCalories"
-          >
-            {{ predictedCalories }}&nbsp;ккал
-          </span>
-        </Transition>
-      </div>
-    </div>
+    <MacronutrientsCalc v-bind="targetsUserProps" @change="macronutrientsHandler" />
     <Divider />
-    <MealTimes ref="mealtimes" :calories="state.targetCalories" :mealtimes="state.mealtimes" />
+    <MealTimes
+      ref="mealtimes"
+      :calories="state.userSettings.calories"
+      :mealtimes="state.mealtimes"
+    />
 
     <DialogFooter @apply="applyHandler" @cancel="emit('cancel')" @restore="restoreState" />
   </div>

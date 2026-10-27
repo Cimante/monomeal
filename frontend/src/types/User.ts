@@ -15,9 +15,12 @@ export interface ICreateUser {
   userSettings: {
     preset: 'default' | 'sport' | 'pregnancy' | 'breastfeeding';
     activityType: 0 | 1 | 2 | 3 | 4;
+    calories: number;
+    proteins: number;
+    lipids: number;
+    carbs: number;
   };
   mealtimes: TMealTime[];
-  targetCalories: number;
 }
 
 export interface IUser extends ICreateUser {
@@ -32,3 +35,10 @@ export interface IUser extends ICreateUser {
     };
   };
 }
+
+export type UserState = {
+  calories: number;
+  proteins: number;
+  lipids: number;
+  carbs: number;
+};

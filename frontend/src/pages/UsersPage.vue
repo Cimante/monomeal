@@ -28,8 +28,8 @@ const columns = [
     header: 'Пресет'
   },
   {
-    field: 'targetCalories',
-    header: 'Цель калорий'
+    field: 'userSettings.calories',
+    header: 'Лимит калорий'
   }
 ];
 
@@ -118,7 +118,5 @@ const deleteHandler = (data: IUser) => {
         ></Button>
       </template>
     </DataTable>
-
-    <pre>{{ store.currentUser }}</pre>
   </section>
 </template>

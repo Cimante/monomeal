@@ -3,7 +3,7 @@
  * @param {IUser} user Конфигурация пользователя (параметры, цель, пресет, и т.д.)
  * @param {INutrient[]} nutrients Список всех нутриентов в системе с их дневными нормами
  */
-export default function calcUserDailyRates(user, nutrients) {
+export default async function calcUserDailyRates(user, nutrients) {
   const dailyRates = new Object();
 
   nutrients.forEach((nutrient) => {
@@ -75,5 +75,5 @@ export default function calcUserDailyRates(user, nutrients) {
     };
   });
 
-  return { dailyRates };
+  return dailyRates;
 }
