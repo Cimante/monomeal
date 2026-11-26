@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IRecipe } from '@/types/Recipe';
+import type { Recipe } from '@/types/Recipe';
 import { onMounted } from 'vue';
 import { Separator } from '@/components/ui';
 import { useToast, useConfirm, Tag } from 'primevue';
@@ -60,7 +60,7 @@ const handleAdd = () => {
     title: 'Добавление рецепта',
     width: 960,
     props: {
-      onApply: (payload: IRecipe) => {
+      onApply: (payload: Recipe) => {
         createRecipe(payload).then(() => modalStore.closeTopModal());
       },
       onCancel: modalStore.closeTopModal
@@ -68,7 +68,7 @@ const handleAdd = () => {
   });
 };
 
-const createRecipe = async (payload: IRecipe) => {
+const createRecipe = async (payload: Recipe) => {
   return RecipesService.createRecipe(payload)
     .then(() => {
       toast.add({
@@ -98,7 +98,7 @@ const handleEdit = (id: string) => {
         width: 1200,
         props: {
           init: res.data,
-          onApply: (payload: IRecipe) => {
+          onApply: (payload: Recipe) => {
             updateRecipe(payload).then(() => modalStore.closeTopModal());
           },
           onCancel: modalStore.closeTopModal
@@ -115,7 +115,7 @@ const handleEdit = (id: string) => {
     });
 };
 
-const updateRecipe = async (payload: IRecipe) => {
+const updateRecipe = async (payload: Recipe) => {
   const { _id, ...data } = payload;
   if (!_id) return Promise.reject('Recipe has no ID');
 

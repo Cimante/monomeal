@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { INutrientAmount } from '@/types/Nutrient';
+import type { NutrientAmount } from '@/types/Nutrient';
 import { computed, ref, watch } from 'vue';
 import RangeMeter from '@/components/meters/RangeMeter.vue';
 import normalize from '@/ext/floatNormalize';
 
 const props = defineProps<{
-  leucine: INutrientAmount['amount'] | undefined;
-  isoleucine: INutrientAmount['amount'] | undefined;
-  valine: INutrientAmount['amount'] | undefined;
+  leucine: NutrientAmount['amount'] | undefined;
+  isoleucine: NutrientAmount['amount'] | undefined;
+  valine: NutrientAmount['amount'] | undefined;
   maxRange: number;
 }>();
 

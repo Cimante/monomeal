@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { UserState } from '@/types/User';
+import type { UserMacronutrients } from '@/types/User';
 import { ref, watch, onMounted } from 'vue';
 import { Button, Input, Label } from '@/components/ui';
 import { calc } from '@/ext/macronutrientsCalc';
-import type { ICaloriesTargetProps } from '@/ext/macronutrientsCalc';
+import type { CaloriesTargetProps } from '@/ext/macronutrientsCalc';
 import typedKeys from '@/ext/typedKeys';
 
-type Props = ICaloriesTargetProps & UserState;
+type Props = CaloriesTargetProps & UserMacronutrients;
 
 const props = defineProps<Props>();
 const emit = defineEmits(['change']);
 
-const state = ref<UserState>({
+const state = ref<UserMacronutrients>({
   calories: 0,
   proteins: 0,
   lipids: 0,

@@ -1,5 +1,5 @@
-import type { IUser } from '@/types/User';
-import type { TLoadingCallbacks } from '@/types/Callbacks';
+import type { User } from '@/types/User';
+import type { LoadingCallbacks } from '@/types/Callbacks';
 
 import { defineStore } from 'pinia';
 import { shallowRef } from 'vue';
@@ -7,18 +7,18 @@ import { useLocalStorage } from '@vueuse/core';
 import UserService from '@/services/Users';
 
 export const useStore = defineStore('users', () => {
-  const users = shallowRef<IUser[]>([]);
+  const users = shallowRef<User[]>([]);
   const loadingState = shallowRef<boolean>(false);
 
-  const currentUser = useLocalStorage<IUser | null>('currentUser', null, {
+  const currentUser = useLocalStorage<User | null>('currentUser', null, {
     mergeDefaults: true,
     serializer: {
-      read: (data: string): IUser | null => JSON.parse(data),
-      write: (data: IUser | null) => JSON.stringify(data)
+      read: (data: string): User | null => JSON.parse(data),
+      write: (data: User | null) => JSON.stringify(data)
     }
   });
 
-  const loadUsers = async ({ onSuccess, onError }: TLoadingCallbacks<IUser> = {}) => {
+  const loadUsers = async ({ onSuccess, onError }: LoadingCallbacks<User> = {}) => {
     loadingState.value = true;
     await UserService.getUsers()
       .then((res) => {
@@ -31,7 +31,7 @@ export const useStore = defineStore('users', () => {
       .finally(() => (loadingState.value = false));
   };
 
-  const replaceUser = (updatedUser: IUser) => {
+  const replaceUser = (updatedUser: User) => {
     if (!users.value) return;
 
     UserService.updateUser(updatedUser._id, updatedUser).then(() => {
@@ -50,7 +50,7 @@ export const useStore = defineStore('users', () => {
     });
   };
 
-  const loadUser = (data: IUser) => {
+  const loadUser = (data: User) => {
     currentUser.value = data;
   };
 

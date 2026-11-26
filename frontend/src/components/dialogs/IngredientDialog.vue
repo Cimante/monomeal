@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { IIngredient } from '@/types/Ingredient';
-import type { INutrient, INutrientAmount } from '@/types/Nutrient';
+import type { Ingredient } from '@/types/Ingredient';
+import type { Nutrient, NutrientAmount, NutrientType } from '@/types/Nutrient';
 import { reactive, onBeforeMount, toRaw } from 'vue';
 import { ToggleButton, DataTable, Column } from 'primevue';
 import { Separator } from '@/components/ui/separator';
@@ -10,16 +10,17 @@ import { useStore } from '@/store/nutrientStore';
 import Editor from '@/components/app/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
-type TNutrientListItem = {
+type NutrientListItem = {
   _id: string;
   name: string;
-  amount: INutrientAmount['amount'];
+  type: NutrientType;
+  amount: NutrientAmount['amount'];
   units: string;
 };
 
 const props = withDefaults(
   defineProps<{
-    init?: IIngredient;
+    init?: Ingredient;
   }>(),
   {}
 );
@@ -28,15 +29,16 @@ const emit = defineEmits(['apply', 'cancel']);
 
 const nutrientStore = useStore();
 
-const state = reactive(Object.assign({ isNew: true }, props.init));
-const nutrientsList = reactive<TNutrientListItem[]>([]);
+const state = reactive<Ingredient>(Object.assign({ isNew: true }, props.init));
+const nutrientsList = reactive<NutrientListItem[]>([]);
 
-const getNutrientsList = (): TNutrientListItem[] => {
-  return nutrientStore.nutrients.reduce((acc: TNutrientListItem[], curr: INutrient) => {
+const getNutrientsList = (): NutrientListItem[] => {
+  return nutrientStore.nutrients.reduce((acc: NutrientListItem[], curr: Nutrient) => {
     acc.push({
       name: curr.name,
       amount: { min: null, max: null },
       _id: curr._id,
+      type: curr.type,
       units: curr.units
     });
     return acc;
@@ -74,16 +76,15 @@ onBeforeMount(async () => {
 });
 
 const applyHandler = () => {
-  const nutrients = nutrientsList.reduce(
-    (acc: IIngredient['nutrients'], curr: TNutrientListItem) => {
-      acc[curr.name] = {
-        amount: curr.amount,
-        _id: curr._id
-      };
-      return acc;
-    },
-    {}
-  );
+  const nutrients = nutrientsList.reduce((acc: Ingredient['nutrients'], curr: NutrientListItem) => {
+    acc[curr.name] = {
+      _id: curr._id,
+      amount: curr.amount,
+      type: curr.type,
+      units: curr.units
+    };
+    return acc;
+  }, {});
 
   state.nutrients = nutrients;
   emit('apply', state);

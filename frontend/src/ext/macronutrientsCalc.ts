@@ -1,21 +1,16 @@
-const activity = {
-  0: 1.2, // сидячий образ жизни, отсутствие тренировок
-  1: 1.375, // легкая активность (небольшие упражнения или прогулки 1–3 раза в неделю)
-  2: 1.55, // умеренная активность (тренировки 3–4 раза в неделю)
-  3: 1.7, // высокая активность (интенсивные тренировки 5–7 раз в неделю или тяжелая физическая работа)
-  4: 1.9 // экстремальная нагрузка (очень тяжелый труд или тренировки по несколько раз в день)
-};
+import type { ActivityLevel } from '@/types/User';
+import { activity } from '@/types/User';
 
-export interface ICaloriesTargetProps {
+export interface CaloriesTargetProps {
   gender: 'male' | 'female';
   age: number;
   weight: number;
   height: number;
-  activityType: 0 | 1 | 2 | 3 | 4;
+  activityType: ActivityLevel;
   target: 'lose' | 'maintain' | 'gain';
 }
 
-export function caloriesTargetCalc(props: ICaloriesTargetProps): number {
+export function caloriesTargetCalc(props: CaloriesTargetProps): number {
   let BMR = 10 * props.weight + 6.25 * props.height - 5 * props.age; // Расчет базового обмена
 
   if (props.gender === 'male') BMR += 5;
@@ -30,7 +25,7 @@ export function caloriesTargetCalc(props: ICaloriesTargetProps): number {
 }
 
 export function proteinsTargetCalc(
-  props: ICaloriesTargetProps
+  props: CaloriesTargetProps
 ): Record<'min' | 'max' | 'avr', number> {
   if (props.age >= 60) {
     return {
@@ -75,7 +70,7 @@ export function proteinsTargetCalc(
   };
 }
 
-export function calc(props: ICaloriesTargetProps) {
+export function calc(props: CaloriesTargetProps) {
   let calories = caloriesTargetCalc(props);
   const proteins = proteinsTargetCalc(props);
   const lipids = Math.floor((calories * 0.3) / 9);

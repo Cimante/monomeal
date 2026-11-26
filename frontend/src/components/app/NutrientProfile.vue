@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { INutrientsAmount, INutrientAmount, TNutrientType } from '@/types/Nutrient';
+import type { NutrientAmount, NutrientType, NutrientProfile } from '@/types/Nutrient';
 import { watch, ref, onMounted, computed, useTemplateRef, nextTick } from 'vue';
 import { useStore as ingredientStore } from '@/store/ingredientStore';
 import { useStore as nutrientStore } from '@/store/nutrientStore';
@@ -12,7 +12,7 @@ import sodiumPotassium from '@/components/meters/sodiumPotassium.vue';
 import BCAA from '@/components/meters/BCAA.vue';
 import { translateNutrientType } from '@/ext/dicts';
 
-type TNewItem = {
+type NewItem = {
   _id: string;
   name: string;
   amount: number;
@@ -27,8 +27,8 @@ onMounted(() => {
   nStore.loadNutrients();
 });
 
-const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
-const profile = ref<INutrientsAmount>({});
+const storage = useLocalStorage<NewItem[]>('meals', [], { mergeDefaults: true });
+const profile = ref<NutrientProfile>({});
 const balances = ref<Record<string, { min: number; max: number }>>({
   creatine: {
     min: 0,
@@ -61,8 +61,8 @@ const getRate = () => {
   };
 };
 
-type TProfileGrouped = Partial<Record<TNutrientType | 'unknown', [string, INutrientAmount][]>>;
-const profileGrouped = ref<TProfileGrouped>({});
+type ProfileGrouped = Partial<Record<NutrientType | 'unknown', [string, NutrientAmount][]>>;
+const profileGrouped = ref<ProfileGrouped>({});
 
 const electrolytes = computed(() => ({
   sodium: {
@@ -76,7 +76,7 @@ const electrolytes = computed(() => ({
 }));
 
 const convertAmountToRange = (
-  amount: INutrientAmount['amount']
+  amount: NutrientAmount['amount']
 ): { min: number | null; max: number | null } => {
   if (typeof amount === 'number') {
     return {
@@ -88,8 +88,8 @@ const convertAmountToRange = (
   }
 };
 
-const calculate = (list: TNewItem[]) => {
-  profile.value = list.reduce((acc: INutrientsAmount, curr: TNewItem) => {
+const calculate = (list: NewItem[]) => {
+  profile.value = list.reduce((acc: NutrientProfile, curr: NewItem) => {
     const multiplier = curr.amount / 100;
     const targetIngredient = iStore.ingredients.find((i) => i._id === curr._id);
 
@@ -114,14 +114,18 @@ const calculate = (list: TNewItem[]) => {
           acc[nutrientName].amount = resultAmount;
         } else {
           const nutrient = nStore.nutrients.find((n) => n._id === nutrientData._id);
+          if (!nutrient) {
+            console.error(`Нутриент ${nutrientData._id} не найден!`);
+            return;
+          }
           acc[nutrientName] = {
             amount: {
               min: nutrientAmount.min ? nutrientAmount.min * multiplier : null,
               max: nutrientAmount.max ? nutrientAmount.max * multiplier : null
             },
             _id: targetIngredient.nutrients[nutrientName]._id,
-            type: nutrient?.type,
-            units: nutrient?.units
+            type: nutrient.type,
+            units: nutrient.units
           };
         }
       });
@@ -131,7 +135,7 @@ const calculate = (list: TNewItem[]) => {
 
   profileGrouped.value = Object.groupBy(
     Object.entries(profile.value),
-    (entry: [string, INutrientAmount]) => {
+    (entry: [string, NutrientAmount]) => {
       const [_, value] = entry;
       return value.type || 'other';
     }
@@ -201,22 +205,29 @@ const formatter = (num: number) => format.format(num);
     <div v-if="Object.keys(profileGrouped).length > 0 && uStore.currentUser" class="NutrientList">
       <div v-for="key in Object.keys(profileGrouped)" :key="key" class="NutrientList__group">
         <h4 class="b-heading">{{ translateNutrientType(key) }}</h4>
-        <Meter
-          v-for="nutrient in profileGrouped[key as TNutrientType]"
-          :key="nutrient[1]._id"
-          :range="{
-            min: 0,
-            max: uStore.currentUser?.dailyRates[nutrient[0]]?.max || 0
-          }"
-          :value="nutrient[1].amount"
-          ref="MetersArray"
-          class="NutrientList__group-item"
-        >
-          <template #title>
-            <span class="b-text">{{ nutrient[0] }}&nbsp;</span>
-          </template>
-          <template #units>{{ nutrient[1].units }}</template>
-        </Meter>
+        <template v-if="uStore.currentUser?.dailyRates">
+          <Meter
+            v-for="nutrient in profileGrouped[key as NutrientType]"
+            :key="nutrient[1]._id"
+            :range="{
+              min: 0,
+              max: uStore.currentUser?.dailyRates[nutrient[0]]?.max || 0
+            }"
+            :value="nutrient[1].amount"
+            ref="MetersArray"
+            class="NutrientList__group-item"
+          >
+            <template #title>
+              <span class="b-text">{{ nutrient[0] }}&nbsp;</span>
+            </template>
+            <template #units>{{ nutrient[1].units }}</template>
+          </Meter>
+        </template>
+        <template v-else>
+          <span class="text-xs text-gray-300 dark:text-gray-600">
+            ошибка формирования шкалы, нет свойства dailyRates
+          </span>
+        </template>
       </div>
     </div>
 

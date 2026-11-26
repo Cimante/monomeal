@@ -1,4 +1,4 @@
-type TCookie = {
+type Cookie = {
   name: string;
   value: string | number | boolean;
   options: { 'max-age'?: number; expires?: string | Date; path?: string };
@@ -12,7 +12,7 @@ export default class Cookies {
     return matches ? decodeURIComponent(matches[1]) : undefined;
   }
 
-  static set(cookie: TCookie): void {
+  static set(cookie: Cookie): void {
     cookie.options = {
       path: '/',
       ...cookie.options

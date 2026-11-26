@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import type { IRecipe } from '@/types/Recipe';
+import type { Recipe } from '@/types/Recipe';
+import type { IngredientAmount } from '@/types/Ingredient';
+import type { NutrientProfile } from '@/types/Nutrient';
+import type { RangeAmount } from '@/types/_UtilityTypes';
 import { ref, onBeforeMount, useTemplateRef, computed } from 'vue';
 import { IftaLabel, InputText, InputNumber, SelectButton } from 'primevue';
 import { Separator } from '@/components/ui';
 import Editor from '@/components/app/TextEditor.vue';
 import TagList from '@/components/app/TagList.vue';
-import AppliedIngredients from '@/components/app/AppliedIngredients.vue';
+import IngredientsList from '@/components/app/IngredientsList.vue';
 import RecipeProfile from '@/components/app/RecipeProfile.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
 const props = defineProps<{
   init?: {
-    type: IRecipe;
+    type: Recipe;
     default: () => {};
   };
 }>();
@@ -21,15 +24,19 @@ const emit = defineEmits(['cancel', 'apply']);
 const ingredientList = useTemplateRef('ingredientList');
 const recipeProfileRef = useTemplateRef('recipeProfileRef');
 
-const state = ref<IRecipe>({
+const state = ref<Recipe>({
   name: '',
-  recipe: '',
+  description: '',
   type: null,
   servings: 0,
-  servingSize: 0,
+  servingSize: {
+    min: 0,
+    max: 0
+  },
   time: 0,
   difficulty: null,
-  appliedIngredients: [],
+  ingredients: [],
+  nutrients: {},
   labels: []
 });
 
@@ -57,7 +64,18 @@ const saveHandler = () => {
     state.value.servingSize = servingSize.value;
   }
   if (recipeProfileRef.value) {
-    state.value.recipeNutrientsPerServing = recipeProfileRef.value.recipeNutrientsPerServing;
+    state.value.nutrients = recipeProfileRef.value.recipeNutrientsPerServing.reduce(
+      (acc: NutrientProfile, curr) => {
+        acc[curr.name] = {
+          _id: curr._id,
+          amount: curr.amount,
+          type: curr.type,
+          units: curr.units
+        };
+        return acc;
+      },
+      {}
+    );
   }
 
   emit('apply', state.value);
@@ -65,11 +83,29 @@ const saveHandler = () => {
 
 const servingSize = computed(() => {
   if (state.value.servings) {
-    return (
-      state.value.appliedIngredients.reduce((acc, curr) => (acc += curr.amount), 0) /
-      state.value.servings
+    const ingredientsAmount = state.value.ingredients.reduce(
+      (acc: RangeAmount, curr: IngredientAmount) => {
+        acc.min ? (acc.min += Number(curr.amount.min)) : Number(curr.amount.min);
+        acc.max ? (acc.max += Number(curr.amount.max)) : Number(curr.amount.max);
+        return acc;
+      },
+      {
+        min: 0,
+        max: 0
+      }
     );
-  } else return 0;
+    return {
+      min: Number(ingredientsAmount.min) / state.value.servings,
+      max: Number(ingredientsAmount.max) / state.value.servings
+    };
+    // return (
+    //   state.value.ingredients.reduce((acc, curr) => (acc += curr.amount), 0) / state.value.servings
+    // );
+  } else
+    return {
+      min: null,
+      max: null
+    };
 });
 
 onBeforeMount(() => {
@@ -98,7 +134,7 @@ onBeforeMount(() => {
                 />
               </div>
               <section class="form-item">
-                <Editor v-model="state.recipe" placeholder="Здесь описание рецепта по шагам" />
+                <Editor v-model="state.description" placeholder="Здесь описание рецепта по шагам" />
               </section>
               <div class="form-row">
                 <IftaLabel class="form-item servings">
@@ -147,12 +183,12 @@ onBeforeMount(() => {
             </div>
             <Separator orientation="vertical" />
             <div class="form-col">
-              <AppliedIngredients
+              <IngredientsList
                 ref="ingredientList"
-                :init="state.appliedIngredients"
+                :init="state.ingredients"
                 @change="
                   (list) => {
-                    state.appliedIngredients = list;
+                    state.ingredients = list;
                   }
                 "
               />
@@ -161,7 +197,7 @@ onBeforeMount(() => {
           <Separator class="my-2" />
           <RecipeProfile
             ref="recipeProfileRef"
-            :data="state.appliedIngredients"
+            :data="state.ingredients"
             :servings="state.servings"
           ></RecipeProfile>
         </ScrollAreaContent>

@@ -4,7 +4,7 @@ import { Select } from 'primevue';
 import { Separator } from '@/components/ui';
 import { useToast, useConfirm } from 'primevue';
 
-import type { INutrient } from '@/types/Nutrient';
+import type { Nutrient } from '@/types/Nutrient';
 
 import { useStore } from '@/store/nutrientStore';
 import { useStore as userStore } from '@/store/userStore';
@@ -90,14 +90,14 @@ const handleAdd = () => {
     width: 960,
     props: {
       onCancel: handleCancel,
-      onApply: (payload: INutrient) => {
+      onApply: (payload: Nutrient) => {
         createNutrient(payload).then(() => modalStore.closeTopModal());
       }
     }
   });
 };
 
-const createNutrient = async (payload: INutrient): Promise<void> => {
+const createNutrient = async (payload: Nutrient): Promise<void> => {
   return NutrientsService.createNutrient(payload)
     .then(() => {
       toast.add({
@@ -128,7 +128,7 @@ const handleEdit = (id: string) => {
   openEditModal(res);
 };
 
-const openEditModal = (payload: INutrient) => {
+const openEditModal = (payload: Nutrient) => {
   modalStore.openModal({
     title: 'Редактирование нутриента',
     component: NutrientDialog,
@@ -136,14 +136,14 @@ const openEditModal = (payload: INutrient) => {
     props: {
       init: payload,
       onCancel: handleCancel,
-      onApply: (payload: INutrient) => {
+      onApply: (payload: Nutrient) => {
         updateNutrient(payload).then(() => modalStore.closeTopModal());
       }
     }
   });
 };
 
-const updateNutrient = async (payload: INutrient): Promise<void> => {
+const updateNutrient = async (payload: Nutrient): Promise<void> => {
   const { _id, ...data } = payload;
   if (!_id) {
     toast.add({

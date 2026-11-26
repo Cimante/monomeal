@@ -1,5 +1,5 @@
 import API from '@/services/API';
-import type IUser from '@/types/User';
+import type { CreateUser, User } from '@/types/User';
 
 export default class UsersService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/users';
@@ -12,11 +12,11 @@ export default class UsersService extends API {
     return this.get(`/${id}`, smarty);
   }
 
-  static createUser(data: IUser) {
+  static createUser(data: CreateUser) {
     return this.put('/new', data);
   }
 
-  static updateUser(id: string, data: Omit<IUser, '_id'>) {
+  static updateUser(id: string, data: Omit<User, '_id'>) {
     return this.patch(`/${id}`, data);
   }
 

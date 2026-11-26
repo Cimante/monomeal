@@ -1,15 +1,15 @@
-import type { IRecipe } from '@/types/Recipe';
-import type { TLoadingCallbacks } from '@/types/Callbacks';
+import type { Recipe } from '@/types/Recipe';
+import type { LoadingCallbacks } from '@/types/Callbacks';
 
 import { defineStore } from 'pinia';
 import { shallowRef } from 'vue';
 import RecipesService from '@/services/Recipes';
 
 export const useStore = defineStore('recipes', () => {
-  const recipes = shallowRef<IRecipe[]>([]);
+  const recipes = shallowRef<Recipe[]>([]);
   const loadingState = shallowRef<boolean>(false);
 
-  const loadRecipes = async ({ onSuccess, onError }: TLoadingCallbacks<IRecipe> = {}) => {
+  const loadRecipes = async ({ onSuccess, onError }: LoadingCallbacks<Recipe> = {}) => {
     loadingState.value = true;
     await RecipesService.getRecipes()
       .then((res) => {
@@ -22,7 +22,7 @@ export const useStore = defineStore('recipes', () => {
       .finally(() => (loadingState.value = false));
   };
 
-  const replaceRecipe = (updatedRecipe: IRecipe) => {
+  const replaceRecipe = (updatedRecipe: Recipe) => {
     if (!recipes.value) return;
     recipes.value = recipes.value.map((r) => {
       if (r._id === updatedRecipe._id) {

@@ -1,5 +1,5 @@
 import API from '@/services/API';
-import type { INutrient } from '@/types/Nutrient';
+import type { Nutrient } from '@/types/Nutrient';
 
 export default class NutrientsService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/nutrients';
@@ -12,11 +12,11 @@ export default class NutrientsService extends API {
     return this.get(`/${id}`);
   }
 
-  static createNutrient(payload: INutrient) {
+  static createNutrient(payload: Nutrient) {
     return this.post('/new', payload);
   }
 
-  static updateNutrient(id: string, payload: Omit<INutrient, '_id'>) {
+  static updateNutrient(id: string, payload: Omit<Nutrient, '_id'>) {
     // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, payload);
   }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ICreateUser, IUser } from '@/types/User';
+import type { CreateUser, User } from '@/types/User';
 import { onBeforeMount } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -43,7 +43,7 @@ const addHandler = () => {
     title: 'Добавить пользователя',
     component: UserDialog,
     props: {
-      onApply: (data: ICreateUser) => {
+      onApply: (data: CreateUser) => {
         UserService.createUser(data).then(() => {
           store.loadUsers();
           modalStore.closeTopModal();
@@ -54,13 +54,13 @@ const addHandler = () => {
   });
 };
 
-const editHandler = (data: IUser) => {
+const editHandler = (data: User) => {
   modalStore.openModal({
     title: 'Редактировать пользователя',
     component: UserDialog,
     props: {
       init: data,
-      onApply: (data: IUser) => {
+      onApply: (data: User) => {
         const { _id, ...rest } = data;
         UserService.updateUser(_id, rest).then(() => {
           store.loadUsers();
@@ -72,7 +72,7 @@ const editHandler = (data: IUser) => {
   });
 };
 
-const deleteHandler = (data: IUser) => {
+const deleteHandler = (data: User) => {
   UserService.deleteUser(data._id).finally(() => {
     store.loadUsers();
   });

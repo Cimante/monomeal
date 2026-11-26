@@ -1,32 +1,32 @@
 <script setup lang="ts">
-import type { IUser, UserState } from '@/types/User';
+import type { UserMacronutrients, User } from '@/types/User';
 import { ref, toRaw, useTemplateRef, computed } from 'vue';
 import { InputText, Select, IftaLabel, InputNumber, SelectButton } from 'primevue';
 import { Separator } from '@/components/ui';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import MealTimes from '@/components/app/user/MealTimes.vue';
 
-import type { ICaloriesTargetProps } from '@/ext/macronutrientsCalc.ts';
+import type { CaloriesTargetProps } from '@/ext/macronutrientsCalc.ts';
 import MacronutrientsCalc from '@/components/app/user/MacronutrientsCalc.vue';
 
 type GenderSelect = {
   label: string;
-  value: IUser['gender'];
+  value: User['gender'];
 };
 
 type TargetSelect = {
   label: string;
-  value: IUser['target'];
+  value: User['target'];
 };
 
 type PresetSelect = {
   label: string;
-  value: IUser['userSettings']['preset'];
+  value: User['userSettings']['preset'];
 };
 
 type ActivitySelect = {
   label: string;
-  value: IUser['userSettings']['activityType'];
+  value: User['userSettings']['activityType'];
 };
 
 interface ISelectOptions {
@@ -38,14 +38,14 @@ interface ISelectOptions {
 
 const props = withDefaults(
   defineProps<{
-    init?: IUser;
+    init?: User;
   }>(),
   {}
 );
 
 const emit = defineEmits(['cancel', 'apply']);
 
-const defaultState: IUser = {
+const defaultState: User = {
   _id: '',
   name: '',
   age: 18,
@@ -64,7 +64,7 @@ const defaultState: IUser = {
   mealtimes: []
 };
 
-const state = ref<IUser>(structuredClone(Object.assign(defaultState, toRaw(props.init))));
+const state = ref<User>(structuredClone(Object.assign(defaultState, toRaw(props.init))));
 const mealtimes = useTemplateRef('mealtimes');
 
 const selectOptions: ISelectOptions = {
@@ -135,7 +135,7 @@ const selectOptions: ISelectOptions = {
   ]
 };
 
-const targetsUserProps = computed((): ICaloriesTargetProps & UserState => {
+const targetsUserProps = computed((): CaloriesTargetProps & UserMacronutrients => {
   return {
     gender: state.value.gender,
     age: state.value.age,
@@ -159,7 +159,7 @@ const applyHandler = () => {
   emit('apply', state.value);
 };
 
-const macronutrientsHandler = (m: UserState) => {
+const macronutrientsHandler = (m: UserMacronutrients) => {
   state.value.userSettings = { ...state.value.userSettings, ...m };
 };
 </script>

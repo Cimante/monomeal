@@ -10,7 +10,7 @@ import IngredientsService from '@/services/Ingredients';
 import DataTable from '@/components/app/DataTable.vue';
 import Search from '@/components/app/SearchBar.vue';
 import IngredientDialog from '@/components/dialogs/IngredientDialog.vue';
-import type { IIngredient } from '@/types/Ingredient';
+import type { Ingredient } from '@/types/Ingredient';
 
 const store = useStore();
 const modalStore = useModalStore();
@@ -50,14 +50,14 @@ const handleAdd = () => {
     width: 960,
     props: {
       onCancel: handleCancel,
-      onApply: (payload: IIngredient) => {
+      onApply: (payload: Ingredient) => {
         createIngredient(payload).then(() => modalStore.closeTopModal());
       }
     }
   });
 };
 
-const createIngredient = async (payload: IIngredient): Promise<void> => {
+const createIngredient = async (payload: Ingredient): Promise<void> => {
   return IngredientsService.createIngredient(payload)
     .then(() => {
       toast.add({
@@ -88,7 +88,7 @@ const handleEdit = (id: string) => {
   openEditModal(target);
 };
 
-const openEditModal = (payload: IIngredient) => {
+const openEditModal = (payload: Ingredient) => {
   modalStore.openModal({
     title: 'Редактирование ингредиента',
     component: IngredientDialog,
@@ -96,14 +96,14 @@ const openEditModal = (payload: IIngredient) => {
     props: {
       init: payload,
       onCancel: handleCancel,
-      onApply: (payload: IIngredient) => {
+      onApply: (payload: Ingredient) => {
         updateIngredient(payload).then(() => modalStore.closeTopModal());
       }
     }
   });
 };
 
-const updateIngredient = async (payload: IIngredient): Promise<void> => {
+const updateIngredient = async (payload: Ingredient): Promise<void> => {
   const { _id, ...data } = payload;
 
   if (!_id) {

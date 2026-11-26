@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { INutrient } from '@/types/Nutrient';
+import type { Nutrient } from '@/types/Nutrient';
 import { reactive, toRaw } from 'vue';
 import { Separator, Label, Input } from '@/components/ui';
 import {
@@ -24,7 +24,7 @@ import { nutrientTypeDict } from '@/ext/dicts';
 
 const props = withDefaults(
   defineProps<{
-    init?: INutrient;
+    init?: Nutrient;
   }>(),
   {}
 );

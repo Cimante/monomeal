@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import type { IUser, TMealTime } from '@/types/User';
+import type { MealTime, User } from '@/types/User';
 import { ref } from 'vue';
 import { DataTable, Column, Select } from 'primevue';
 import { Button, Input, Label } from '@/components/ui';
 import { Separator } from '@/components/ui/separator';
 
 const props = defineProps<{
-  mealtimes: IUser['mealtimes'];
-  calories: IUser['userSettings']['calories'];
+  mealtimes: User['mealtimes'];
+  calories: User['userSettings']['calories'];
 }>();
 
-const mealtimesList = ref<TMealTime[]>([...props.mealtimes]);
+const mealtimesList = ref<MealTime[]>([...props.mealtimes]);
 
-const initialMeal: TMealTime = {
+const initialMeal: MealTime = {
   name: '',
   group: null,
   caloriePercent: 0
@@ -39,7 +39,7 @@ const groupSelectOptions = [
 
 const addMeal = () => mealtimesList.value.push({ ...initialMeal });
 
-const removeMeal = (delete_meal: TMealTime) => {
+const removeMeal = (delete_meal: MealTime) => {
   mealtimesList.value = mealtimesList.value.filter(
     (m) =>
       m.name !== delete_meal.name &&

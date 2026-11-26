@@ -1,5 +1,5 @@
 import API from '@/services/API';
-import type { IIngredient } from '@/types/Ingredient';
+import type { Ingredient } from '@/types/Ingredient';
 
 export default class IngredientsService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/ingredients';
@@ -16,7 +16,7 @@ export default class IngredientsService extends API {
     return this.get(`/${id}`, smarty);
   }
 
-  static createIngredient(data: IIngredient) {
+  static createIngredient(data: Ingredient) {
     return this.post('/new', data);
   }
 
@@ -24,7 +24,7 @@ export default class IngredientsService extends API {
     return this.put('/new-empty', { name });
   }
 
-  static updateIngredient(id: string, data: Partial<IIngredient>) {
+  static updateIngredient(id: string, data: Partial<Ingredient>) {
     // Note: Сервер возвращает результат обновления элемента
     return this.patch(`/${id}`, data);
   }

@@ -1,36 +1,33 @@
 <script setup lang="ts">
-import type { TFilledIngredient } from '@/types/Ingredient';
-import type { INutrient, TNutrientType } from '@/types/Nutrient';
+/**
+ * TODO: Исправить ошибки здесь
+ */
+import type { Ingredient, IngredientAmount } from '@/types/Ingredient';
+import type { Nutrient, NutrientType } from '@/types/Nutrient';
+import type { RangeAmount } from '@/types/_UtilityTypes';
 import { ref, onBeforeMount, computed, watch } from 'vue';
 import { useStore } from '@/store/nutrientStore';
 import Meter from '@/components/meters/RangeMeter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
-type TAmount = {
-  min: number | null;
-  max: number | null;
-};
-
-interface TNutrientSummary {
-  [key: string]: {
-    min: number | null;
-    max: number | null;
+interface NutrientSummary {
+  [key: string]: RangeAmount & {
     _id: string;
   };
 }
 
-interface IIngredientProfile {
+interface IngredientProfile {
   name: string;
   _id: string;
   units: string;
-  type: TNutrientType;
-  nutrientTotalAmount: TAmount;
-  daily_rate: INutrient['daily_rate'];
+  type: NutrientType;
+  amount: RangeAmount;
+  daily_rate: Nutrient['daily_rate'];
 }
 
 const props = defineProps({
   data: {
-    type: Array<TFilledIngredient>,
+    type: Array<IngredientAmount>,
     required: true
   },
   servings: {
@@ -40,16 +37,14 @@ const props = defineProps({
 });
 
 const nutrientStore = useStore();
-const recipeNutrientsPerServing = ref<IIngredientProfile[]>([]);
+const recipeNutrientsPerServing = ref<IngredientProfile[]>([]);
 
-const amountRound = (amount: number) => {
-  return Number(amount.toFixed(3));
-};
+const amountRound = (amount: number) => Number(amount.toFixed(3));
 
 // Считает диапазоны нутриентов одного игредиента
-const calcAmount = (ingredient: TFilledIngredient): TNutrientSummary => {
+const calcAmount = (ingredient: Ingredient): NutrientSummary => {
   return Object.entries(ingredient.nutrients).reduce((acc, [key, data]) => {
-    const amount: TAmount = {
+    const amount: RangeAmount = {
       min: null,
       max: null
     };
@@ -73,9 +68,9 @@ const calcAmount = (ingredient: TFilledIngredient): TNutrientSummary => {
 };
 
 // Из массива ингредиентов получаем список диапазонов нутриентов
-const calcRecipeProfile = (ingredients: Array<TFilledIngredient>): IIngredientProfile[] => {
-  const sum = ingredients.reduce((acc: TNutrientSummary, curr) => {
-    const summary: TNutrientSummary = calcAmount(curr);
+const calcRecipeProfile = (ingredients: Array<Ingredient>): IngredientProfile[] => {
+  const sum = ingredients.reduce((acc: NutrientSummary, curr) => {
+    const summary: NutrientSummary = calcAmount(curr);
 
     Object.entries(summary).forEach(([key, value]) => {
       if (!acc[key]) {
@@ -95,7 +90,7 @@ const calcRecipeProfile = (ingredients: Array<TFilledIngredient>): IIngredientPr
     return {
       _id: data._id,
       name: n?.name ?? '',
-      nutrientTotalAmount: {
+      amount: {
         min: data.min ? amountRound(data.min) : null,
         max: data.max ? amountRound(data.max) : null
       },
@@ -144,10 +139,7 @@ defineExpose({
         </h4>
         <ul>
           <li v-for="item in group" :key="item.name">
-            <Meter
-              :range="{ min: 0, max: item.daily_rate?.fixed }"
-              :value="item.nutrientTotalAmount"
-            >
+            <Meter :range="{ min: 0, max: item.daily_rate?.fixed }" :value="item.amount">
               <template #title>
                 <span>{{ item.name }}:&nbsp;</span>
               </template>

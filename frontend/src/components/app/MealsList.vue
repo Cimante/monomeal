@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IIngredient } from '@/types/Ingredient';
+import type { Ingredient } from '@/types/Ingredient';
 
 import { shallowRef, reactive, useTemplateRef, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
@@ -16,7 +16,7 @@ type TNewItem = {
 };
 
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
-const searchResults = shallowRef<IIngredient[]>([]);
+const searchResults = shallowRef<Ingredient[]>([]);
 const isResultsVisible = shallowRef(false);
 const newItem = reactive<TNewItem>({
   _id: '',
@@ -33,7 +33,7 @@ const searchHandler = (query: string) => {
   IngredientsService.getIngredientsByName(query).then((res) => (searchResults.value = res.data));
 };
 
-const selectHandler = (item: IIngredient) => {
+const selectHandler = (item: Ingredient) => {
   newItem._id = String(item._id);
   newItem.name = item.name;
   newItem.amount = 0;

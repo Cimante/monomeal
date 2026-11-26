@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { IIngredient, TFilledIngredient } from '@/types/Ingredient';
+/**
+ * TODO: Исправить ошибки здесь
+ */
+import type { Ingredient, IngredientAmount } from '@/types/Ingredient';
 import { ref, useTemplateRef, shallowRef, onBeforeMount, watch } from 'vue';
 import { Listbox, DataTable, Column } from 'primevue';
 import { Button, Input } from '@/components/ui';
@@ -9,15 +12,15 @@ import { v4 as uuidv4 } from 'uuid';
 
 const props = defineProps({
   init: {
-    type: Array<TFilledIngredient>,
+    type: Array<IngredientAmount>,
     required: false
   }
 });
 
 const emit = defineEmits(['change']);
 
-const list = ref<TFilledIngredient[]>([]);
-const searchResults = ref<IIngredient[]>([]);
+const list = ref<Ingredient[]>([]);
+const searchResults = ref<Ingredient[]>([]);
 const searchBar = useTemplateRef('searchBar');
 const listboxKey = ref<string>(uuidv4());
 const isDataLoaded = shallowRef(false);
@@ -36,7 +39,7 @@ const searchHandler = (query: string) => {
   });
 };
 
-const applyHandler = (item: IIngredient) => {
+const applyHandler = (item: Ingredient) => {
   const ingredient = {
     ...item,
     amount: 0,
@@ -52,8 +55,8 @@ const changeListboxKey = () => {
   listboxKey.value = uuidv4();
 };
 
-const removeIngredientHandler = (tepmoralId: string) => {
-  list.value = list.value.filter((i) => i._temporalId !== tepmoralId);
+const removeIngredientHandler = (id: string) => {
+  list.value = list.value.filter((i) => i._id !== id);
 };
 
 const createIngredient = () => {
@@ -75,7 +78,7 @@ const createIngredient = () => {
 const loadInitialList = () => {
   if (!props.init) return;
   if (props.init.length > 0) {
-    list.value = props.init.map((i: TFilledIngredient) => {
+    list.value = props.init.map((i: Ingredient) => {
       return Object.assign({ _temporalId: uuidv4() }, i);
     });
   }
@@ -144,7 +147,7 @@ watch(
               size="icon"
               variant="outline"
               class="rounded-full"
-              @click="removeIngredientHandler(slotProps.data._temporalId)"
+              @click="removeIngredientHandler(slotProps.data._id)"
             >
               <i class="mdi mdi-close"></i>
             </Button>
