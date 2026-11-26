@@ -87,7 +87,7 @@ defineExpose({ percentScale });
             :d="getPath(3)"
             stroke-width="1.5"
             shape-rendering="auto"
-            stroke="var(--p-button-contrast-background)"
+            stroke="var(--primary)"
             stroke-linecap="square"
           ></path>
         </pattern>
@@ -124,13 +124,16 @@ defineExpose({ percentScale });
   .Meter__scale {
     position: relative;
     width: 100%;
-    background-color: color-mix(in srgb, var(--p-button-contrast-background), transparent 90%);
+    background-color: var(--secondary);
 
     &-min,
     &-max {
       position: absolute;
       top: 0;
-      fill: light-dark(#121212, #cacaca);
+    }
+
+    &-min {
+      fill: var(--primary);
     }
   }
 

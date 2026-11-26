@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { IRecipe } from '@/types/Recipe';
 import { ref, onBeforeMount, useTemplateRef, computed } from 'vue';
-import { IftaLabel, InputText, InputNumber, SelectButton, Divider } from 'primevue';
-import Editor from '@/components/TextEditor.vue';
-import TagList from '@/components/TagList.vue';
-import AppliedIngredients from '@/components/AppliedIngredients.vue';
-import RecipeProfile from '@/components/RecipeProfile.vue';
+import { IftaLabel, InputText, InputNumber, SelectButton } from 'primevue';
+import { Separator } from '@/components/ui';
+import Editor from '@/components/app/TextEditor.vue';
+import TagList from '@/components/app/TagList.vue';
+import AppliedIngredients from '@/components/app/AppliedIngredients.vue';
+import RecipeProfile from '@/components/app/RecipeProfile.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
 const props = defineProps<{
@@ -18,12 +19,14 @@ const props = defineProps<{
 const emit = defineEmits(['cancel', 'apply']);
 
 const ingredientList = useTemplateRef('ingredientList');
+const recipeProfileRef = useTemplateRef('recipeProfileRef');
 
 const state = ref<IRecipe>({
   name: '',
   recipe: '',
   type: null,
   servings: 0,
+  servingSize: 0,
   time: 0,
   difficulty: null,
   appliedIngredients: [],
@@ -51,8 +54,13 @@ const restoreHandler = () => {
 
 const saveHandler = () => {
   if (ingredientList.value) {
-    emit('apply', state.value);
+    state.value.servingSize = servingSize.value;
   }
+  if (recipeProfileRef.value) {
+    state.value.recipeNutrientsPerServing = recipeProfileRef.value.recipeNutrientsPerServing;
+  }
+
+  emit('apply', state.value);
 };
 
 const servingSize = computed(() => {
@@ -130,24 +138,29 @@ onBeforeMount(() => {
                 </div>
               </div>
 
-              <Divider type="dotted" />
+              <Separator class="my-2" />
               <div class="form-item form-col">
                 <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
                   <template #title>Метки</template>
                 </TagList>
               </div>
             </div>
-            <Divider layout="vertical" />
+            <Separator orientation="vertical" />
             <div class="form-col">
               <AppliedIngredients
                 ref="ingredientList"
                 :init="state.appliedIngredients"
-                @change="(list) => (state.appliedIngredients = list)"
+                @change="
+                  (list) => {
+                    state.appliedIngredients = list;
+                  }
+                "
               />
             </div>
           </div>
-          <Divider />
+          <Separator class="my-2" />
           <RecipeProfile
+            ref="recipeProfileRef"
             :data="state.appliedIngredients"
             :servings="state.servings"
           ></RecipeProfile>
@@ -158,7 +171,7 @@ onBeforeMount(() => {
       </ScrollAreaScrollbar>
     </ScrollArea>
 
-    <Divider />
+    <Separator class="my-2" />
     <DialogFooter @apply="saveHandler" @cancel="emit('cancel')" @restore="restoreHandler" />
   </section>
 </template>
@@ -166,7 +179,7 @@ onBeforeMount(() => {
 <style lang="scss">
 .RecipeDialog {
   .form-modal {
-    grid-template-columns: 1fr 30px 1fr;
+    grid-template-columns: 1fr auto 1fr;
     height: initial;
   }
 

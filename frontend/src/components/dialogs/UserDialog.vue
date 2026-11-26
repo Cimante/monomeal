@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { IUser, UserState } from '@/types/User';
-import { ref, toRaw, useTemplateRef, computed, shallowRef, watch } from 'vue';
-import { InputText, Select, IftaLabel, InputNumber, SelectButton, Divider } from 'primevue';
+import { ref, toRaw, useTemplateRef, computed } from 'vue';
+import { InputText, Select, IftaLabel, InputNumber, SelectButton } from 'primevue';
+import { Separator } from '@/components/ui';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
-import MealTimes from '@/components/MealTimes.vue';
+import MealTimes from '@/components/app/user/MealTimes.vue';
 
 import type { ICaloriesTargetProps } from '@/ext/macronutrientsCalc.ts';
-import MacronutrientsCalc from '@/components/MacronutrientsCalc.vue';
+import MacronutrientsCalc from '@/components/app/user/MacronutrientsCalc.vue';
 
 type GenderSelect = {
   label: string;
@@ -241,9 +242,9 @@ const macronutrientsHandler = (m: UserState) => {
         <label for="preset">Пресет</label>
       </IftaLabel>
     </div>
-    <Divider />
+    <Separator class="my-2" />
     <MacronutrientsCalc v-bind="targetsUserProps" @change="macronutrientsHandler" />
-    <Divider />
+    <Separator class="my-2" />
     <MealTimes
       ref="mealtimes"
       :calories="state.userSettings.calories"

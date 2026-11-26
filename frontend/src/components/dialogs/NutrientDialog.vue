@@ -1,9 +1,25 @@
 <script setup lang="ts">
 import type { INutrient } from '@/types/Nutrient';
 import { reactive, toRaw } from 'vue';
-import { InputText, IftaLabel, Select, InputNumber, Divider, Fieldset } from 'primevue';
-import Editor from '@/components/TextEditor.vue';
+import { Separator, Label, Input } from '@/components/ui';
+import {
+  NumberField,
+  NumberFieldContent,
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput
+} from '@/components/ui/number-field';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import { Field, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
+import Editor from '@/components/app/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
+import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
 const props = withDefaults(
@@ -59,10 +75,7 @@ const defaultState = {
 };
 
 const state = reactive(Object.assign(defaultState, toRaw(props.init)));
-const typeOptions = Object.entries(nutrientTypeDict).map(([key, value]) => ({
-  name: value,
-  type: key
-}));
+const typeOptions = Object.entries(nutrientTypeDict);
 
 const restoreHandler = () => {
   Object.assign(state, defaultState, toRaw(props.init));
@@ -73,207 +86,123 @@ const restoreHandler = () => {
   <section class="NutrientDialog">
     <div class="form-modal">
       <div class="form-col">
-        <IftaLabel class="form-item">
-          <label for="name">Название</label>
-          <InputText id="name" type="text" v-model="state.name" fluid />
-        </IftaLabel>
-        <div class="form-row">
-          <IftaLabel class="form-item">
-            <Select
-              id="type"
-              v-model="state.type"
-              :options="typeOptions"
-              optionLabel="name"
-              optionValue="type"
-              fluid
-            ></Select>
-            <label for="type">Тип</label>
-          </IftaLabel>
+        <div class="form-item">
+          <Label for="name" class="mb-1 pl-1">Название</Label>
+          <Input id="name" v-model="state.name" />
+        </div>
+        <div class="flex flex-row gap-2 w-full">
+          <div class="flex gap-0.5 flex-col w-full">
+            <Label for="type" class="mb-1 pl-1">Тип</Label>
+            <Select id="type" v-model="state.type">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="Выбрать тип" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option[0]" :value="option[0]">
+                  {{ option[1] }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <IftaLabel class="form-item">
-            <label for="units">Единицы измерения</label>
-            <InputText id="units" type="text" v-model="state.units" fluid />
-          </IftaLabel>
+          <div class="flex flex-col gap-0.5 w-full">
+            <Label for="units" class="mb-1 pl-1">Единицы измерения</Label>
+            <Input id="units" v-model="state.units" />
+          </div>
         </div>
 
-        <IftaLabel class="form-item">
-          <label for="alias">Прочие названия</label>
-          <InputText id="alias" type="text" v-model="state.alias" fluid />
-        </IftaLabel>
+        <div class="form-item">
+          <Label for="alias" class="mb-1 pl-1">Прочие названия</Label>
+          <Input id="alias" class="w-full" v-model="state.alias" />
+        </div>
 
-        <Fieldset legend="Дневные нормы" class="form-set">
-          <div class="form-item grid-item">
-            <label for="">Фиксированная</label>
-            <InputNumber
-              v-model="state.daily_rate.fixed"
-              :min="0"
-              :maxFractionDigits="2"
-              fluid
-              :suffix="` ${state.units}`"
-            ></InputNumber>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">Стандартная</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.common.min"
+        <FieldSet class="customFieldSet">
+          <FieldLegend>Дневные нормы</FieldLegend>
+          <FieldGroup class="grid gap-3 w-full grid-cols-2">
+            <Field class="flex flex-column gap-1 col-span-2">
+              <Label for="fixed" class="pl-1">Фиксированная, {{ state.units }}</Label>
+              <NumberField
+                id="fixed"
+                class="w-full"
+                :default-value="0"
                 :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.common.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">Стандартная на 1 кг веса</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.weightFactor.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.weightFactor.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-
-          <div class="form-item grid-item">
-            <label for="">Для спортсменов</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.sport.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.sport.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">Для спортсменов на 1 кг веса</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.weightFactorSport.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.weightFactorSport.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">Для мужчин</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.male.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.male.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">Для женщин</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.female.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.female.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">При беременности</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.pregnancy.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.pregnancy.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-          <div class="form-item grid-item">
-            <label for="">При кормлении грудью</label>
-            <div class="form-row">
-              <InputNumber
-                v-model="state.daily_rate.breastfeeding.min"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-              <span>&nbsp;—&nbsp;</span>
-              <InputNumber
-                v-model="state.daily_rate.breastfeeding.max"
-                :min="0"
-                :maxFractionDigits="2"
-                fluid
-                :suffix="` ${state.units}`"
-              ></InputNumber>
-            </div>
-          </div>
-        </Fieldset>
+                :format-options="{ maximumFractionDigits: 2 }"
+                :step="0.1"
+                v-model="state.daily_rate.fixed"
+              >
+                <NumberFieldContent>
+                  <NumberFieldDecrement />
+                  <NumberFieldInput />
+                  <NumberFieldIncrement />
+                </NumberFieldContent>
+              </NumberField>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.common"
+                @change="state.daily_rate.common = $event"
+              >
+                <template #label>Стандартная, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.weightFactor"
+                @change="state.daily_rate.weightFactor = $event"
+              >
+                <template #label>Стандартная на 1 кг веса, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.sport"
+                @change="state.daily_rate.sport = $event"
+              >
+                <template #label>Для спортсменов, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.weightFactorSport"
+                @change="($event) => (state.daily_rate.weightFactorSport = $event)"
+              >
+                <template #label>Для спортсменов на 1 кг веса, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.male"
+                @change="($event) => (state.daily_rate.male = $event)"
+              >
+                <template #label>Для мужчин, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.female"
+                @change="($event) => (state.daily_rate.female = $event)"
+              >
+                <template #label>Для женщин, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.pregnancy"
+                @change="($event) => (state.daily_rate.pregnancy = $event)"
+              >
+                <template #label>При беременности, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+            <Field>
+              <RangeNumbers
+                :default-values="state.daily_rate.breastfeeding"
+                @change="($event) => (state.daily_rate.breastfeeding = $event)"
+              >
+                <template #label>При кормлении грудью, {{ state.units }}</template>
+              </RangeNumbers>
+            </Field>
+          </FieldGroup>
+        </FieldSet>
       </div>
       <div class="form-col">
         <section class="form-item">
@@ -282,7 +211,7 @@ const restoreHandler = () => {
       </div>
     </div>
 
-    <Divider />
+    <Separator class="my-2" />
     <DialogFooter
       @apply="emit('apply', state)"
       @cancel="emit('cancel')"
@@ -302,30 +231,9 @@ const restoreHandler = () => {
   height: 100%;
 }
 
-.form-set {
-  .p-fieldset-content-container .p-fieldset-content {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    width: 100%;
-
-    .grid-item {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-
-      &:first-child {
-        grid-column: 1 / 3;
-      }
-
-      .form-row {
-        align-items: center;
-      }
-
-      label {
-        padding-left: 3px;
-      }
-    }
-  }
+.customFieldSet {
+  border: 1px solid var(--input);
+  border-radius: var(--spacing);
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 2);
 }
 </style>

@@ -34,6 +34,6 @@ const { topModal, closeTopModal } = useModalStore();
   height: 100%;
   background-color: var(--p-mask-background);
   backdrop-filter: blur(2px);
-  z-index: 1000;
+  z-index: 20;
 }
 </style>

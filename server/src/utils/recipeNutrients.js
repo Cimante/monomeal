@@ -1,28 +1,28 @@
 // Добавляет содержание нутриентов по каждому из ингредиентов в пересчёте на кол-во ингредиента
 export const recipeNutrientsRange = (recipe) => {
-  const nutrients = recipe.appliedIngredients.reduce((acc, curr) => {
-    Object.entries(curr.nutrients).forEach(([name, nutrient]) => {
-      const min = (nutrient.amount.min / 100) * curr.amount;
-      const max = (nutrient.amount.max / 100) * curr.amount;
-      if (name in acc) {
-        acc[name] = { min: acc[name].min + min, max: acc[name].max + max };
-      } else {
-        acc[name] = { min, max };
-      }
-    });
-    return acc;
-  }, {});
+  // const nutrients = recipe.appliedIngredients.reduce((acc, curr) => {
+  //   Object.entries(curr.nutrients).forEach(([name, nutrient]) => {
+  //     const min = (nutrient.amount.min / 100) * curr.amount;
+  //     const max = (nutrient.amount.max / 100) * curr.amount;
+  //     if (name in acc) {
+  //       acc[name] = { min: acc[name].min + min, max: acc[name].max + max };
+  //     } else {
+  //       acc[name] = { min, max };
+  //     }
+  //   });
+  //   return acc;
+  // }, {});
 
-  const nutrientsNormalize = Object.entries(nutrients).map(([name, value]) => {
-    const min = Math.round(value.min * 100) / 100;
-    const max = Math.round(value.max * 100) / 100;
+  const nutrientsNormalize = recipe.recipeNutrientsPerServing.map((nutrient) => {
+    const min = Math.round(nutrient.nutrientTotalAmount.min * 100) / 100;
+    const max = Math.round(nutrient.nutrientTotalAmount.max * 100) / 100;
     const mean = (min + max) / 2;
     const variance = Math.pow(max - min, 2) / 12;
-    return [name, { min, max, mean, variance }];
+    return [nutrient.name, { min, max, mean, variance }];
   });
 
   const recipeStats = recipe.appliedIngredients.reduce((acc, curr) => {
-    const amount = curr.amount / 100;
+    const amount = curr.amount / 100 / recipe.servings;
 
     Object.entries(curr.nutrients).forEach(([name, nutrient]) => {
       const min = nutrient.amount.min;

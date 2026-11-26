@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import { Divider } from 'primevue';
+import { Separator } from '@/components/ui';
 import { useToast, useConfirm } from 'primevue';
 
 import { useStore } from '@/store/ingredientStore';
 import useModalStore from '@/composables/useModalStore';
 import IngredientsService from '@/services/Ingredients';
 
-import DataTable from '@/components/DataTable.vue';
-import Search from '@/components/SearchBar.vue';
+import DataTable from '@/components/app/DataTable.vue';
+import Search from '@/components/app/SearchBar.vue';
 import IngredientDialog from '@/components/dialogs/IngredientDialog.vue';
 import type { IIngredient } from '@/types/Ingredient';
 
@@ -186,7 +186,7 @@ const handleCancel = () => {
 <template>
   <section>
     <h1 class="b-heading">Ингредиенты</h1>
-    <Divider />
+    <Separator class="my-2" />
 
     <DataTable
       :data="store.ingredients"

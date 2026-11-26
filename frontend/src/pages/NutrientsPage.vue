@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, onMounted, computed } from 'vue';
-import { Divider, Select } from 'primevue';
+import { Select } from 'primevue';
+import { Separator } from '@/components/ui';
 import { useToast, useConfirm } from 'primevue';
 
 import type { INutrient } from '@/types/Nutrient';
@@ -10,7 +11,7 @@ import { useStore as userStore } from '@/store/userStore';
 import NutrientsService from '@/services/Nutrients';
 import useModalStore from '@/composables/useModalStore';
 import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
-import DataTable from '@/components/DataTable.vue';
+import DataTable from '@/components/app/DataTable.vue';
 
 import { nutrientTypeDict } from '@/ext/dicts';
 
@@ -66,7 +67,7 @@ const dataColumns = computed(() => {
 const nutrientsLocal = computed(() => {
   return store.nutrients.map((n) => {
     if (!uStore.currentUser) return n;
-    const r = uStore.currentUser.dailyRates[n.name] || null;
+    const r = uStore.currentUser.dailyRates?.[n.name] || null;
     return {
       ...n,
       daily_rate: `${r?.min || 0} – ${r?.max || 0}`
@@ -226,7 +227,7 @@ const handleCancel = () => {
 <template>
   <section>
     <h1 class="b-heading">Нутриенты</h1>
-    <Divider />
+    <Separator class="my-2" />
 
     <DataTable
       :data="nutrientsFiltered"

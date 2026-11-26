@@ -8,6 +8,9 @@ import PrimeVue from 'primevue/config';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
+import './assets/styles/globals.css';
+import './assets/styles/main.scss';
+
 import App from './App.vue';
 
 const app = createApp(App);

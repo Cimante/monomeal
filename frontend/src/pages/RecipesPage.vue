@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { IRecipe } from '@/types/Recipe';
 import { onMounted } from 'vue';
-import { Divider } from 'primevue';
+import { Separator } from '@/components/ui';
 import { useToast, useConfirm, Tag } from 'primevue';
 
 import useModalStore from '@/composables/useModalStore';
 import { useStore } from '@/store/recipeStore';
-import DataTable from '@/components/DataTable.vue';
+import DataTable from '@/components/app/DataTable.vue';
 import RecipeDialog from '@/components/dialogs/RecipeDialog.vue';
 import RecipesService from '@/services/Recipes';
 
@@ -187,7 +187,7 @@ const deleteRecipe = (id: string) => {
 <template>
   <section class="Recipes">
     <h1 class="b-heading">Рецепты</h1>
-    <Divider />
+    <Separator class="my-2" />
 
     <DataTable
       :data="store.recipes"

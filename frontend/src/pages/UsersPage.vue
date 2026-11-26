@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ICreateUser, IUser } from '@/types/User';
 import { onBeforeMount } from 'vue';
-import { Divider, Button } from 'primevue';
-import DataTable from '@/components/DataTable.vue';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import DataTable from '@/components/app/DataTable.vue';
 import { useStore } from '@/store/userStore';
 import UserService from '@/services/Users';
 import useModalStore from '@/composables/useModalStore';
@@ -81,7 +82,7 @@ const deleteHandler = (data: IUser) => {
 <template>
   <section>
     <h1 class="b-heading">Пользователи</h1>
-    <Divider />
+    <Separator />
     <DataTable
       :data="store.users"
       :columns="columns"
@@ -91,31 +92,20 @@ const deleteHandler = (data: IUser) => {
       <template #controls="slotProps">
         <Button
           v-if="store.currentUser && slotProps.data._id === store.currentUser._id"
-          size="small"
-          icon="mdi mdi-eject"
-          severity="help"
+          size="sm"
           @click="store.unloadUser"
-        ></Button>
-        <Button
-          v-else
-          size="small"
-          icon="mdi mdi-download-multiple"
-          @click="store.loadUser(slotProps.data)"
-        ></Button>
-        <Button
-          size="small"
-          label="Изменить"
-          severity="warn"
-          icon="mdi mdi-text-box-edit-outline"
-          @click="editHandler(slotProps.data)"
-        ></Button>
-        <Button
-          size="small"
-          label="Удалить"
-          severity="danger"
-          icon="mdi mdi-close"
-          @click="deleteHandler(slotProps.data)"
-        ></Button>
+        >
+          <span><i class="mdi mdi-eject"></i>&nbsp;Выгрузить</span>
+        </Button>
+        <Button v-else size="sm" @click="store.loadUser(slotProps.data)">
+          <span><i class="mdi mdi-download-multiple"></i>&nbsp;Загрузить</span>
+        </Button>
+        <Button size="sm" @click="editHandler(slotProps.data)">
+          <span><i class="mdi mdi-text-box-edit-outline"></i>&nbsp;Изменить</span>
+        </Button>
+        <Button size="sm" @click="deleteHandler(slotProps.data)">
+          <span><i class="mdi mdi-close"></i>&nbsp;Удалить</span>
+        </Button>
       </template>
     </DataTable>
   </section>

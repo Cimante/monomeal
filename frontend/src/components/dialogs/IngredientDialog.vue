@@ -1,19 +1,12 @@
 <script setup lang="ts">
 import type { IIngredient } from '@/types/Ingredient';
 import type { INutrient, INutrientAmount } from '@/types/Nutrient';
-import { reactive, onBeforeMount, isReadonly, toRaw } from 'vue';
-import {
-  InputText,
-  InputNumber,
-  IftaLabel,
-  ToggleButton,
-  DataTable,
-  Column,
-  Divider
-} from 'primevue';
+import { reactive, onBeforeMount, toRaw } from 'vue';
+import { ToggleButton, DataTable, Column } from 'primevue';
+import { Separator } from '@/components/ui/separator';
 
 import { useStore } from '@/store/nutrientStore';
-import Editor from '@/components/TextEditor.vue';
+import Editor from '@/components/app/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
 type TNutrientListItem = {
@@ -94,6 +87,19 @@ const applyHandler = () => {
   state.nutrients = nutrients;
   emit('apply', state);
 };
+
+const minValueChangeHandler = (event: Event, max: number) => {
+  const target = event.target as HTMLInputElement;
+  const value = target.valueAsNumber;
+  return value > max ? value : max;
+};
+
+const maxValueChangeHandler = (event: Event, min: number) => {
+  const target = event.target as HTMLInputElement;
+  const value = target.valueAsNumber;
+
+  return value < min ? value : min;
+};
 </script>
 
 <template>
@@ -101,10 +107,10 @@ const applyHandler = () => {
     <div class="form-modal">
       <div class="form-col">
         <div class="form-row">
-          <IftaLabel class="form-item row-75">
-            <label for="name">Название</label>
-            <InputText id="name" type="text" v-model="state.name" fluid />
-          </IftaLabel>
+          <div class="form-item row-75">
+            <Label for="name" class="mb-1 pl-1">Название</Label>
+            <Input id="name" class="w-full" v-model="state.name" />
+          </div>
           <div class="form-item row-25">
             <ToggleButton
               class="toggle-btn"
@@ -117,15 +123,15 @@ const applyHandler = () => {
         <section class="form-item">
           <Editor v-model="state.description" />
         </section>
-        <IftaLabel class="form-item">
-          <label for="labels">Метки</label>
-          <InputText id="labels" type="text" v-model="state.labels" fluid />
-        </IftaLabel>
+        <div class="form-item">
+          <Label for="labels" class="mb-1 pl-1">Метки</Label>
+          <Input id="labels" class="w-full" v-model="state.labels" />
+        </div>
       </div>
       <div class="form-col">
         <section class="form-item nutrients-table">
           <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
-          <Divider />
+          <Separator class="my-2" />
           <ScrollArea style="height: 517px; --p-scrollarea-viewport-padding: 3px" mask>
             <ScrollAreaViewport>
               <ScrollAreaContent>
@@ -133,30 +139,33 @@ const applyHandler = () => {
                   <Column field="name" header="Название"></Column>
                   <Column field="amount" header="Количество">
                     <template #body="slotProps">
-                      <InputNumber
-                        type="number"
-                        v-model="slotProps.data.amount.min"
-                        :min="0"
-                        :maxFractionDigits="3"
-                        size="small"
-                        :suffix="`&nbsp;${slotProps.data.units}`"
-                        @input="(e) => (slotProps.data.amount.max = e.value)"
-                      />
-                      <span>&nbsp;—&nbsp;</span>
-                      <InputNumber
-                        type="number"
-                        v-model="slotProps.data.amount.max"
-                        :min="0"
-                        :maxFractionDigits="3"
-                        size="small"
-                        :suffix="`&nbsp;${slotProps.data.units}`"
-                        @input="
-                          (e) =>
-                            typeof e.value === 'number' &&
-                            e.value < slotProps.data.amount.min &&
-                            (slotProps.data.amount.min = e.value)
-                        "
-                      />
+                      <div class="flex items-center gap-0.5">
+                        <Input
+                          type="number"
+                          v-model.number="slotProps.data.amount.min"
+                          :min="0"
+                          @input="
+                            (e: Event) =>
+                              (slotProps.data.amount.max = minValueChangeHandler(
+                                e,
+                                slotProps.data.amount.max
+                              ))
+                          "
+                        />
+                        <span>&nbsp;—&nbsp;</span>
+                        <Input
+                          type="number"
+                          v-model.number="slotProps.data.amount.max"
+                          :min="0"
+                          @input="
+                            (e: Event) =>
+                              (slotProps.data.amount.min = maxValueChangeHandler(
+                                e,
+                                slotProps.data.amount.min
+                              ))
+                          "
+                        />
+                      </div>
                     </template>
                   </Column>
                 </DataTable>
@@ -170,7 +179,7 @@ const applyHandler = () => {
       </div>
     </div>
 
-    <Divider />
+    <Separator class="my-2" />
     <DialogFooter @apply="applyHandler" @cancel="emit('cancel')" />
   </section>
 </template>

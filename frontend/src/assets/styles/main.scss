@@ -1,11 +1,11 @@
-@import './mixins';
+@use './mixins';
 
-@import './fonts';
-@import './animations';
-@import './sensitive';
-@import './link-underline';
-@import './typography';
-@import './modals';
+@use './fonts';
+@use './animations';
+@use './sensitive';
+@use './link-underline';
+@use './typography';
+@use './modals';
 
 :root {
   color-scheme: light dark;

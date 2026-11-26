@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from 'primevue';
+import { Button } from '@/components/ui/button';
 
 const props = withDefaults(
   defineProps<{
@@ -20,13 +20,13 @@ const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
       <section class="modal__header">
         <span class="modal__title">{{ props.title }}</span>
         <Button
-          class="modal__close"
-          severity="secondary"
-          text
-          rounded
-          icon="mdi mdi-close"
+          class="modal__close rounded-full"
+          variant="ghost"
+          size="icon"
           @click="emit('close')"
-        ></Button>
+        >
+          <i class="mdi mdi-close"></i>
+        </Button>
       </section>
       <section class="modal__body">
         <slot></slot>
@@ -36,7 +36,7 @@ const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
 </template>
 
 <style lang="scss">
-@import '@/assets/styles/mixins';
+@use '@/assets/styles/mixins' as *;
 
 .modal__container {
   position: fixed;
@@ -45,7 +45,7 @@ const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 1000;
+  z-index: 20;
 }
 
 .modal {

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { Tabs, Tab, TabList, TabPanels, TabPanel, Divider } from 'primevue';
-import MealsList from '@/components/MealsList.vue';
-import NutrientProfile from '@/components/NutrientProfile.vue';
+import { Tabs, Tab, TabList, TabPanels, TabPanel } from 'primevue';
+import { Separator } from '@/components/ui';
+import MealsList from '@/components/app/MealsList.vue';
+import NutrientProfile from '@/components/app/NutrientProfile.vue';
 </script>
 
 <template>
   <section>
     <h1 class="b-heading">Тест приёма пищи</h1>
-    <Divider />
+    <Separator class="my-2" />
 
     <Tabs value="0">
       <TabList>

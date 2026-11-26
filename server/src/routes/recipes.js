@@ -1,11 +1,10 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
-import recipeWithNutrientsInfo from '../utils/recipeWithNutrientsInfo.js';
 import { recipeNutrientsRange } from '../utils/recipeNutrients.js';
 
 const router = express.Router();
 
-router.get('', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const recipes = await req.db.collection('Recipes').find({}).toArray();
     res.send(recipes).status(200);
@@ -21,9 +20,9 @@ router.get('/:id', async (req, res) => {
       _id: new ObjectId(req.params.id)
     });
 
-    const enrichedRecipe = await recipeWithNutrientsInfo(recipe, req.db.collection('Ingredients'));
+    // const enrichedRecipe = await recipeWithNutrientsInfo(recipe, req.db.collection('Ingredients'));
 
-    res.send(enrichedRecipe);
+    res.send(recipe);
   } catch (err) {
     console.log(err);
     res.sendStatus(500);
@@ -45,19 +44,6 @@ router.patch('/:id', async (req, res) => {
     console.log(err);
     res.sendStatus(500);
   }
-});
-
-router.patch('/update-many', async (req, res) => {
-  // Обновляет несколько рецептов
-  // try {
-  //     await req.db.collection('Recipes').updateMany({ _id: { $in: req.body.ids } }, { $set: req.body.data });
-  //     res.sendStatus(200);
-  //   }
-  //   catch(err) {
-  //     console.log(err);
-  //     res.sendStatus(500);
-  //   }
-  // }
 });
 
 router.post('/new', async (req, res) => {

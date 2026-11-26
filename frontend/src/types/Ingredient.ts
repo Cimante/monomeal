@@ -1,4 +1,4 @@
-import type { INutrientsAmount } from '@/types/Nutrient';
+import type { INutrientsAmount, TNutrientType, INutrient } from '@/types/Nutrient';
 
 export interface IIngredient {
   _id: string;
@@ -16,3 +16,17 @@ export interface IIngredientAmount {
 }
 
 export type TFilledIngredient = IIngredientAmount & IIngredient;
+
+export type TAmount = {
+  min: number | null;
+  max: number | null;
+};
+
+export interface IIngredientProfile {
+  name: string;
+  _id: string;
+  units: string;
+  type: TNutrientType;
+  nutrientTotalAmount: TAmount;
+  daily_rate: INutrient['daily_rate'];
+}

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Divider } from 'primevue';
+import { Separator } from '@/components/ui';
 </script>
 
 <template>
   <section class="Index">
     <h1 class="b-heading">Главная</h1>
-    <Divider />
+    <Separator class="my-2" />
   </section>
 </template>
 

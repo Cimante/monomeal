@@ -1,6 +1,5 @@
 import { ObjectId } from 'mongodb';
 
-// Добавляет содержание нутриентов на 100 г/мл по каждому из ингредиентов
 export default async function recipeWithNutrientsInfo(recipe, collection) {
   const exactIngredientsIds = recipe.appliedIngredients
     .map((i) => i._id)

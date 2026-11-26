@@ -1,31 +1,25 @@
 <script setup lang="ts">
-import { Button } from 'primevue';
+import { Button } from '@/components/ui/button';
 const emit = defineEmits(['apply', 'cancel', 'restore']);
 </script>
 
 <template>
   <section class="Dialog-footer">
     <Button
-      class="form-restore"
-      severity="info"
-      variant="text"
-      rounded
-      icon="mdi mdi-restore"
+      class="form-restore rounded-full"
+      variant="ghost"
+      size="icon"
       title="Сбросить изменения"
       @click="emit('restore')"
-    ></Button>
-    <Button
-      label="Отменить"
-      class="p-button-secondary"
-      severity="secondary"
-      @click="emit('cancel')"
-    ></Button>
-    <Button
-      label="Сохранить"
-      class="p-button-success"
-      severity="success"
-      @click="emit('apply')"
-    ></Button>
+    >
+      <i class="mdi mdi-restore"></i>
+    </Button>
+    <Button variant="secondary" @click="emit('cancel')">
+      <span>Отменить</span>
+    </Button>
+    <Button @click="emit('apply')">
+      <span>Сохранить</span>
+    </Button>
   </section>
 </template>
 
