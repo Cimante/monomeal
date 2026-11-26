@@ -4,6 +4,7 @@ import type { INutrient, INutrientAmount } from '@/types/Nutrient';
 import { reactive, onBeforeMount, toRaw } from 'vue';
 import { ToggleButton, DataTable, Column } from 'primevue';
 import { Separator } from '@/components/ui/separator';
+import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 
 import { useStore } from '@/store/nutrientStore';
 import Editor from '@/components/app/TextEditor.vue';
@@ -87,19 +88,6 @@ const applyHandler = () => {
   state.nutrients = nutrients;
   emit('apply', state);
 };
-
-const minValueChangeHandler = (event: Event, max: number) => {
-  const target = event.target as HTMLInputElement;
-  const value = target.valueAsNumber;
-  return value > max ? value : max;
-};
-
-const maxValueChangeHandler = (event: Event, min: number) => {
-  const target = event.target as HTMLInputElement;
-  const value = target.valueAsNumber;
-
-  return value < min ? value : min;
-};
 </script>
 
 <template>
@@ -123,10 +111,10 @@ const maxValueChangeHandler = (event: Event, min: number) => {
         <section class="form-item">
           <Editor v-model="state.description" />
         </section>
-        <div class="form-item">
+        <!-- <div class="form-item">
           <Label for="labels" class="mb-1 pl-1">Метки</Label>
           <Input id="labels" class="w-full" v-model="state.labels" />
-        </div>
+        </div> -->
       </div>
       <div class="form-col">
         <section class="form-item nutrients-table">
@@ -136,36 +124,18 @@ const maxValueChangeHandler = (event: Event, min: number) => {
             <ScrollAreaViewport>
               <ScrollAreaContent>
                 <DataTable :value="nutrientsList">
-                  <Column field="name" header="Название"></Column>
+                  <Column field="name" header="Название">
+                    <template #body="slotProps">
+                      {{ slotProps.data.name }},&nbsp;{{ slotProps.data.units }}
+                    </template>
+                  </Column>
                   <Column field="amount" header="Количество">
                     <template #body="slotProps">
-                      <div class="flex items-center gap-0.5">
-                        <Input
-                          type="number"
-                          v-model.number="slotProps.data.amount.min"
-                          :min="0"
-                          @input="
-                            (e: Event) =>
-                              (slotProps.data.amount.max = minValueChangeHandler(
-                                e,
-                                slotProps.data.amount.max
-                              ))
-                          "
-                        />
-                        <span>&nbsp;—&nbsp;</span>
-                        <Input
-                          type="number"
-                          v-model.number="slotProps.data.amount.max"
-                          :min="0"
-                          @input="
-                            (e: Event) =>
-                              (slotProps.data.amount.min = maxValueChangeHandler(
-                                e,
-                                slotProps.data.amount.min
-                              ))
-                          "
-                        />
-                      </div>
+                      {{ console.log(slotProps.data.amount) }}
+                      <RangeNumbers
+                        :defaultValues="slotProps.data.amount"
+                        @change="slotProps.data.amount = $event"
+                      ></RangeNumbers>
                     </template>
                   </Column>
                 </DataTable>

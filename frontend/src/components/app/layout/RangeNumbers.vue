@@ -49,14 +49,14 @@ watch(range, (v) => emit('change', v), {
       <NumberField
         :default-value="min"
         :min="0"
-        :format-options="{ maximumFractionDigits: 2 }"
-        :step="0.1"
+        :format-options="{ maximumFractionDigits: 4 }"
+        :step="0.001"
         v-model.number="range.min"
         @update:modelValue="minChangeHandler($event)"
       >
         <NumberFieldContent>
           <NumberFieldDecrement />
-          <NumberFieldInput @input="minChangeHandler($event)" />
+          <NumberFieldInput @blur="minChangeHandler($event)" />
           <NumberFieldIncrement />
         </NumberFieldContent>
       </NumberField>
@@ -64,8 +64,8 @@ watch(range, (v) => emit('change', v), {
       <NumberField
         :default-value="max"
         :min="0"
-        :format-options="{ maximumFractionDigits: 2 }"
-        :step="0.1"
+        :format-options="{ maximumFractionDigits: 4 }"
+        :step="0.001"
         v-model.number="range.max"
         @update:modelValue="maxChangeHandler($event)"
       >

@@ -11,7 +11,6 @@ import ChangeTheme from '@/components/app/ChangeTheme.vue';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
-console.log(route);
 
 const newItems = getRoutesByPath('/').map((route) => {
   return {

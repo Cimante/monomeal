@@ -14,8 +14,8 @@ export const recipeNutrientsRange = (recipe) => {
   // }, {});
 
   const nutrientsNormalize = recipe.recipeNutrientsPerServing.map((nutrient) => {
-    const min = Math.round(nutrient.nutrientTotalAmount.min * 100) / 100;
-    const max = Math.round(nutrient.nutrientTotalAmount.max * 100) / 100;
+    const min = Number(Math.round(nutrient.nutrientTotalAmount.min * 100) / 100);
+    const max = Math.max(min, Number(Math.round(nutrient.nutrientTotalAmount.max * 100) / 100));
     const mean = (min + max) / 2;
     const variance = Math.pow(max - min, 2) / 12;
     return [nutrient.name, { min, max, mean, variance }];
@@ -25,8 +25,8 @@ export const recipeNutrientsRange = (recipe) => {
     const amount = curr.amount / 100 / recipe.servings;
 
     Object.entries(curr.nutrients).forEach(([name, nutrient]) => {
-      const min = nutrient.amount.min;
-      const max = nutrient.amount.max;
+      const min = Number(nutrient.amount.min);
+      const max = Number(nutrient.amount.max);
       const mean = (min + max) / 2;
       const variance = Math.pow(max - min, 2) / 12;
 

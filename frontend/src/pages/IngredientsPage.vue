@@ -197,7 +197,7 @@ const handleCancel = () => {
       @delete="handleDelete"
     >
       <template #header-left>
-        <Search @request="searchHandler">
+        <Search @request="searchHandler" class="w-60">
           <template #title>Поиск по названию</template>
         </Search>
       </template>

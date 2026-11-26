@@ -6,6 +6,8 @@ const router = express.Router();
 router.get('', async (req, res) => {
   try {
     const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    // Prevent caching for test
+    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.send(nutrients).status(200);
   } catch (err) {
     console.log(err);
@@ -18,6 +20,8 @@ router.get('/:id', async (req, res) => {
     const nutrient = await req.db.collection('Nutrients').findOne({
       _id: new ObjectId(req.params.id)
     });
+    // Prevent caching for test
+    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.send(nutrient);
   } catch (err) {
     console.log(err);

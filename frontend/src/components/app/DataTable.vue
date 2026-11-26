@@ -80,7 +80,7 @@ const emit = defineEmits<{
 
     .right-side,
     .left-side {
-      align-self: center;
+      align-self: flex-end;
     }
   }
 

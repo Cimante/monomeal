@@ -28,6 +28,8 @@ router.get('/', async (req, res) => {
 
     const recipes = await req.db.collection('Recipes').find({}).toArray();
 
+    // Prevent caching for test
+    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.send(rankRecipes(recipes, user.dailyRates)).status(200);
   } catch (err) {
     console.log(err);
