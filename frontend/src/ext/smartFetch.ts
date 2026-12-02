@@ -6,14 +6,14 @@ import type { AxiosInstance } from 'axios';
 const cache = new Map();
 const inFlight = new Map();
 
-async function fetchWithRetry(
+async function fetchWithRetry<T>(
   axios: AxiosInstance,
   url: string,
   { retries = 5, signal }: { retries?: number; signal?: AbortSignal } = {}
 ) {
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
-      const res = await axios.get(url, { signal });
+      const res = await axios.get<T>(url, { signal });
       if (res.statusText !== 'OK') throw new Error(`HTTP ${res.status}`);
       return await res.data;
     } catch (err: unknown) {
@@ -30,7 +30,7 @@ async function fetchWithRetry(
   }
 }
 
-export default async function smartFetch(
+export default async function smartFetch<T>(
   axios: AxiosInstance,
   url: string,
   {
@@ -47,7 +47,7 @@ export default async function smartFetch(
   // Deduplication. Подписываемся на тот же промис.
   if (inFlight.has(url)) return inFlight.get(url);
 
-  const promise = fetchWithRetry(axios, url, { retries, signal })
+  const promise = fetchWithRetry<T>(axios, url, { retries, signal })
     .then((data) => {
       cache.set(url, { data, timestamp: Date.now() });
       return data;

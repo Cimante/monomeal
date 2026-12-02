@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import type { UserMacronutrients, User } from '@/types/User';
 import { ref, toRaw, useTemplateRef, computed } from 'vue';
-import { InputText, Select, IftaLabel, InputNumber, SelectButton } from 'primevue';
-import { Separator } from '@/components/ui';
+import {
+  Separator,
+  Input,
+  Label,
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+  ToggleGroup,
+  ToggleGroupItem
+} from '@/components/ui';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
-import MealTimes from '@/components/app/user/MealTimes.vue';
+import MealTimes from '@/components/app/MealTimes.vue';
 
 import type { CaloriesTargetProps } from '@/ext/macronutrientsCalc.ts';
-import MacronutrientsCalc from '@/components/app/user/MacronutrientsCalc.vue';
+import MacronutrientsCalc from '@/components/app/MacronutrientsCalc.vue';
 
 type GenderSelect = {
   label: string;
@@ -70,11 +80,11 @@ const mealtimes = useTemplateRef('mealtimes');
 const selectOptions: ISelectOptions = {
   gender: [
     {
-      label: 'Мужской',
+      label: 'М',
       value: 'male'
     },
     {
-      label: 'Женский',
+      label: 'Ж',
       value: 'female'
     }
   ],
@@ -165,82 +175,90 @@ const macronutrientsHandler = (m: UserMacronutrients) => {
 </script>
 
 <template>
-  <div class="UserDialog">
-    <div class="form-row">
-      <IftaLabel>
-        <InputText id="name" type="text" v-model="state.name" fluid />
-        <label for="name">Имя</label>
-      </IftaLabel>
-      <IftaLabel>
-        <InputNumber
-          id="weight"
-          v-model="state.age"
-          :min="0"
-          :max="1000"
-          :maxFractionDigits="1"
-          fluid
-        />
-        <label for="weight">Возраст</label>
-      </IftaLabel>
-      <IftaLabel>
-        <InputNumber
-          id="weight"
-          v-model="state.weight"
-          :min="0"
-          :max="1000"
-          :maxFractionDigits="1"
-          fluid
-        />
-        <label for="weight">Вес, кг</label>
-      </IftaLabel>
-      <IftaLabel>
-        <InputNumber id="weight" v-model="state.height" :min="40" :max="500" fluid />
-        <label for="weight">Рост, см.</label>
-      </IftaLabel>
+  <div class="flex flex-col gap-4">
+    <div class="flex gap-1 items-end">
+      <div class="flex flex-col gap-1">
+        <Label for="name" class="pl-1">Имя</Label>
+        <Input id="name" v-model="state.name" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <Label for="age" class="pl-1">Возраст</Label>
+        <Input id="age" :min="0" :max="150" v-model.number="state.age" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <Label for="weight" class="pl-1">Вес, кг</Label>
+        <Input id="weight" v-model.number="state.weight" :min="0" :max="1000" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <Label for="height" class="pl-1">Рост, см.</Label>
+        <Input id="height" v-model.number="state.height" :min="40" :max="300" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <Label class="pl-1">Пол</Label>
+        <ToggleGroup variant="outline" v-model="state.gender">
+          <ToggleGroupItem
+            v-for="gender in selectOptions.gender"
+            :value="gender.value"
+            :key="gender.value"
+          >
+            {{ gender.label }}
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
     </div>
-    <SelectButton
-      id="gender"
-      v-model="state.gender"
-      :options="selectOptions.gender"
-      optionValue="value"
-      optionLabel="label"
-      size="large"
-      fluid
-    ></SelectButton>
-    <div class="form-row">
-      <IftaLabel style="max-width: 33%">
-        <Select
-          id="activity"
-          v-model="state.userSettings.activityType"
-          :options="selectOptions.activity"
-          fluid
-          optionValue="value"
-          optionLabel="label"
-        ></Select>
-        <label for="activity">Активность</label>
-      </IftaLabel>
-      <IftaLabel>
-        <Select
-          id="target"
-          v-model="state.target"
-          :options="selectOptions.target"
-          fluid
-          optionValue="value"
-          optionLabel="label"
-        ></Select>
-        <label for="target">Цель</label>
-      </IftaLabel>
-      <IftaLabel>
-        <Select
-          id="preset"
-          v-model="state.userSettings.preset"
-          :options="selectOptions.preset"
-          fluid
-          optionValue="value"
-          optionLabel="label"
-        ></Select>
-        <label for="preset">Пресет</label>
-      </IftaLabel>
+
+    <div class="flex gap-1">
+      <div class="flex flex-col gap-1 size-[33%]">
+        <Label class="pl-1">Активность</Label>
+        <Select v-model="state.userSettings.activityType">
+          <SelectTrigger class="w-full overflow-hidden">
+            <SelectValue class="truncate" placeholder="Выбрать активность" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="activity in selectOptions.activity"
+              :key="activity.label"
+              :value="activity.value"
+            >
+              {{ activity.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div class="flex flex-col gap-1 size-[33%]">
+        <Label class="pl-1">Цель</Label>
+        <Select v-model="state.target">
+          <SelectTrigger class="w-full overflow-hidden">
+            <SelectValue placeholder="Выбрать цель" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="target in selectOptions.target"
+              :key="target.label"
+              :value="target.value"
+            >
+              {{ target.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div class="flex flex-col gap-1 size-[33%]">
+        <Label class="pl-1">Пресет</Label>
+        <Select v-model="state.userSettings.preset">
+          <SelectTrigger class="w-full overflow-hidden">
+            <SelectValue placeholder="Выбрать активность" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="preset in selectOptions.preset"
+              :key="preset.label"
+              :value="preset.value"
+            >
+              {{ preset.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
     <Separator class="my-2" />
     <MacronutrientsCalc v-bind="targetsUserProps" @change="macronutrientsHandler" />
@@ -256,27 +274,11 @@ const macronutrientsHandler = (m: UserMacronutrients) => {
 </template>
 
 <style lang="scss">
-.UserDialog {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  .form-row {
-    display: flex;
-    gap: 0.5rem;
-    width: 100%;
-
-    & > * {
-      flex-basis: 50%;
-    }
-  }
-
-  .predicted-calories {
-    @extend .b-text--secondary !optional;
-    display: inline-block;
-    border-bottom: 1px dashed;
-    cursor: pointer;
-    font-size: 0.875rem;
-  }
+.predicted-calories {
+  @extend .b-text--secondary !optional;
+  display: inline-block;
+  border-bottom: 1px dashed;
+  cursor: pointer;
+  font-size: 0.875rem;
 }
 </style>

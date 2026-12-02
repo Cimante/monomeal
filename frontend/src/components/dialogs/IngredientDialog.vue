@@ -2,8 +2,8 @@
 import type { Ingredient } from '@/types/Ingredient';
 import type { Nutrient, NutrientAmount, NutrientType } from '@/types/Nutrient';
 import { reactive, onBeforeMount, toRaw } from 'vue';
-import { ToggleButton, DataTable, Column } from 'primevue';
-import { Separator } from '@/components/ui/separator';
+import { DataTable, Column } from 'primevue';
+import { Separator, Toggle } from '@/components/ui';
 import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 
 import { useStore } from '@/store/nutrientStore';
@@ -29,7 +29,7 @@ const emit = defineEmits(['apply', 'cancel']);
 
 const nutrientStore = useStore();
 
-const state = reactive<Ingredient>(Object.assign({ isNew: true }, props.init));
+const state = reactive<Ingredient>(Object.assign({ filled: false }, props.init));
 const nutrientsList = reactive<NutrientListItem[]>([]);
 
 const getNutrientsList = (): NutrientListItem[] => {
@@ -94,28 +94,24 @@ const applyHandler = () => {
 <template>
   <section class="IngredientDialog">
     <div class="form-modal">
-      <div class="form-col">
-        <div class="form-row">
-          <div class="form-item row-75">
-            <Label for="name" class="mb-1 pl-1">Название</Label>
+      <div class="flex flex-col gap-2">
+        <div class="flex gap-1 items-end">
+          <div class="flex flex-col gap-1 grow">
+            <Label for="name" class="pl-1">Название</Label>
             <Input id="name" class="w-full" v-model="state.name" />
           </div>
-          <div class="form-item row-25">
-            <ToggleButton
-              class="toggle-btn"
-              v-model="state.isNew"
-              onLabel="Новый"
-              offLabel="Заполнен"
-            />
-          </div>
+          <Toggle
+            class="Toggle min-w-0"
+            variant="outline"
+            v-model="state.filled"
+            :class="{ customActive: state.filled }"
+          >
+            Заполнен
+          </Toggle>
         </div>
         <section class="form-item">
           <Editor v-model="state.description" />
         </section>
-        <!-- <div class="form-item">
-          <Label for="labels" class="mb-1 pl-1">Метки</Label>
-          <Input id="labels" class="w-full" v-model="state.labels" />
-        </div> -->
       </div>
       <div class="form-col">
         <section class="form-item nutrients-table">
@@ -132,11 +128,7 @@ const applyHandler = () => {
                   </Column>
                   <Column field="amount" header="Количество">
                     <template #body="slotProps">
-                      {{ console.log(slotProps.data.amount) }}
-                      <RangeNumbers
-                        :defaultValues="slotProps.data.amount"
-                        @change="slotProps.data.amount = $event"
-                      ></RangeNumbers>
+                      <RangeNumbers v-model="slotProps.data.amount" />
                     </template>
                   </Column>
                 </DataTable>
@@ -177,6 +169,14 @@ const applyHandler = () => {
 
     .p-inputnumber-input {
       max-width: 80px;
+    }
+  }
+
+  .Toggle {
+    transition: all 0.3s;
+
+    &.customActive {
+      border-color: var(--primary);
     }
   }
 }

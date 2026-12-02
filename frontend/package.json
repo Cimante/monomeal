@@ -15,6 +15,7 @@
     "@primeuix/themes": "^3.1.1",
     "@primevue/auto-import-resolver": "^5.0.5",
     "@remixicon/vue": "^4.9.0",
+    "@tanstack/vue-table": "^9.3.1",
     "@vueuse/core": "^14.4.0",
     "axios": "^1.21.1",
     "class-variance-authority": "^0.7.1",

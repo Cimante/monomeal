@@ -20,13 +20,13 @@ export default class IngredientsService extends API {
     return this.post('/new', data);
   }
 
-  static createEmptyIngredient(name: string) {
-    return this.put('/new-empty', { name });
+  static async createEmptyIngredient(name: string) {
+    return this.put<Ingredient>('/new-empty', { name }).then((res) => res.data);
   }
 
   static updateIngredient(id: string, data: Partial<Ingredient>) {
     // Note: Сервер возвращает результат обновления элемента
-    return this.patch(`/${id}`, data);
+    return this.patch<Ingredient>(`/${id}`, data);
   }
 
   static deleteIngredient(id: string) {

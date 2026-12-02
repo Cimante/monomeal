@@ -1,14 +1,13 @@
 <script setup lang="ts">
-/**
- * TODO: Исправить ошибки здесь
- */
-import type { Ingredient, IngredientAmount } from '@/types/Ingredient';
-import { ref, useTemplateRef, shallowRef, onBeforeMount, watch } from 'vue';
-import { Listbox, DataTable, Column } from 'primevue';
-import { Button, Input } from '@/components/ui';
-import IngredientsService from '@/services/Ingredients';
-import Search from '@/components/app/SearchBar.vue';
 import { v4 as uuidv4 } from 'uuid';
+import type { Ingredient, IngredientAmount, IngredientExtend } from '@/types/Ingredient';
+import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
+import { DataTable, Column } from 'primevue';
+import { useStore as useIngredientStore } from '@/store/ingredientStore';
+import IngredientsService from '@/services/Ingredients';
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import Search from '@/components/app/SearchBar.vue';
+import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 
 const props = defineProps({
   init: {
@@ -17,16 +16,18 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['change']);
+const ingredientStore = useIngredientStore();
 
-const list = ref<Ingredient[]>([]);
+const list = ref<IngredientExtend[]>([]);
 const searchResults = ref<Ingredient[]>([]);
 const searchBar = useTemplateRef('searchBar');
 const listboxKey = ref<string>(uuidv4());
 const isDataLoaded = shallowRef(false);
+const popoverShow = shallowRef(false);
 
 const searchHandler = (query: string) => {
   isDataLoaded.value = false;
+  popoverShow.value = false;
 
   if (query.length === 0) {
     searchResults.value = [];
@@ -36,19 +37,23 @@ const searchHandler = (query: string) => {
     changeListboxKey();
     searchResults.value = res;
     isDataLoaded.value = true;
+    popoverShow.value = true;
   });
 };
 
 const applyHandler = (item: Ingredient) => {
   const ingredient = {
     ...item,
-    amount: 0,
-    _temporalId: uuidv4()
+    amount: {
+      min: 0,
+      max: 0
+    }
   };
 
   list.value.push(ingredient);
   if (searchBar.value) searchBar.value.clear();
   searchResults.value = [];
+  popoverShow.value = false;
 };
 
 const changeListboxKey = () => {
@@ -63,114 +68,113 @@ const createIngredient = () => {
   if (!searchBar.value) return;
 
   const name = searchBar.value.query;
-  IngredientsService.createEmptyIngredient(name).then((res) => {
+  IngredientsService.createEmptyIngredient(name).then((data) => {
     const newItem = {
-      _temporalId: uuidv4(),
-      amount: 0,
-      ...res.data
+      amount: {
+        min: 0,
+        max: 0
+      },
+      ...data
     };
     list.value.push(newItem);
     if (searchBar.value) searchBar.value.clear();
     isDataLoaded.value = false;
+    popoverShow.value = false;
   });
 };
 
 const loadInitialList = () => {
   if (!props.init) return;
   if (props.init.length > 0) {
-    list.value = props.init.map((i: Ingredient) => {
-      return Object.assign({ _temporalId: uuidv4() }, i);
-    });
+    const result = Object.values(props.init).reduce((acc: Ingredient[], curr) => {
+      const item = ingredientStore.getIngredientById(curr._id);
+      item ? acc.push({ ...item, ...curr }) : console.warn('Нет ингредиента с таким ID');
+      return acc;
+    }, []);
+
+    Object.assign(list.value, result);
   }
 };
 
 onBeforeMount(() => {
-  loadInitialList();
+  ingredientStore.loadIngredients({
+    onSuccess: loadInitialList
+  });
 });
 
-watch(
-  list,
-  (newList) => {
-    emit('change', newList);
-  },
-  {
-    deep: true
-  }
-);
+// watch(list, (newList) => emit('change', newList), {
+//   deep: true
+// });
+
+defineExpose({ list });
 </script>
 
 <template>
-  <section class="AppliedIngredients">
+  <section class="IngredientsList">
     <div class="search-container">
-      <Search ref="searchBar" @request="searchHandler" />
-
-      <Listbox
-        class="searchResults"
-        v-show="searchResults.length > 0"
-        :key="listboxKey"
-        :options="searchResults"
-        optionLabel="name"
-        :highlightOnSelect="false"
-        @change="applyHandler($event.value)"
-      >
-      </Listbox>
-
-      <Transition name="fade" mode="out-in">
-        <Listbox
-          v-if="searchResults.length === 0 && isDataLoaded"
-          class="searchResults"
-          :options="['Создать ингредиент']"
-          :highlightOnSelect="false"
-          @change="createIngredient"
-        >
-          <template #option="slotProps">
-            <div class="createIngredient">
-              <i class="mdi mdi-plus-circle"></i>
-              <span>
-                {{ slotProps.option }}
-                <br />
-                <span class="b-text--secondary b-text--small">
-                  с названием «{{ searchBar?.query }}»
-                </span>
-              </span>
+      <Popover :open="isDataLoaded && popoverShow">
+        <PopoverTrigger as-child>
+          <Search ref="searchBar" @request="searchHandler">
+            <template #title>Поиск ингредиентов по названию</template>
+          </Search>
+        </PopoverTrigger>
+        <PopoverContent v-if="isDataLoaded && popoverShow" class="p-2">
+          <div class="searchResult__list">
+            <div
+              class="searchResult__item flex items-center gap-1 rounded-md"
+              v-for="ingredient in searchResults"
+              :key="ingredient._id"
+              @click="applyHandler(ingredient)"
+            >
+              <i class="mdi mdi-plus-circle-outline"></i>
+              <p class="text-sm">{{ ingredient.name }}</p>
             </div>
-          </template>
-        </Listbox>
-      </Transition>
+            <div
+              v-if="searchResults.length === 0"
+              class="searchResult__item flex items-start gap-1 rounded-md"
+              @click="createIngredient"
+            >
+              <i class="mdi mdi-plus-circle-outline mt-0.5"></i>
+              <div class="flex flex-col">
+                <span class="text-sm">Добавить новый ингредиент</span>
+                <span class="text-xs">с названием «{{ searchBar?.query }}»</span>
+              </div>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
 
-    <Transition name="fade" mode="out-in">
-      <DataTable v-if="list.length" class="ingredients-table" :value="list" size="small">
-        <Column>
-          <template #body="slotProps">
-            <Button
-              size="icon"
-              variant="outline"
-              class="rounded-full"
-              @click="removeIngredientHandler(slotProps.data._id)"
-            >
-              <i class="mdi mdi-close"></i>
-            </Button>
-          </template>
-        </Column>
-        <Column field="name" header="Название" style="width: 45%"> </Column>
-        <Column field="amount" header="Количество, гр.">
-          <template #body="slotProps">
-            <Input type="number" v-model="slotProps.data.amount" :min="0" />
-          </template>
-        </Column>
-      </DataTable>
+    <DataTable v-if="list.length" class="ingredients-table" :value="list" size="small">
+      <Column>
+        <template #body="slotProps">
+          <Button
+            size="icon"
+            variant="ghost"
+            class="rounded-full"
+            @click="removeIngredientHandler(slotProps.data._id)"
+          >
+            <i class="mdi mdi-close"></i>
+          </Button>
+        </template>
+      </Column>
+      <Column field="name" header="Название" style="width: 45%"> </Column>
+      <Column field="amount" header="Количество, гр.">
+        <template #body="slotProps">
+          <RangeNumbers v-model="slotProps.data.amount" />
+        </template>
+      </Column>
+    </DataTable>
 
-      <p v-else class="b-text--nullish">Нет добавленных ингредиентов</p>
-    </Transition>
+    <p v-else class="text-xs b-text--nullish">Нет добавленных ингредиентов</p>
   </section>
 </template>
 
 <style lang="scss">
-.AppliedIngredients {
+.IngredientsList {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1rem;
 
   .search-container {
     position: relative;
@@ -191,6 +195,16 @@ watch(
     span {
       line-height: 1;
     }
+  }
+}
+
+.searchResult__item {
+  padding: calc(var(--spacing) * 2);
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: color-mix(in oklab, var(--popover-foreground) 10%, transparent);
   }
 }
 </style>

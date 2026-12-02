@@ -42,17 +42,7 @@ body {
     padding-bottom: 1.25rem;
   }
 
-  .p-editor {
-    --text-dark: hsl(0, 0%, 20%);
-  }
-
-  .p-editor-content.ql-container.ql-snow {
-    border: 1px solid var(--p-editor-content-border-color);
-  }
-
   .ql-toolbar.ql-snow {
-    border: 1px solid var(--p-inputtext-border-color);
-    border-radius: var(--p-border-radius-sm) var(--p-border-radius-sm) 0 0;
     font-family: 'Haffer vf', Helvetica, Arial, sans-serif;
   }
 

@@ -10,23 +10,23 @@ axios.interceptors.response.use(
 export default class API {
   static api = '';
 
-  protected static get(path: string, smarty = false) {
-    return smarty ? smartFetch(axios, this.api + path) : axios.get(this.api + path);
+  protected static get<T>(path: string, smarty = false) {
+    return smarty ? smartFetch<T>(axios, this.api + path) : axios.get<T>(this.api + path);
   }
 
-  protected static post(path: string, data = {}, config = {}) {
-    return axios.post(this.api + path, data, config);
+  protected static post<T>(path: string, data = {}, config = {}) {
+    return axios.post<T>(this.api + path, data, config);
   }
 
-  protected static put(path: string, data = {}, config = {}) {
-    return axios.put(this.api + path, data, config);
+  protected static put<T>(path: string, data = {}, config = {}) {
+    return axios.put<T>(this.api + path, data, config);
   }
 
-  protected static patch(path: string, data = {}, config = {}) {
-    return axios.patch(this.api + path, data, config);
+  protected static patch<T>(path: string, data = {}, config = {}) {
+    return axios.patch<T>(this.api + path, data, config);
   }
 
-  protected static delete(path: string) {
-    return axios.delete(this.api + path);
+  protected static delete<T>(path: string) {
+    return axios.delete<T>(this.api + path);
   }
 }

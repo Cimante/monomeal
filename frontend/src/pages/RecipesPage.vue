@@ -2,40 +2,21 @@
 import type { Recipe } from '@/types/Recipe';
 import { onMounted } from 'vue';
 import { Separator } from '@/components/ui';
-import { useToast, useConfirm, Tag } from 'primevue';
+import { useToast, useConfirm } from 'primevue';
 
 import useModalStore from '@/composables/useModalStore';
 import { useStore } from '@/store/recipeStore';
-import DataTable from '@/components/app/DataTable.vue';
+import DataTable from '@/components/app/DataTable/DataTable.vue';
 import RecipeDialog from '@/components/dialogs/RecipeDialog.vue';
 import RecipesService from '@/services/Recipes';
+
+import { columns } from '@/components/app/Recipes/columns';
+import Search from '@/components/app/SearchBar.vue';
 
 const store = useStore();
 const modalStore = useModalStore();
 const toast = useToast();
 const confirm = useConfirm();
-const dataColumns = [
-  {
-    field: 'name',
-    header: 'Имя'
-  },
-  {
-    field: 'type',
-    header: 'Тип'
-  },
-  {
-    field: 'time',
-    header: 'Время, мин.'
-  },
-  {
-    field: 'difficulty',
-    header: 'Сложность'
-  },
-  {
-    field: 'labels',
-    header: 'Метки'
-  }
-];
 
 const loadRecipes = () => {
   store.loadRecipes({
@@ -48,6 +29,12 @@ const loadRecipes = () => {
       });
     }
   });
+};
+
+const searchHandler = (query: string) => {
+  const promise =
+    query.length === 0 ? RecipesService.getRecipes() : RecipesService.getRecipesByName(query);
+  promise.then((res) => (store.recipes = res.data));
 };
 
 onMounted(() => {
@@ -187,27 +174,34 @@ const deleteRecipe = (id: string) => {
 <template>
   <section class="Recipes">
     <h1 class="b-heading">Рецепты</h1>
-    <Separator class="my-2" />
+    <Separator class="my-4" />
+
+    <div class="flex w-full gap-2 justify-between items-end mb-3">
+      <Search @request="searchHandler" class="w-80">
+        <template #title>Поиск по названию</template>
+      </Search>
+
+      <Button size="sm" class="flex gap-1" @click="handleAdd">
+        <i class="mdi mdi-plus-circle-outline"></i>
+        <span>Добавить</span>
+      </Button>
+    </div>
 
     <DataTable
+      :columns="columns"
       :data="store.recipes"
-      :columns="dataColumns"
-      :loading="store.loadingState"
-      @add="handleAdd"
-      @edit="handleEdit"
-      @delete="handleDelete"
+      :get-row-id="(row) => row._id"
+      :initial-sorting="[{ id: 'name', desc: false }]"
     >
-      <template #labels="slotProps">
-        <div class="table-tags">
-          <Tag
-            v-for="(item, idx) in slotProps.data"
-            :key="`${item}-${idx}`"
-            :value="item"
-            severity="secondary"
-            size="small"
-            rounded
-          />
-        </div>
+      <template #actions="{ row }">
+        <Button size="sm" aria-label="Изменить" @click="handleEdit(row._id)">
+          <i class="mdi mdi-text-box-edit-outline"></i>
+          <span>Изменить</span>
+        </Button>
+        <Button size="sm" aria-label="Удалить" @click="handleDelete(row._id)">
+          <i class="mdi mdi-close"></i>
+          <span>Удалить</span>
+        </Button>
       </template>
     </DataTable>
   </section>

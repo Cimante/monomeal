@@ -5,8 +5,12 @@ import { recipeNutrientsRange } from '../utils/recipeNutrients.js';
 const router = express.Router();
 
 router.get('/', async (req, res) => {
+  const searchObject = {};
+  if (req.query.name) {
+    searchObject.name = String(req.query.name);
+  }
   try {
-    const recipes = await req.db.collection('Recipes').find({}).toArray();
+    const recipes = await req.db.collection('Recipes').find(searchObject).toArray();
     res.send(recipes).status(200);
   } catch (err) {
     console.log(err);

@@ -84,7 +84,7 @@ export function rankRecipes(candidates, targetStats, weights = {}) {
   return candidates
     .map((candidate) => ({
       recipe: candidate,
-      score: nutrientDistance(candidate.recipeStats, targetStats, weights)
+      score: nutrientDistance(candidate.nutrients, targetStats, weights)
     }))
     .sort((a, b) => a.score - b.score);
 }

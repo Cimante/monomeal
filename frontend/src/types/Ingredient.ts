@@ -5,7 +5,7 @@ export interface Ingredient {
   _id: string; // ID
   name: string; // Название
   description: string; // Описание
-  isNew: boolean; // Флаг заполнения данными о нутриентах. true = не заполнен
+  filled: boolean; // Флаг заполнения данными о нутриентах. true = заполнен
   labels: string[]; // Теги/метки/ярлыки ингредиента
   nutrients: {
     // Содержание нутриентов в ингредиенте
@@ -14,7 +14,8 @@ export interface Ingredient {
 }
 
 export interface IngredientAmount {
-  _temporalId?: string;
   _id: string;
   amount: RangeAmount; // Содержание ингредиента описано диапазоном, т.к. величины типа "столовая/чайная ложка" приблизительны
 }
+
+export type IngredientExtend = Ingredient & IngredientAmount;

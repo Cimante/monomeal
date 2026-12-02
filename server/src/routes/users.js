@@ -4,9 +4,13 @@ import calcUserDailyRates from '../utils/calcUserDailyRates.js';
 
 const router = express.Router();
 
-router.get('', async (req, res) => {
+router.get('/', async (req, res) => {
+  const searchObject = {};
+  if (req.query.name) {
+    searchObject.name = String(req.query.name);
+  }
   try {
-    const users = await req.db.collection('Users').find({}).toArray();
+    const users = await req.db.collection('Users').find(searchObject).toArray();
     res.send(users).status(200);
   } catch (err) {
     console.log(err);

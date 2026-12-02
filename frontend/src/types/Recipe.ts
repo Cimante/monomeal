@@ -3,7 +3,7 @@ import type { IngredientAmount } from '@/types/Ingredient';
 import type { NutrientProfile } from '@/types/Nutrient';
 
 export interface Recipe {
-  _id?: string; // ID в базе данных
+  _id: string; // ID в базе данных
   name: string;
   description: string; // Описание рецепта по шагам и советы
   type: 'Завтрак' | 'Обед' | 'Ужин' | 'Перекус' | null;
@@ -17,12 +17,11 @@ export interface Recipe {
   nutrientStats?: {
     // Статистика по всем нутриентам каждого ингредиента в рецепте.
     // Используется при подборе рациона
-    [key: string]: {
-      min: number;
-      max: number;
-      mean: number;
-      variance: number;
-      sd: number;
-    };
-  };
+    _id: string; // ID нутриента
+    min: number;
+    max: number;
+    mean: number; // Среднее
+    variance: number; // Дисперсия равномерного распределения. Насколько значения в диапазоне разбросаны относительно среднего
+    sd: number; // Стандартное отклонение
+  }[];
 }

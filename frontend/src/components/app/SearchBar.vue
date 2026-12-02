@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { IconField, InputIcon, InputText, IftaLabel } from 'primevue';
 import { Input, Label } from '@/components/ui';
 import { useDebounceFn } from '@vueuse/core';
 
@@ -21,8 +20,8 @@ defineExpose({ query, clear });
 </script>
 
 <template>
-  <section class="SearchBar">
-    <Label for="searchbar" class="mb-2">
+  <section class="SearchBar flex flex-col gap-1.5">
+    <Label for="searchbar">
       <slot name="title">Поиск</slot>
     </Label>
     <Input id="searchbar" v-model="query" fluid autocomplete="off" @input="update" />

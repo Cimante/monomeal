@@ -4,8 +4,18 @@ import type { IngredientAmount } from '@/types/Ingredient';
 import type { NutrientProfile } from '@/types/Nutrient';
 import type { RangeAmount } from '@/types/_UtilityTypes';
 import { ref, onBeforeMount, useTemplateRef, computed } from 'vue';
-import { IftaLabel, InputText, InputNumber, SelectButton } from 'primevue';
-import { Separator } from '@/components/ui';
+import {
+  Separator,
+  Input,
+  Label,
+  NumberField,
+  NumberFieldContent,
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput,
+  ToggleGroup,
+  ToggleGroupItem
+} from '@/components/ui';
 import Editor from '@/components/app/TextEditor.vue';
 import TagList from '@/components/app/TagList.vue';
 import IngredientsList from '@/components/app/IngredientsList.vue';
@@ -21,7 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['cancel', 'apply']);
 
-const ingredientList = useTemplateRef('ingredientList');
+const ingredientListRef = useTemplateRef('ingredientList');
 const recipeProfileRef = useTemplateRef('recipeProfileRef');
 
 const state = ref<Recipe>({
@@ -55,27 +65,28 @@ const difficultyOptions = [
   }
 ];
 
+const recipeTypeOptions = ['Завтрак', 'Обед', 'Ужин', 'Перекус'];
+
 const restoreHandler = () => {
   Object.assign(state.value, props.init);
 };
 
 const saveHandler = () => {
-  if (ingredientList.value) {
+  if (ingredientListRef.value) {
     state.value.servingSize = servingSize.value;
+    state.value.ingredients = ingredientListRef.value.list;
   }
   if (recipeProfileRef.value) {
-    state.value.nutrients = recipeProfileRef.value.recipeNutrientsPerServing.reduce(
-      (acc: NutrientProfile, curr) => {
-        acc[curr.name] = {
-          _id: curr._id,
-          amount: curr.amount,
-          type: curr.type,
-          units: curr.units
-        };
-        return acc;
-      },
-      {}
-    );
+    const perServing = Object.entries(recipeProfileRef.value.recipeNutrientsPerServing);
+    state.value.nutrients = perServing.reduce((acc: NutrientProfile, [key, curr]) => {
+      acc[key] = {
+        _id: curr._id,
+        amount: curr.amount,
+        type: curr.type,
+        units: curr.units
+      };
+      return acc;
+    }, {});
   }
 
   emit('apply', state.value);
@@ -119,62 +130,74 @@ onBeforeMount(() => {
       <ScrollAreaViewport>
         <ScrollAreaContent>
           <div class="form-modal">
-            <div class="form-col">
-              <IftaLabel class="form-item">
-                <label for="name">Название</label>
-                <InputText id="name" type="text" v-model="state.name" fluid />
-              </IftaLabel>
-              <div class="form-item form-col">
-                <SelectButton
-                  id="type"
-                  size="large"
-                  v-model="state.type"
-                  :options="['Завтрак', 'Обед', 'Ужин', 'Перекус']"
-                  fluid
-                />
-              </div>
-              <section class="form-item">
-                <Editor v-model="state.description" placeholder="Здесь описание рецепта по шагам" />
-              </section>
-              <div class="form-row">
-                <IftaLabel class="form-item servings">
-                  <InputNumber
-                    id="servings"
-                    type="text"
-                    v-model="state.servings"
-                    :min="0"
-                    :max="100"
-                    fluid
-                  />
-                  <label for="servings">Количество порций</label>
-                </IftaLabel>
-
-                <IftaLabel class="form-item time">
-                  <InputNumber
-                    id="time"
-                    type="text"
-                    v-model="state.time"
-                    :min="0"
-                    fluid
-                    suffix="&nbsp;мин."
-                  />
-                  <label for="time">Время приготовления</label>
-                </IftaLabel>
-
-                <div class="form-item difficulty">
-                  <SelectButton
-                    class="difficulty-btns"
+            <div class="flex flex-col gap-3">
+              <div class="flex gap-2 w-full items-end">
+                <div class="flex flex-col gap-1 grow">
+                  <Label for="name" class="pl-1">Название</Label>
+                  <Input id="name" v-model="state.name" />
+                </div>
+                <div class="flex flex-col gap-1 shrink">
+                  <Label for="type" class="pl-1">Тип рецепта</Label>
+                  <ToggleGroup
+                    variant="outline"
                     id="type"
-                    v-model="state.difficulty"
-                    :options="difficultyOptions"
-                    optionLabel="name"
-                    optionValue="value"
-                    fluid
-                  />
+                    v-model="state.type"
+                    class="flex justify-between"
+                  >
+                    <ToggleGroupItem v-for="item in recipeTypeOptions" :key="item" :value="item">
+                      {{ item }}
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
               </div>
+              <section class="form-item">
+                <Editor
+                  v-model="state.description"
+                  height="28rem"
+                  placeholder="Здесь описание рецепта по шагам"
+                />
+              </section>
+              <div class="form-row flex items-end">
+                <div class="flex flex-col gap-1">
+                  <Label for="servings" class="pl-1">Порций</Label>
+                  <NumberField v-model="state.servings" :min="0" :step="1" disableWheelChange>
+                    <NumberFieldContent>
+                      <NumberFieldDecrement />
+                      <NumberFieldInput />
+                      <NumberFieldIncrement />
+                    </NumberFieldContent>
+                  </NumberField>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <Label for="servings" class="pl-1">Время, мин</Label>
+                  <NumberField v-model="state.time" :min="0" :step="1" disableWheelChange>
+                    <NumberFieldContent>
+                      <NumberFieldDecrement />
+                      <NumberFieldInput />
+                      <NumberFieldIncrement />
+                    </NumberFieldContent>
+                  </NumberField>
+                </div>
 
-              <Separator class="my-2" />
+                <div class="flex flex-col gap-1 grow">
+                  <Label for="difficulty" class="pl-1">Сложность рецепта</Label>
+                  <ToggleGroup
+                    variant="outline"
+                    id="difficulty"
+                    class="w-full"
+                    v-model="state.difficulty"
+                  >
+                    <ToggleGroupItem
+                      v-for="opt in difficultyOptions"
+                      :key="opt.name"
+                      :value="opt.value"
+                      class="grow"
+                    >
+                      {{ opt.name }}
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
+              </div>
               <div class="form-item form-col">
                 <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
                   <template #title>Метки</template>
@@ -183,15 +206,7 @@ onBeforeMount(() => {
             </div>
             <Separator orientation="vertical" />
             <div class="form-col">
-              <IngredientsList
-                ref="ingredientList"
-                :init="state.ingredients"
-                @change="
-                  (list) => {
-                    state.ingredients = list;
-                  }
-                "
-              />
+              <IngredientsList ref="ingredientList" :init="state.ingredients" />
             </div>
           </div>
           <Separator class="my-2" />

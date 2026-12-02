@@ -120,11 +120,12 @@ watch(searchResults, (results) => {
         <div class="appliedItem" v-for="item in storage" :key="item._id">
           <Button
             class="rounded-full"
-            variant="secondary"
+            variant="ghost"
             size="icon"
             @click="storage.splice(storage.indexOf(item), 1)"
-            ><i class="mdi mdi-close"></i
-          ></Button>
+          >
+            <i class="mdi mdi-close"></i>
+          </Button>
           <span class="item-name">{{ item.name }} – {{ item.amount }} г</span>
         </div>
       </TransitionGroup>

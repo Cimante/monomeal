@@ -7,16 +7,17 @@ import {
   NumberFieldContent,
   NumberFieldDecrement,
   NumberFieldIncrement,
-  NumberFieldInput
-} from '@/components/ui/number-field';
-import {
+  NumberFieldInput,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
-import { Field, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
+  SelectValue,
+  Field,
+  FieldGroup,
+  FieldLegend,
+  FieldSet
+} from '@/components/ui';
 import Editor from '@/components/app/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
@@ -138,66 +139,42 @@ const restoreHandler = () => {
               </NumberField>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.common"
-                @change="state.daily_rate.common = $event"
-              >
+              <RangeNumbers v-model="state.daily_rate.common">
                 <template #label>Стандартная, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.weightFactor"
-                @change="state.daily_rate.weightFactor = $event"
-              >
+              <RangeNumbers v-model="state.daily_rate.weightFactor">
                 <template #label>Стандартная на 1 кг веса, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.sport"
-                @change="state.daily_rate.sport = $event"
-              >
+              <RangeNumbers v-model="state.daily_rate.sport">
                 <template #label>Для спортсменов, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.weightFactorSport"
-                @change="($event) => (state.daily_rate.weightFactorSport = $event)"
-              >
+              <RangeNumbers v-model="state.daily_rate.weightFactorSport">
                 <template #label>Для спортсменов на 1 кг веса, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.male"
-                @change="($event) => (state.daily_rate.male = $event)"
-              >
+              <RangeNumbers v-model="state.daily_rate.male">
                 <template #label>Для мужчин, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.female"
-                @change="($event) => (state.daily_rate.female = $event)"
-              >
+              <RangeNumbers v-model="state.daily_rate.female">
                 <template #label>Для женщин, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.pregnancy"
-                @change="($event) => (state.daily_rate.pregnancy = $event)"
-              >
+              <RangeNumbers v-model="state.daily_rate.pregnancy">
                 <template #label>При беременности, {{ state.units }}</template>
               </RangeNumbers>
             </Field>
             <Field>
-              <RangeNumbers
-                :default-values="state.daily_rate.breastfeeding"
-                @change="($event) => (state.daily_rate.breastfeeding = $event)"
-              >
+              <RangeNumbers v-model="state.daily_rate.breastfeeding">
                 <template #label>При кормлении грудью, {{ state.units }}</template>
               </RangeNumbers>
             </Field>

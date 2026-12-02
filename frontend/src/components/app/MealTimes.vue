@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import type { MealTime, User } from '@/types/User';
 import { ref } from 'vue';
-import { DataTable, Column, Select } from 'primevue';
-import { Button, Input, Label } from '@/components/ui';
-import { Separator } from '@/components/ui/separator';
+import { DataTable, Column } from 'primevue';
+import {
+  Button,
+  Input,
+  Label,
+  Separator,
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectValue
+} from '@/components/ui';
 
 const props = defineProps<{
   mealtimes: User['mealtimes'];
@@ -89,13 +98,22 @@ defineExpose({ mealtimesList });
       </Column>
       <Column field="group" header="Группа">
         <template #body="slotProps">
-          <Select
-            v-model="slotProps.data.group"
-            :options="groupSelectOptions"
-            optionLabel="label"
-            optionValue="value"
-            style="width: 100%"
-          ></Select>
+          <div class="flex flex-col gap-1 w-full">
+            <Select v-model="slotProps.data.group">
+              <SelectTrigger class="w-full overflow-hidden">
+                <SelectValue class="truncate" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="type in groupSelectOptions"
+                  :key="type.label"
+                  :value="type.value"
+                >
+                  {{ type.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </template>
       </Column>
       <Column field="caloriePercent" header="Процент калорий">

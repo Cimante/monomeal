@@ -116,7 +116,8 @@ router.put('/new-empty', async (req, res) => {
       nutrients: nutrientsMap,
       isNew: true
     };
-    const result = await req.db
+
+    await req.db
       .collection('Ingredients')
       .insertOne(ingredient)
       .then(async (r) => {

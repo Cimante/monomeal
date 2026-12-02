@@ -1,12 +1,11 @@
 <script setup lang="ts">
-/**
- * TODO: Исправить ошибки здесь
- */
 import type { Ingredient, IngredientAmount } from '@/types/Ingredient';
-import type { Nutrient, NutrientType } from '@/types/Nutrient';
+import type { NutrientProfile } from '@/types/Nutrient';
 import type { RangeAmount } from '@/types/_UtilityTypes';
 import { ref, onBeforeMount, computed, watch } from 'vue';
-import { useStore } from '@/store/nutrientStore';
+import { useStore as useNutrientStore } from '@/store/nutrientStore';
+import { useStore as useIngredientStore } from '@/store/ingredientStore';
+import { useStore as useUserStore } from '@/store/userStore';
 import Meter from '@/components/meters/RangeMeter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 
@@ -14,15 +13,6 @@ interface NutrientSummary {
   [key: string]: RangeAmount & {
     _id: string;
   };
-}
-
-interface IngredientProfile {
-  name: string;
-  _id: string;
-  units: string;
-  type: NutrientType;
-  amount: RangeAmount;
-  daily_rate: Nutrient['daily_rate'];
 }
 
 const props = defineProps({
@@ -36,26 +26,30 @@ const props = defineProps({
   }
 });
 
-const nutrientStore = useStore();
-const recipeNutrientsPerServing = ref<IngredientProfile[]>([]);
+type IngredientExtend = Ingredient & IngredientAmount;
+
+const nutrientStore = useNutrientStore();
+const ingredientStore = useIngredientStore();
+const userStore = useUserStore();
+const recipeNutrientsPerServing = ref<NutrientProfile>({});
 
 const amountRound = (amount: number) => Number(amount.toFixed(3));
 
 // Считает диапазоны нутриентов одного игредиента
-const calcAmount = (ingredient: Ingredient): NutrientSummary => {
+const calcAmount = (ingredient: IngredientExtend): NutrientSummary => {
   return Object.entries(ingredient.nutrients).reduce((acc, [key, data]) => {
     const amount: RangeAmount = {
-      min: null,
-      max: null
+      min: 0,
+      max: 0
     };
-    const ingredientAmount = ingredient.amount / 100 / props.servings;
 
-    if (typeof data.amount === 'number') {
-      amount.min = data.amount * ingredientAmount;
-    } else if (typeof data.amount === 'object') {
-      amount.min = data.amount.min ? data.amount.min * ingredientAmount : 0;
-      amount.max = data.amount.max ? data.amount.max * ingredientAmount : 0;
-    }
+    const ingredientAmount = {
+      min: Number(ingredient.amount.min) / 100 / props.servings,
+      max: Number(ingredient.amount.max) / 100 / props.servings
+    };
+
+    amount.min = data.amount.min ? data.amount.min * ingredientAmount.min : 0;
+    amount.max = data.amount.max ? data.amount.max * ingredientAmount.max : 0;
 
     return {
       ...acc,
@@ -68,9 +62,17 @@ const calcAmount = (ingredient: Ingredient): NutrientSummary => {
 };
 
 // Из массива ингредиентов получаем список диапазонов нутриентов
-const calcRecipeProfile = (ingredients: Array<Ingredient>): IngredientProfile[] => {
+// Где-то по дороге перезаписывается ingredients и пропадает поле amount.
+const calcRecipeProfile = (ingredients: Array<IngredientAmount>): NutrientProfile => {
   const sum = ingredients.reduce((acc: NutrientSummary, curr) => {
-    const summary: NutrientSummary = calcAmount(curr);
+    const ingredientInfo = ingredientStore.getIngredientById(curr._id);
+
+    const ingredient: IngredientExtend = {
+      ...ingredientInfo,
+      ...curr
+    };
+
+    const summary = calcAmount(ingredient);
 
     Object.entries(summary).forEach(([key, value]) => {
       if (!acc[key]) {
@@ -84,21 +86,19 @@ const calcRecipeProfile = (ingredients: Array<Ingredient>): IngredientProfile[] 
     return acc;
   }, {});
 
-  const result = Object.entries(sum).map(([_, data]) => {
+  const result = Object.entries(sum).reduce((acc: NutrientProfile, [key, data]) => {
     const n = nutrientStore.getNutrientById(data._id);
-
-    return {
+    acc[key] = {
       _id: data._id,
-      name: n?.name ?? '',
       amount: {
         min: data.min ? amountRound(data.min) : null,
         max: data.max ? amountRound(data.max) : null
       },
       type: n?.type,
-      units: n?.units,
-      daily_rate: n?.daily_rate
+      units: n?.units
     };
-  });
+    return acc;
+  }, {});
 
   return result;
 };
@@ -106,13 +106,14 @@ const calcRecipeProfile = (ingredients: Array<Ingredient>): IngredientProfile[] 
 const profileGrouped = computed(() => {
   if (!recipeNutrientsPerServing.value || Object.keys(recipeNutrientsPerServing.value).length === 0)
     return null;
-  return Object.groupBy(recipeNutrientsPerServing.value, (d, idx) => {
+  const result = Object.groupBy(Object.entries(recipeNutrientsPerServing.value), ([_, d]) => {
     return d.type;
   });
+  return result;
 });
 
 onBeforeMount(() => {
-  nutrientStore.loadNutrients().then(() => {
+  Promise.all([ingredientStore.loadIngredients(), nutrientStore.loadNutrients()]).then(() => {
     recipeNutrientsPerServing.value = calcRecipeProfile(props.data);
   });
 });
@@ -130,28 +131,36 @@ defineExpose({
 </script>
 
 <template>
-  <section class="RecipeProfile">
-    <h3 class="b-heading">Нутриентный профиль рецепта на порцию</h3>
-    <template v-if="profileGrouped">
-      <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
-        <h4 class="b-heading">
-          {{ nutrientTypeDict[key] }}
-        </h4>
-        <ul>
-          <li v-for="item in group" :key="item.name">
-            <Meter :range="{ min: 0, max: item.daily_rate?.fixed }" :value="item.amount">
-              <template #title>
-                <span>{{ item.name }}:&nbsp;</span>
-              </template>
-              <template #units>
-                <span>{{ item.units }}</span>
-              </template>
-            </Meter>
-          </li>
-        </ul>
-      </div>
-    </template>
-  </section>
+  <Transition name="fade">
+    <section class="RecipeProfile" v-if="userStore.currentUser?.dailyRates">
+      <h3 class="b-heading">Нутриентный профиль рецепта на порцию</h3>
+      <template v-if="profileGrouped">
+        <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
+          <h4 class="b-heading">
+            {{ nutrientTypeDict[key] }}
+          </h4>
+          <ul>
+            <li v-for="[name, item] in group" :key="name">
+              <Meter
+                :range="{
+                  min: 0,
+                  max: userStore.currentUser?.dailyRates[name].max
+                }"
+                :value="item.amount"
+              >
+                <template #title>
+                  <span>{{ name }}:&nbsp;</span>
+                </template>
+                <template #units>
+                  <span>{{ item.units }}</span>
+                </template>
+              </Meter>
+            </li>
+          </ul>
+        </div>
+      </template>
+    </section>
+  </Transition>
 </template>
 
 <style lang="scss">

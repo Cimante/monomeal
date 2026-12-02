@@ -1,42 +1,25 @@
 <script setup lang="ts">
 import type { CreateUser, User } from '@/types/User';
-import { onBeforeMount } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import DataTable from '@/components/app/DataTable.vue';
+import DataTable from '@/components/app/DataTable/DataTable.vue';
 import { useStore } from '@/store/userStore';
 import UserService from '@/services/Users';
 import useModalStore from '@/composables/useModalStore';
 import UserDialog from '@/components/dialogs/UserDialog.vue';
 
-const store = useStore();
-const modalStore = useModalStore();
-const columns = [
-  {
-    field: 'name',
-    header: 'Имя'
-  },
-  {
-    field: 'weight',
-    header: 'Вес'
-  },
-  {
-    field: 'target',
-    header: 'Цель'
-  },
-  {
-    field: 'userSettings.preset',
-    header: 'Пресет'
-  },
-  {
-    field: 'userSettings.calories',
-    header: 'Лимит калорий'
-  }
-];
+import { columns } from '@/components/app/Users/columns';
+import Search from '@/components/app/SearchBar.vue';
 
-onBeforeMount(() => {
-  store.loadUsers();
-});
+const store = useStore();
+store.loadUsers();
+
+const modalStore = useModalStore();
+
+const searchHandler = (query: string) => {
+  const promise = query.length === 0 ? UserService.getUsers() : UserService.getUsersByName(query);
+  promise.then((res) => (store.users = res.data));
+};
 
 const addHandler = () => {
   modalStore.openModal({
@@ -82,29 +65,43 @@ const deleteHandler = (data: User) => {
 <template>
   <section>
     <h1 class="b-heading">Пользователи</h1>
-    <Separator />
+    <Separator class="my-5" />
+
+    <div class="flex w-full gap-2 justify-between items-end mb-3">
+      <Search @request="searchHandler" class="w-80">
+        <template #title>Поиск по имени</template>
+      </Search>
+
+      <Button size="sm" class="flex gap-1" @click="addHandler">
+        <i class="mdi mdi-plus-circle-outline"></i>
+        <span>Добавить</span>
+      </Button>
+    </div>
+
     <DataTable
-      :data="store.users"
       :columns="columns"
-      :loading="store.loadingState"
-      @add="addHandler"
+      :data="store.users"
+      :get-row-id="(row) => row._id"
+      :initial-sorting="[{ id: 'name', desc: false }]"
     >
-      <template #controls="slotProps">
+      <template #actions="{ row }">
         <Button
-          v-if="store.currentUser && slotProps.data._id === store.currentUser._id"
+          v-if="store.currentUser && row._id === store.currentUser._id"
           size="sm"
           @click="store.unloadUser"
         >
           <span><i class="mdi mdi-eject"></i>&nbsp;Выгрузить</span>
         </Button>
-        <Button v-else size="sm" @click="store.loadUser(slotProps.data)">
+        <Button v-else size="sm" @click="store.loadUser(row)">
           <span><i class="mdi mdi-download-multiple"></i>&nbsp;Загрузить</span>
         </Button>
-        <Button size="sm" @click="editHandler(slotProps.data)">
-          <span><i class="mdi mdi-text-box-edit-outline"></i>&nbsp;Изменить</span>
+        <Button size="sm" aria-label="Изменить" @click="editHandler(row)">
+          <i class="mdi mdi-text-box-edit-outline"></i>
+          <span>Изменить</span>
         </Button>
-        <Button size="sm" @click="deleteHandler(slotProps.data)">
-          <span><i class="mdi mdi-close"></i>&nbsp;Удалить</span>
+        <Button size="sm" aria-label="Удалить" @click="deleteHandler(row)">
+          <i class="mdi mdi-close"></i>
+          <span>Удалить</span>
         </Button>
       </template>
     </DataTable>

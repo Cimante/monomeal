@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed } from 'vue';
 import { Label } from '@/components/ui';
 import {
   NumberField,
@@ -8,36 +8,31 @@ import {
   NumberFieldIncrement,
   NumberFieldInput
 } from '@/components/ui/number-field';
+import type { RangeAmount } from '@/types/_UtilityTypes';
 
-const props = defineProps<{
-  defaultValues: {
-    min: number;
-    max: number;
-  };
-}>();
-
-const { min, max } = { ...props.defaultValues };
-
-const range = ref<Record<string, number | null>>({
-  min,
-  max
+const range = defineModel<RangeAmount>({
+  default: () => ({ min: null, max: null })
 });
 
-const emit = defineEmits(['change']);
+function useRangeField(key: keyof RangeAmount) {
+  return computed<number | undefined>({
+    get: () => range.value[key] ?? undefined,
+    set: (v) => {
+      const next = typeof v === 'number' && Number.isFinite(v) ? v : null;
+      const r = { ...range.value, [key]: next };
 
-const minChangeHandler = (v: number | undefined) => {
-  if (typeof v === 'undefined') return;
-  range.value.max = v > Number(range.value.max) ? v : range.value.max;
-};
+      if (next !== null) {
+        if (key === 'min' && r.max !== null && next > r.max) r.max = next;
+        if (key === 'max' && r.min !== null && next < r.min) r.min = next;
+      }
 
-const maxChangeHandler = (v: number | undefined) => {
-  if (typeof v === 'undefined') return;
-  range.value.min = v < Number(range.value.min) ? v : range.value.min;
-};
+      range.value = r;
+    }
+  });
+}
 
-watch(range, (v) => emit('change', v), {
-  deep: true
-});
+const min = useRangeField('min');
+const max = useRangeField('max');
 </script>
 
 <template>
@@ -45,33 +40,30 @@ watch(range, (v) => emit('change', v), {
     <Label class="mb-1 pl-1" v-if="$slots.label">
       <slot name="label"></slot>
     </Label>
-    <div class="flex gap-0.5 items-center w-full">
+    <div class="flex gap-1 items-center w-full">
       <NumberField
-        :default-value="min"
+        v-model="min"
         :min="0"
         :format-options="{ maximumFractionDigits: 4 }"
         :step="0.001"
-        v-model.number="range.min"
-        @update:modelValue="minChangeHandler($event)"
+        disableWheelChange
       >
         <NumberFieldContent>
           <NumberFieldDecrement />
-          <NumberFieldInput @blur="minChangeHandler($event)" />
+          <NumberFieldInput />
           <NumberFieldIncrement />
         </NumberFieldContent>
       </NumberField>
-      <span>&nbsp;—&nbsp;</span>
+      <span>–</span>
       <NumberField
-        :default-value="max"
+        v-model="max"
         :min="0"
         :format-options="{ maximumFractionDigits: 4 }"
         :step="0.001"
-        v-model.number="range.max"
-        @update:modelValue="maxChangeHandler($event)"
       >
         <NumberFieldContent>
           <NumberFieldDecrement />
-          <NumberFieldInput @input="maxChangeHandler($event)" />
+          <NumberFieldInput />
           <NumberFieldIncrement />
         </NumberFieldContent>
       </NumberField>

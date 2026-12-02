@@ -8,6 +8,10 @@ export default class RecipesService extends API {
     return this.get('', smarty);
   }
 
+  static getRecipesByName(name: Recipe['name']) {
+    return this.get(`/?name=${name}`);
+  }
+
   static getRecipeById(id: string, smarty = false) {
     return this.get(`/${id}`, smarty);
   }
@@ -18,7 +22,7 @@ export default class RecipesService extends API {
 
   static updateRecipe(id: string, data: Omit<Recipe, '_id'>) {
     // Note: Сервер возвращает результат обновления элемента
-    return this.patch(`/${id}`, data);
+    return this.patch<Recipe>(`/${id}`, data).then((res) => res);
   }
 
   static deleteRecipe(id: string) {

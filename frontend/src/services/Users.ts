@@ -5,7 +5,11 @@ export default class UsersService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/users';
 
   static getUsers(smarty = false) {
-    return this.get('', smarty);
+    return this.get<User>('/', smarty);
+  }
+
+  static getUsersByName(name: User['name']) {
+    return this.get<User>(`/?name=${name}`);
   }
 
   static getUserById(id: string, smarty = false) {
