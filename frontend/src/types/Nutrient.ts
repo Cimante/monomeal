@@ -32,3 +32,11 @@ export interface NutrientAmount {
 export interface NutrientProfile {
   [key: string]: NutrientAmount;
 }
+
+export type NutrientListItem = {
+  _id: Nutrient['_id'];
+  name: Nutrient['name'];
+  type: NutrientType;
+  amount: NutrientAmount['amount'];
+  units: Nutrient['units'];
+};

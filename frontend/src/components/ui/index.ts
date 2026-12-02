@@ -8,6 +8,7 @@ export * from './number-field';
 export * from './popover';
 export * from './select';
 export * from './separator';
+export * from './sonner';
 export * from './table';
 export * from './tabs';
 export * from './tags-input';

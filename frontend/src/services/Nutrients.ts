@@ -8,6 +8,10 @@ export default class NutrientsService extends API {
     return this.get('', smarty);
   }
 
+  static getNutrientsByName(name: Nutrient['name']) {
+    return this.get(`/?name=${name}`);
+  }
+
   static getNutrientById(id: string) {
     return this.get(`/${id}`);
   }

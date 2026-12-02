@@ -2,7 +2,8 @@
 import type { Recipe } from '@/types/Recipe';
 import { onMounted } from 'vue';
 import { Separator } from '@/components/ui';
-import { useToast, useConfirm } from 'primevue';
+import { useConfirm } from 'primevue';
+import { toast } from 'vue-sonner';
 
 import useModalStore from '@/composables/useModalStore';
 import { useStore } from '@/store/recipeStore';
@@ -15,18 +16,12 @@ import Search from '@/components/app/SearchBar.vue';
 
 const store = useStore();
 const modalStore = useModalStore();
-const toast = useToast();
 const confirm = useConfirm();
 
 const loadRecipes = () => {
   store.loadRecipes({
     onError: (err) => {
-      toast.add({
-        severity: 'error',
-        summary: 'Ошибка',
-        detail: err.message,
-        life: 4000
-      });
+      toast.error(err.message);
     }
   });
 };
@@ -58,21 +53,11 @@ const handleAdd = () => {
 const createRecipe = async (payload: Recipe) => {
   return RecipesService.createRecipe(payload)
     .then(() => {
-      toast.add({
-        severity: 'success',
-        summary: 'Успешно',
-        detail: 'Рецепт добавлен',
-        life: 3000
-      });
+      toast.success('Рецепт добавлен');
     })
     .then(loadRecipes)
-    .catch((err) => {
-      toast.add({
-        severity: 'error',
-        summary: 'Не удалось добавить рецепт',
-        detail: err.message,
-        life: 3000
-      });
+    .catch(() => {
+      toast.error('Не удалось добавить рецепт');
     });
 };
 
@@ -92,13 +77,8 @@ const handleEdit = (id: string) => {
         }
       });
     })
-    .catch((err) => {
-      toast.add({
-        severity: 'error',
-        summary: 'Не удалось получить рецепт',
-        detail: err.message,
-        life: 4000
-      });
+    .catch(() => {
+      toast.error('Не удалось получить рецепт');
     });
 };
 
@@ -111,20 +91,10 @@ const updateRecipe = async (payload: Recipe) => {
       store.replaceRecipe(res.data);
     })
     .then(() => {
-      toast.add({
-        severity: 'success',
-        summary: 'Успешно',
-        detail: 'Рецепт успешно обновлен',
-        life: 4000
-      });
+      toast.success('Рецепт успешно обновлен');
     })
     .catch((e) => {
-      toast.add({
-        severity: 'error',
-        summary: 'Ошибка',
-        detail: e.message,
-        life: 4000
-      });
+      toast.error(e.message);
     });
 };
 
@@ -150,23 +120,13 @@ const handleDelete = (id: string) => {
 const deleteRecipe = (id: string) => {
   RecipesService.deleteRecipe(id)
     .then(() => {
-      toast.add({
-        severity: 'success',
-        summary: 'Успешно',
-        detail: 'Рецепт удален',
-        life: 4000
-      });
+      toast.success('Рецепт удален');
     })
     .then(() => {
       store.removeRecipe(id);
     })
     .catch(() => {
-      toast.add({
-        severity: 'error',
-        summary: 'Ошибка',
-        detail: 'Рецепт не удален',
-        life: 4000
-      });
+      toast.error('Рецепт не был удален');
     });
 };
 </script>

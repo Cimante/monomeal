@@ -1,22 +1,15 @@
 <script setup lang="ts">
 import type { Ingredient } from '@/types/Ingredient';
-import type { Nutrient, NutrientAmount, NutrientType } from '@/types/Nutrient';
+import type { Nutrient, NutrientListItem } from '@/types/Nutrient';
 import { reactive, onBeforeMount, toRaw } from 'vue';
-import { DataTable, Column } from 'primevue';
 import { Separator, Toggle } from '@/components/ui';
-import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 
 import { useStore } from '@/store/nutrientStore';
 import Editor from '@/components/app/TextEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
-type NutrientListItem = {
-  _id: string;
-  name: string;
-  type: NutrientType;
-  amount: NutrientAmount['amount'];
-  units: string;
-};
+import { columns } from '@/components/app/Ingredients/dialogColumns';
+import DataTable from '@/components/app/DataTable/DataTable.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -120,7 +113,7 @@ const applyHandler = () => {
           <ScrollArea style="height: 517px; --p-scrollarea-viewport-padding: 3px" mask>
             <ScrollAreaViewport>
               <ScrollAreaContent>
-                <DataTable :value="nutrientsList">
+                <!-- <DataTable :value="nutrientsList">
                   <Column field="name" header="Название">
                     <template #body="slotProps">
                       {{ slotProps.data.name }},&nbsp;{{ slotProps.data.units }}
@@ -131,7 +124,8 @@ const applyHandler = () => {
                       <RangeNumbers v-model="slotProps.data.amount" />
                     </template>
                   </Column>
-                </DataTable>
+                </DataTable> -->
+                <DataTable :columns="columns" :data="nutrientsList" />
               </ScrollAreaContent>
             </ScrollAreaViewport>
             <ScrollAreaScrollbar orientation="vertical">
@@ -158,6 +152,14 @@ const applyHandler = () => {
   .toggle-btn {
     width: 100%;
     height: 100%;
+  }
+
+  .p-scrollarea {
+    border: none;
+  }
+
+  .p-scrollarea-viewport {
+    padding: unset;
   }
 
   .nutrients-table {

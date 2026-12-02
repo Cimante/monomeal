@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Recipe } from '@/types/Recipe';
+import type { Recipe, CreateRecipe } from '@/types/Recipe';
 import type { IngredientAmount } from '@/types/Ingredient';
 import type { NutrientProfile } from '@/types/Nutrient';
 import type { RangeAmount } from '@/types/_UtilityTypes';
@@ -34,7 +34,7 @@ const emit = defineEmits(['cancel', 'apply']);
 const ingredientListRef = useTemplateRef('ingredientList');
 const recipeProfileRef = useTemplateRef('recipeProfileRef');
 
-const state = ref<Recipe>({
+const state = ref<CreateRecipe>({
   name: '',
   description: '',
   type: null,

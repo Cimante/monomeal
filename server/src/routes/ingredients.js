@@ -4,18 +4,13 @@ import { ObjectId } from 'mongodb';
 const router = express.Router();
 
 router.get('', async (req, res) => {
+  const searchObject = {};
+  if (req.query.name) {
+    searchObject.name = new RegExp('.*' + req.query.name + '.*');
+  }
   try {
     let ingredients = [];
-    if (req.query.name && req.query.name.length > 0) {
-      ingredients = await req.db
-        .collection('Ingredients')
-        .find({
-          name: new RegExp('.*' + req.query.name + '.*')
-        })
-        .toArray();
-    } else {
-      ingredients = await req.db.collection('Ingredients').find({}).toArray();
-    }
+    ingredients = await req.db.collection('Ingredients').find(searchObject).toArray();
     // Prevent caching for test
     res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.status(200).send(ingredients);

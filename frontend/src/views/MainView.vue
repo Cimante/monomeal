@@ -4,12 +4,12 @@ import { Toast, ConfirmDialog } from 'primevue';
 import MiddlePage from '@/components/app/layout/MiddlePage.vue';
 import ModalController from '@/components/modals/ModalController.vue';
 import Menubar from '@/components/app/layout/MenuBar.vue';
+
+import 'vue-sonner/style.css';
+import { Toaster } from '@/components/ui/sonner';
 </script>
 
 <template>
-  <Toast position="top-center" />
-  <ConfirmDialog />
-  <ModalController />
   <main class="App">
     <Menubar />
     <RouterView v-slot="{ Component }">
@@ -20,4 +20,7 @@ import Menubar from '@/components/app/layout/MenuBar.vue';
       </MiddlePage>
     </RouterView>
   </main>
+  <Toaster />
+  <ConfirmDialog />
+  <ModalController />
 </template>

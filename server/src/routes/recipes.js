@@ -7,7 +7,7 @@ const router = express.Router();
 router.get('/', async (req, res) => {
   const searchObject = {};
   if (req.query.name) {
-    searchObject.name = String(req.query.name);
+    searchObject.name = new RegExp('.*' + req.query.name + '.*');
   }
   try {
     const recipes = await req.db.collection('Recipes').find(searchObject).toArray();

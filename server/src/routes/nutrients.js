@@ -3,9 +3,13 @@ import { ObjectId } from 'mongodb';
 
 const router = express.Router();
 
-router.get('', async (req, res) => {
+router.get('/', async (req, res) => {
+  const searchObject = {};
+  if (req.query.name) {
+    searchObject.name = new RegExp('.*' + req.query.name + '.*');
+  }
   try {
-    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    const nutrients = await req.db.collection('Nutrients').find(searchObject).toArray();
     // Prevent caching for test
     res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.send(nutrients).status(200);
