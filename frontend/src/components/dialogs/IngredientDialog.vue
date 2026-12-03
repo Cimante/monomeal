@@ -87,7 +87,7 @@ const applyHandler = () => {
 <template>
   <section class="IngredientDialog">
     <div class="form-modal">
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2 min-w-0">
         <div class="flex gap-1 items-end">
           <div class="flex flex-col gap-1 grow">
             <Label for="name" class="pl-1">Название</Label>
@@ -146,7 +146,6 @@ const applyHandler = () => {
   & > .form-modal {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr;
-    gap: 0 1rem;
   }
 
   .toggle-btn {

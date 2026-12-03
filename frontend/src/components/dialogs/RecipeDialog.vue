@@ -96,8 +96,8 @@ const servingSize = computed(() => {
   if (state.value.servings) {
     const ingredientsAmount = state.value.ingredients.reduce(
       (acc: RangeAmount, curr: IngredientAmount) => {
-        acc.min ? (acc.min += Number(curr.amount.min)) : Number(curr.amount.min);
-        acc.max ? (acc.max += Number(curr.amount.max)) : Number(curr.amount.max);
+        acc.min = Number(acc.min) + Number(curr.amount.min);
+        acc.max = Number(acc.max) + Number(curr.amount.max);
         return acc;
       },
       {
@@ -109,14 +109,12 @@ const servingSize = computed(() => {
       min: Number(ingredientsAmount.min) / state.value.servings,
       max: Number(ingredientsAmount.max) / state.value.servings
     };
-    // return (
-    //   state.value.ingredients.reduce((acc, curr) => (acc += curr.amount), 0) / state.value.servings
-    // );
-  } else
+  } else {
     return {
       min: null,
       max: null
     };
+  }
 });
 
 onBeforeMount(() => {
@@ -130,7 +128,7 @@ onBeforeMount(() => {
       <ScrollAreaViewport>
         <ScrollAreaContent>
           <div class="form-modal">
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-3 min-w-0">
               <div class="flex gap-2 w-full items-end">
                 <div class="flex flex-col gap-1 grow">
                   <Label for="name" class="pl-1">Название</Label>

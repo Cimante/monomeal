@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Toast, ConfirmDialog } from 'primevue';
+import { ConfirmDialog } from 'primevue';
 
 import MiddlePage from '@/components/app/layout/MiddlePage.vue';
 import ModalController from '@/components/modals/ModalController.vue';
@@ -20,7 +20,7 @@ import { Toaster } from '@/components/ui/sonner';
       </MiddlePage>
     </RouterView>
   </main>
-  <Toaster />
+  <Toaster position="top-center" />
   <ConfirmDialog />
   <ModalController />
 </template>

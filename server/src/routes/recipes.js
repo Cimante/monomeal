@@ -1,6 +1,6 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
-import { recipeNutrientsRange } from '../utils/recipeNutrients.js';
+import { buildRecipeNutrients } from '../utils/recipeRanking.js';
 
 const router = express.Router();
 
@@ -35,11 +35,26 @@ router.get('/:id', async (req, res) => {
 
 router.patch('/:id', async (req, res) => {
   try {
-    const recipe = await req.db
+    const recipe = req.body;
+    const ids = recipe.ingredients.map((i) => new ObjectId(i._id));
+
+    const docs = await req.db
+      .collection('Ingredients')
+      .find({
+        _id: { $in: ids }
+      })
+      .toArray();
+    const ingredientsById = new Map(docs.map((d) => [String(d._id), d]));
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    const nutrientsDict = new Map(nutrients.map((d) => [String(d._id), d]));
+
+    recipe.nutrients = buildRecipeNutrients(recipe, ingredientsById, nutrientsDict);
+
+    await req.db
       .collection('Recipes')
       .findOneAndUpdate(
         { _id: new ObjectId(req.params.id) },
-        { $set: recipeNutrientsRange(req.body) },
+        { $set: recipe },
         { returnDocument: 'after' }
       );
 
@@ -52,7 +67,21 @@ router.patch('/:id', async (req, res) => {
 
 router.post('/new', async (req, res) => {
   try {
-    await req.db.collection('Recipes').insertOne(req.body);
+    const recipe = req.body;
+    const ids = recipe.ingredients.map((i) => new ObjectId(i._id));
+
+    const docs = await req.db
+      .collection('Ingredients')
+      .find({
+        _id: { $in: ids }
+      })
+      .toArray();
+    const ingredientsById = new Map(docs.map((d) => [String(d._id), d]));
+    const nutrientsDict = await req.db.collection('Nutrients').find({}).toArray();
+
+    recipe.nutrients = buildRecipeNutrients(recipe, ingredientsById, nutrientsDict);
+
+    await req.db.collection('Recipes').insertOne(recipe);
     res.sendStatus(200);
   } catch (err) {
     console.log(err);
