@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="TData extends RowData">
+import { cn } from '@/lib/utils';
 import type { ColumnDef, RowData, SortingState, Updater } from '@tanstack/vue-table';
 import { computed, ref, useSlots } from 'vue';
 import { FlexRender, useTable } from '@tanstack/vue-table';
@@ -20,6 +21,7 @@ const props = defineProps<{
   initialSorting?: SortingState;
   /** Стабильный id строки (по умолчанию — индекс) */
   getRowId?: (row: TData, index: number) => string;
+  alignRight?: string[];
 }>();
 
 defineSlots<{
@@ -75,7 +77,12 @@ const table = useTable({
           <TableHead
             v-for="header in headerGroup.headers"
             :key="header.id"
-            :class="header.column.id === 'actions' ? 'w-px' : undefined"
+            :class="
+              cn(
+                header.column.id === 'actions' && 'w-px',
+                alignRight?.includes(header.column.id) && 'text-right'
+              )
+            "
             :aria-sort="
               header.column.getIsSorted() === 'asc'
                 ? 'ascending'
@@ -91,7 +98,7 @@ const table = useTable({
                 v-if="header.column.getCanSort()"
                 variant="ghost"
                 size="sm"
-                class="-ml-3 h-8 flex items-center"
+                :class="cn('h-8', alignRight?.includes(header.column.id) ? '-mr-3' : '-ml-3')"
                 @click="header.column.toggleSorting(header.column.getIsSorted() === 'asc')"
               >
                 <FlexRender :header="header" />
@@ -115,7 +122,13 @@ const table = useTable({
         <template v-if="table.getRowModel().rows.length">
           <!-- group: нужен, чтобы дочерние элементы реагировали на hover строки -->
           <TableRow v-for="row in table.getRowModel().rows" :key="row.id" class="group">
-            <TableCell v-for="cell in row.getAllCells()" :key="cell.id">
+            <TableCell
+              v-for="cell in row.getAllCells()"
+              :key="cell.id"
+              :class="
+                alignRight?.includes(cell.column.id) ? 'flex justify-end text-right' : undefined
+              "
+            >
               <div
                 v-if="cell.column.id === 'actions'"
                 class="flex items-center justify-end gap-1 whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"

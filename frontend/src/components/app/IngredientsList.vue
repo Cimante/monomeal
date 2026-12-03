@@ -2,10 +2,20 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { Ingredient, IngredientAmount, IngredientExtend } from '@/types/Ingredient';
 import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
-import { DataTable, Column } from 'primevue';
 import { useStore as useIngredientStore } from '@/store/ingredientStore';
 import IngredientsService from '@/services/Ingredients';
-import { Button, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  ScrollArea
+} from '@/components/ui';
 import Search from '@/components/app/SearchBar.vue';
 import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 
@@ -145,28 +155,28 @@ defineExpose({ list });
       </Popover>
     </div>
 
-    <DataTable v-if="list.length" class="ingredients-table" :value="list" size="small">
-      <Column>
-        <template #body="slotProps">
-          <Button
-            size="icon"
-            variant="ghost"
-            class="rounded-full"
-            @click="removeIngredientHandler(slotProps.data._id)"
-          >
-            <i class="mdi mdi-close"></i>
-          </Button>
-        </template>
-      </Column>
-      <Column field="name" header="Название" style="width: 45%"> </Column>
-      <Column field="amount" header="Количество, гр.">
-        <template #body="slotProps">
-          <RangeNumbers v-model="slotProps.data.amount" />
-        </template>
-      </Column>
-    </DataTable>
+    <ScrollArea style="height: 400px" class="pr-2">
+      <Table v-if="list.length">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Название</TableHead>
+            <TableHead class="text-right">Количество</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="item in list" :key="item._id">
+            <TableCell>
+              <span>{{ item.name }}</span>
+            </TableCell>
+            <TableCell class="flex justify-end">
+              <RangeNumbers v-model="item.amount" />
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
 
-    <p v-else class="text-xs b-text--nullish">Нет добавленных ингредиентов</p>
+      <p v-else class="text-xs b-text--nullish">Нет добавленных ингредиентов</p>
+    </ScrollArea>
   </section>
 </template>
 

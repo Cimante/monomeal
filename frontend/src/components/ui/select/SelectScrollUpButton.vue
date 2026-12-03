@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import type { SelectScrollUpButtonProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { RiArrowUpSLine } from '@remixicon/vue'
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { SelectScrollUpButton, useForwardProps } from "reka-ui"
+import type { SelectScrollUpButtonProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+import { SelectScrollUpButton, useForwardProps } from 'reka-ui';
 
-const props = defineProps<SelectScrollUpButtonProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<SelectScrollUpButtonProps & { class?: HTMLAttributes['class'] }>();
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, 'class');
 
-const forwardedProps = useForwardProps(delegatedProps)
+const forwardedProps = useForwardProps(delegatedProps);
 </script>
 
 <template>
@@ -20,7 +19,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     :class="cn('flex cursor-default items-center justify-center py-1', props.class)"
   >
     <slot>
-      <RiArrowUpSLine class="size-4" />
+      <i class="mdi mdi-chevron-up size-4"></i>
     </slot>
   </SelectScrollUpButton>
 </template>

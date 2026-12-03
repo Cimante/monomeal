@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import type { MealTime, User } from '@/types/User';
-import { ref } from 'vue';
-import { DataTable, Column } from 'primevue';
+import { ref, computed } from 'vue';
 import {
   Button,
   Input,
-  Label,
   Separator,
   Select,
   SelectTrigger,
   SelectContent,
   SelectItem,
-  SelectValue
+  SelectValue,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow
 } from '@/components/ui';
 
 const props = defineProps<{
@@ -48,6 +54,10 @@ const groupSelectOptions = [
 
 const addMeal = () => mealtimesList.value.push({ ...initialMeal });
 
+const sumCaloriePercent = computed(() => {
+  return mealtimesList.value.reduce((acc, curr) => (acc += curr.caloriePercent), 0);
+});
+
 const removeMeal = (delete_meal: MealTime) => {
   mealtimesList.value = mealtimesList.value.filter(
     (m) =>
@@ -57,87 +67,82 @@ const removeMeal = (delete_meal: MealTime) => {
   );
 };
 
-defineExpose({ mealtimesList });
+defineExpose({ mealtimesList, sumCaloriePercent });
 </script>
 
 <template>
   <section class="MealTimes">
-    <DataTable :value="mealtimesList" tableClass="mealtimesTable">
-      <template #header>
-        <div class="mealtimesTable__header">
-          <h4 class="b-heading">Приёмы пищи</h4>
-          <Button
-            class="rounded-full"
-            size="sm"
-            @click="addMeal"
-            :disabled="mealtimesList.length >= 10"
-          >
-            <span>Добавить</span>
-          </Button>
-        </div>
-      </template>
-      <template #empty>
-        <p class="b-text--nullish">Нет данных</p>
-      </template>
-      <Column style="padding: 0">
-        <template #body="slotProps">
-          <Button
-            class="rounded-full"
-            size="sm"
-            variant="ghost"
-            @click="removeMeal(slotProps.data)"
-          >
-            <i class="mdi mdi-close"></i>
-          </Button>
-        </template>
-      </Column>
-      <Column field="name" header="Название">
-        <template #body="slotProps">
-          <Input v-model="slotProps.data.name" class="w-full" />
-        </template>
-      </Column>
-      <Column field="group" header="Группа">
-        <template #body="slotProps">
-          <div class="flex flex-col gap-1 w-full">
-            <Select v-model="slotProps.data.group">
-              <SelectTrigger class="w-full overflow-hidden">
-                <SelectValue class="truncate" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="type in groupSelectOptions"
-                  :key="type.label"
-                  :value="type.value"
-                >
-                  {{ type.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </template>
-      </Column>
-      <Column field="caloriePercent" header="Процент калорий">
-        <template #body="slotProps">
-          <Input
-            type="number"
-            v-model="slotProps.data.caloriePercent"
-            class="w-full"
-            :min="0"
-            :max="100"
-          />
-        </template>
-      </Column>
-      <Column style="min-width: 4rem">
-        <template #body="slotProps">
-          <div class="calorie-percent">
-            <Separator orientation="vertical" />
-            <span class="b-text--secondary">
-              {{ Math.floor((props.calories / 100) * slotProps.data.caloriePercent) }}&nbsp;ккал.
-            </span>
-          </div>
-        </template>
-      </Column>
-    </DataTable>
+    <div class="flex items-center gap-4 mb-4 pl-2">
+      <h4 class="b-heading">Приёмы пищи</h4>
+      <Button
+        class="rounded-full"
+        size="sm"
+        variant="secondary"
+        @click="addMeal"
+        :disabled="mealtimesList.length >= 10"
+      >
+        <i class="mdi mdi-plus-circle-outline"></i>
+        <span class="text-xs">Добавить</span>
+      </Button>
+    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead></TableHead>
+          <TableHead>Название</TableHead>
+          <TableHead>Группа</TableHead>
+          <TableHead>Процент калорий</TableHead>
+          <TableHead></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow v-for="item in mealtimesList">
+          <TableCell>
+            <Button size="icon" variant="secondary" class="rounded-full" @click="removeMeal(item)">
+              <i class="mdi mdi-close"></i>
+            </Button>
+          </TableCell>
+          <TableCell>
+            <Input v-model="item.name" />
+          </TableCell>
+          <TableCell>
+            <div class="flex flex-col gap-1 w-full">
+              <Select v-model="item.group">
+                <SelectTrigger class="w-full overflow-hidden">
+                  <SelectValue class="truncate" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="type in groupSelectOptions"
+                    :key="type.label"
+                    :value="type.value"
+                  >
+                    {{ type.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </TableCell>
+          <TableCell>
+            <Input type="number" v-model="item.caloriePercent" class="w-full" :min="0" :max="100" />
+          </TableCell>
+          <TableCell>
+            <div class="calorie-percent">
+              <span class="b-text--secondary">
+                {{ Math.floor((props.calories / 100) * item.caloriePercent) }}&nbsp;ккал.
+              </span>
+            </div>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colspan="5" class="text-center">
+            Распределено {{ sumCaloriePercent }}% калорий
+          </TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
   </section>
 </template>
 

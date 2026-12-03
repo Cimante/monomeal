@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, onMounted } from 'vue';
-import { Separator } from '@/components/ui';
-import { useConfirm } from 'primevue';
+import { Separator, Button } from '@/components/ui';
+import { useConfirm } from '@/composables/useConfirm';
 import { toast } from 'vue-sonner';
 
 import type { Nutrient } from '@/types/Nutrient';
@@ -20,7 +20,7 @@ import Search from '@/components/app/SearchBar.vue';
 const store = useStore();
 const uStore = userStore();
 const modalStore = useModalStore();
-const confirm = useConfirm();
+const { confirm } = useConfirm();
 
 const typeFilter = shallowRef(null);
 
@@ -133,23 +133,15 @@ const updateNutrient = async (payload: Nutrient): Promise<void> => {
     });
 };
 
-const handleDelete = (id: string) => {
-  confirm.require({
-    message: 'Вы действительно хотите удалить нутриент?',
-    header: 'Подтверждение',
-    icon: 'mdi mdi-alert-circle',
-    rejectLabel: 'Отмена',
-    rejectProps: {
-      label: 'Отмена',
-      severity: 'secondary'
-    },
-    acceptProps: {
-      label: 'Удалить',
-      severity: 'danger'
-    },
-    accept: () => deleteNutrient(id),
-    reject: () => {}
+const handleDelete = async (id: string) => {
+  const ok = await confirm({
+    title: 'Подтверждение',
+    description: 'Вы действительно хотите удалить нутриент?',
+    confirmText: 'Удалить'
   });
+  if (!ok) return;
+
+  deleteNutrient(id);
 };
 
 const deleteNutrient = (id: string) => {

@@ -32,7 +32,7 @@ const { topModal, closeTopModal } = useModalStore();
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--p-mask-background);
+  background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
   backdrop-filter: blur(2px);
   z-index: 20;
 }

@@ -14,9 +14,10 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
   ToggleGroup,
-  ToggleGroupItem
+  ToggleGroupItem,
+  ScrollArea
 } from '@/components/ui';
-import Editor from '@/components/app/TextEditor.vue';
+import Editor from '@/components/app/QuillEditor.vue';
 import TagList from '@/components/app/TagList.vue';
 import IngredientsList from '@/components/app/IngredientsList.vue';
 import RecipeProfile from '@/components/app/RecipeProfile.vue';
@@ -125,99 +126,92 @@ onBeforeMount(() => {
 <template>
   <section class="RecipeDialog">
     <ScrollArea style="height: 640px">
-      <ScrollAreaViewport>
-        <ScrollAreaContent>
-          <div class="form-modal">
-            <div class="flex flex-col gap-3 min-w-0">
-              <div class="flex gap-2 w-full items-end">
-                <div class="flex flex-col gap-1 grow">
-                  <Label for="name" class="pl-1">Название</Label>
-                  <Input id="name" v-model="state.name" />
-                </div>
-                <div class="flex flex-col gap-1 shrink">
-                  <Label for="type" class="pl-1">Тип рецепта</Label>
-                  <ToggleGroup
-                    variant="outline"
-                    id="type"
-                    v-model="state.type"
-                    class="flex justify-between"
-                  >
-                    <ToggleGroupItem v-for="item in recipeTypeOptions" :key="item" :value="item">
-                      {{ item }}
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
-              </div>
-              <section class="form-item">
-                <Editor
-                  v-model="state.description"
-                  height="28rem"
-                  placeholder="Здесь описание рецепта по шагам"
-                />
-              </section>
-              <div class="form-row flex items-end">
-                <div class="flex flex-col gap-1">
-                  <Label for="servings" class="pl-1">Порций</Label>
-                  <NumberField v-model="state.servings" :min="0" :step="1" disableWheelChange>
-                    <NumberFieldContent>
-                      <NumberFieldDecrement />
-                      <NumberFieldInput />
-                      <NumberFieldIncrement />
-                    </NumberFieldContent>
-                  </NumberField>
-                </div>
-                <div class="flex flex-col gap-1">
-                  <Label for="servings" class="pl-1">Время, мин</Label>
-                  <NumberField v-model="state.time" :min="0" :step="1" disableWheelChange>
-                    <NumberFieldContent>
-                      <NumberFieldDecrement />
-                      <NumberFieldInput />
-                      <NumberFieldIncrement />
-                    </NumberFieldContent>
-                  </NumberField>
-                </div>
-
-                <div class="flex flex-col gap-1 grow">
-                  <Label for="difficulty" class="pl-1">Сложность рецепта</Label>
-                  <ToggleGroup
-                    variant="outline"
-                    id="difficulty"
-                    class="w-full"
-                    v-model="state.difficulty"
-                  >
-                    <ToggleGroupItem
-                      v-for="opt in difficultyOptions"
-                      :key="opt.name"
-                      :value="opt.value"
-                      class="grow"
-                    >
-                      {{ opt.name }}
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
-              </div>
-              <div class="form-item form-col">
-                <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
-                  <template #title>Метки</template>
-                </TagList>
-              </div>
+      <div class="form-modal h-full">
+        <div class="flex flex-col gap-3 min-w-0">
+          <div class="flex gap-2 w-full items-end">
+            <div class="flex flex-col gap-1 grow">
+              <Label for="name" class="pl-1">Название</Label>
+              <Input id="name" v-model="state.name" />
             </div>
-            <Separator orientation="vertical" />
-            <div class="form-col">
-              <IngredientsList ref="ingredientList" :init="state.ingredients" />
+            <div class="flex flex-col gap-1 shrink">
+              <Label for="type" class="pl-1">Тип рецепта</Label>
+              <ToggleGroup
+                variant="outline"
+                id="type"
+                v-model="state.type"
+                class="flex justify-between"
+              >
+                <ToggleGroupItem v-for="item in recipeTypeOptions" :key="item" :value="item">
+                  {{ item }}
+                </ToggleGroupItem>
+              </ToggleGroup>
             </div>
           </div>
-          <Separator class="my-2" />
-          <RecipeProfile
-            ref="recipeProfileRef"
-            :data="state.ingredients"
-            :servings="state.servings"
-          ></RecipeProfile>
-        </ScrollAreaContent>
-      </ScrollAreaViewport>
-      <ScrollAreaScrollbar orientation="vertical">
-        <ScrollAreaHandle />
-      </ScrollAreaScrollbar>
+          <section class="form-item">
+            <Editor
+              :style="{ height: '270px' }"
+              v-model="state.description"
+              placeholder="Здесь описание рецепта по шагам"
+            />
+          </section>
+          <div class="form-row flex items-end">
+            <div class="flex flex-col gap-1">
+              <Label for="servings" class="pl-1">Порций</Label>
+              <NumberField v-model="state.servings" :min="0" :step="1" disableWheelChange>
+                <NumberFieldContent>
+                  <NumberFieldDecrement />
+                  <NumberFieldInput />
+                  <NumberFieldIncrement />
+                </NumberFieldContent>
+              </NumberField>
+            </div>
+            <div class="flex flex-col gap-1">
+              <Label for="servings" class="pl-1">Время, мин</Label>
+              <NumberField v-model="state.time" :min="0" :step="1" disableWheelChange>
+                <NumberFieldContent>
+                  <NumberFieldDecrement />
+                  <NumberFieldInput />
+                  <NumberFieldIncrement />
+                </NumberFieldContent>
+              </NumberField>
+            </div>
+
+            <div class="flex flex-col gap-1 grow">
+              <Label for="difficulty" class="pl-1">Сложность рецепта</Label>
+              <ToggleGroup
+                variant="outline"
+                id="difficulty"
+                class="w-full"
+                v-model="state.difficulty"
+              >
+                <ToggleGroupItem
+                  v-for="opt in difficultyOptions"
+                  :key="opt.name"
+                  :value="opt.value"
+                  class="grow"
+                >
+                  {{ opt.name }}
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </div>
+          <div class="form-item form-col">
+            <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
+              <template #title>Метки</template>
+            </TagList>
+          </div>
+        </div>
+        <Separator orientation="vertical" />
+        <div class="form-col">
+          <IngredientsList ref="ingredientList" :init="state.ingredients" />
+        </div>
+      </div>
+      <Separator class="my-2" />
+      <RecipeProfile
+        ref="recipeProfileRef"
+        :data="state.ingredients"
+        :servings="state.servings"
+      ></RecipeProfile>
     </ScrollArea>
 
     <Separator class="my-2" />
@@ -229,7 +223,6 @@ onBeforeMount(() => {
 .RecipeDialog {
   .form-modal {
     grid-template-columns: 1fr auto 1fr;
-    height: initial;
   }
 
   .form-item {

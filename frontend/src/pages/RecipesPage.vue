@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Recipe } from '@/types/Recipe';
 import { onMounted } from 'vue';
-import { Separator } from '@/components/ui';
-import { useConfirm } from 'primevue';
+import { Separator, Button } from '@/components/ui';
+import { useConfirm } from '@/composables/useConfirm';
 import { toast } from 'vue-sonner';
 
 import useModalStore from '@/composables/useModalStore';
@@ -16,7 +16,7 @@ import Search from '@/components/app/SearchBar.vue';
 
 const store = useStore();
 const modalStore = useModalStore();
-const confirm = useConfirm();
+const { confirm } = useConfirm();
 
 const loadRecipes = () => {
   store.loadRecipes({
@@ -40,7 +40,7 @@ const handleAdd = () => {
   modalStore.openModal({
     component: RecipeDialog,
     title: 'Добавление рецепта',
-    width: 960,
+    width: 1200,
     props: {
       onApply: (payload: Recipe) => {
         createRecipe(payload).then(() => modalStore.closeTopModal());
@@ -98,23 +98,15 @@ const updateRecipe = async (payload: Recipe) => {
     });
 };
 
-const handleDelete = (id: string) => {
-  confirm.require({
-    message: 'Вы действительно хотите удалить рецепт?',
-    header: 'Подтверждение',
-    icon: 'mdi mdi-alert-circle',
-    rejectLabel: 'Отмена',
-    rejectProps: {
-      label: 'Отмена',
-      severity: 'secondary'
-    },
-    acceptProps: {
-      label: 'Удалить',
-      severity: 'danger'
-    },
-    accept: () => deleteRecipe(id),
-    reject: () => {}
+const handleDelete = async (id: string) => {
+  const ok = await confirm({
+    title: 'Подтверждение',
+    description: 'Вы действительно хотите удалить рецепт?',
+    confirmText: 'Удалить'
   });
+  if (!ok) return;
+
+  deleteRecipe(id);
 };
 
 const deleteRecipe = (id: string) => {

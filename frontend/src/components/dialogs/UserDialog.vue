@@ -169,6 +169,10 @@ const applyHandler = () => {
   emit('apply', state.value);
 };
 
+const disabledApply = computed(() => {
+  return Boolean(!mealtimes.value?.sumCaloriePercent || mealtimes.value?.sumCaloriePercent !== 100);
+});
+
 const macronutrientsHandler = (m: UserMacronutrients) => {
   state.value.userSettings = { ...state.value.userSettings, ...m };
 };
@@ -269,7 +273,12 @@ const macronutrientsHandler = (m: UserMacronutrients) => {
       :mealtimes="state.mealtimes"
     />
 
-    <DialogFooter @apply="applyHandler" @cancel="emit('cancel')" @restore="restoreState" />
+    <DialogFooter
+      :disabled-apply="disabledApply"
+      @apply="applyHandler"
+      @cancel="emit('cancel')"
+      @restore="restoreState"
+    />
   </div>
 </template>
 

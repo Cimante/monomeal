@@ -3,7 +3,6 @@ import type { Ingredient } from '@/types/Ingredient';
 
 import { shallowRef, reactive, useTemplateRef, watch } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
-import { Listbox } from 'primevue';
 import { Button, Input, Label } from '@/components/ui';
 import { Separator } from '@/components/ui/separator';
 import IngredientsService from '@/services/Ingredients';
@@ -80,13 +79,14 @@ watch(searchResults, (results) => {
 
         <Transition name="fade" @onAfterLeave="resetSearch">
           <div v-show="isResultsVisible">
-            <Listbox
+            <!-- <Listbox
               class="searchResults"
               :options="searchResults"
               optionLabel="name"
               :highlightOnSelect="false"
               @change="selectHandler($event.value)"
-            />
+            /> -->
+            <pre class="text-xs">{{ searchResults }}</pre>
           </div>
         </Transition>
       </div>
@@ -130,9 +130,9 @@ watch(searchResults, (results) => {
         </div>
       </TransitionGroup>
       <br />
-      <Button variant="ghost" @click="reset"
-        ><span><i class="mdi mdi-trash-can"></i>&nbsp;Очистить список</span></Button
-      >
+      <Button variant="ghost" @click="reset">
+        <span><i class="mdi mdi-trash-can"></i>&nbsp;Очистить список </span>
+      </Button>
     </section>
   </section>
 </template>

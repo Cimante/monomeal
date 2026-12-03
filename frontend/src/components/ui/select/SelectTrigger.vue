@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SelectTriggerProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
-import { RiArrowDownSLine } from '@remixicon/vue';
 import { reactiveOmit } from '@vueuse/core';
 import { cn } from 'cn';
 import { SelectIcon, SelectTrigger, useForwardProps } from 'reka-ui';
@@ -29,7 +28,7 @@ const forwardedProps = useForwardProps(delegatedProps);
   >
     <slot />
     <SelectIcon as-child>
-      <RiArrowDownSLine class="size-4 opacity-50" />
+      <i class="mdi mdi-chevron-down size-4 opacity-50"></i>
     </SelectIcon>
   </SelectTrigger>
 </template>

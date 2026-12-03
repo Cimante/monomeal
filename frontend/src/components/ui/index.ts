@@ -1,3 +1,4 @@
+export * from './alert-dialog';
 export * from './badge';
 export * from './button';
 export * from './field';
@@ -6,6 +7,7 @@ export * from './label';
 export * from './navigation-menu';
 export * from './number-field';
 export * from './popover';
+export * from './scroll-area';
 export * from './select';
 export * from './separator';
 export * from './sonner';

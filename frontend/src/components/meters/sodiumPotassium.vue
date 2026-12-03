@@ -28,7 +28,7 @@ const num = new Intl.NumberFormat('ru-RU', {
     <span v-if="props.sodium > 0 && props.potassium > 0">&nbsp;1:{{ num.format(ratio || 0) }}</span>
     <span v-else>&nbsp;N/A</span>
     <div
-      class="ratio-meter"
+      class="ratio-meter rounded-sm"
       :class="{
         good: ratio > 2,
         moderate: ratio > 1 && ratio < 2,
@@ -45,20 +45,19 @@ const num = new Intl.NumberFormat('ru-RU', {
   display: flex;
   position: relative;
   height: 2px;
-  background: var(--p-button-secondary-background);
-  border-radius: var(--p-border-radius-sm);
+  background: var(--muted-foreground);
 
-  &.good::after {
-    background-color: var(--p-button-success-background);
-  }
+  // &.good::after {
+  //   background-color: var(--p-button-success-background);
+  // }
 
-  &.moderate::after {
-    background-color: var(--p-button-warn-background);
-  }
+  // &.moderate::after {
+  //   background-color: var(--p-button-warn-background);
+  // }
 
-  &.danger::after {
-    background-color: var(--p-button-danger-background);
-  }
+  // &.danger::after {
+  //   background-color: var(--p-button-danger-background);
+  // }
 
   &::after {
     content: '';
@@ -67,7 +66,7 @@ const num = new Intl.NumberFormat('ru-RU', {
     left: 0;
     height: 100%;
     width: var(--width);
-    border-radius: var(--p-border-radius-sm);
+    border-radius: var(--spacing) * 4;
   }
 }
 </style>

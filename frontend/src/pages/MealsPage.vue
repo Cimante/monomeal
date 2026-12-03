@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import type { Recipe } from '@/types/Recipe';
-import { Button } from '@/components/ui';
 import { useStore as userStore } from '@/store/userStore';
 import MealsService from '@/services/Meals';
-import { ref } from 'vue';
+import { Button } from '@/components/ui';
 
 interface MealSearchResult {
   recipe: Recipe;

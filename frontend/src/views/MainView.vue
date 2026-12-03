@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ConfirmDialog } from 'primevue';
+import ConfirmDialog from '@/components/app/ConfirmDialog.vue';
 
 import MiddlePage from '@/components/app/layout/MiddlePage.vue';
 import ModalController from '@/components/modals/ModalController.vue';

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 const emit = defineEmits(['apply', 'cancel', 'restore']);
+const props = defineProps<{
+  disabledApply?: boolean;
+}>();
 </script>
 
 <template>
@@ -17,7 +20,7 @@ const emit = defineEmits(['apply', 'cancel', 'restore']);
     <Button variant="secondary" @click="emit('cancel')">
       <span>Отменить</span>
     </Button>
-    <Button @click="emit('apply')">
+    <Button @click="emit('apply')" :disabled="props.disabledApply">
       <span>Сохранить</span>
     </Button>
   </section>

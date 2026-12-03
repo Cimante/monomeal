@@ -2,14 +2,24 @@
 import type { Ingredient } from '@/types/Ingredient';
 import type { Nutrient, NutrientListItem } from '@/types/Nutrient';
 import { reactive, onBeforeMount, toRaw } from 'vue';
-import { Separator, Toggle } from '@/components/ui';
+import {
+  Separator,
+  Toggle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  ScrollArea,
+  Label,
+  Input
+} from '@/components/ui';
 
+import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 import { useStore } from '@/store/nutrientStore';
-import Editor from '@/components/app/TextEditor.vue';
+import Editor from '@/components/app/QuillEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
-
-import { columns } from '@/components/app/Ingredients/dialogColumns';
-import DataTable from '@/components/app/DataTable/DataTable.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -110,27 +120,25 @@ const applyHandler = () => {
         <section class="form-item nutrients-table">
           <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
           <Separator class="my-2" />
-          <ScrollArea style="height: 517px; --p-scrollarea-viewport-padding: 3px" mask>
-            <ScrollAreaViewport>
-              <ScrollAreaContent>
-                <!-- <DataTable :value="nutrientsList">
-                  <Column field="name" header="Название">
-                    <template #body="slotProps">
-                      {{ slotProps.data.name }},&nbsp;{{ slotProps.data.units }}
-                    </template>
-                  </Column>
-                  <Column field="amount" header="Количество">
-                    <template #body="slotProps">
-                      <RangeNumbers v-model="slotProps.data.amount" />
-                    </template>
-                  </Column>
-                </DataTable> -->
-                <DataTable :columns="columns" :data="nutrientsList" />
-              </ScrollAreaContent>
-            </ScrollAreaViewport>
-            <ScrollAreaScrollbar orientation="vertical">
-              <ScrollAreaHandle />
-            </ScrollAreaScrollbar>
+          <ScrollArea class="h-130 border rounded-md">
+            <Table class="ingredients-table px-4">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Название</TableHead>
+                  <TableHead class="text-right">Количество</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="item in nutrientsList" :key="item._id">
+                  <TableCell>
+                    <span>{{ item.name }}</span>
+                  </TableCell>
+                  <TableCell class="flex justify-end">
+                    <RangeNumbers v-model="item.amount" />
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </ScrollArea>
         </section>
       </div>

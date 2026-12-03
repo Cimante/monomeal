@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { CreateUser, User } from '@/types/User';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Separator, Button } from '@/components/ui';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
 import { useStore } from '@/store/userStore';
 import UserService from '@/services/Users';
