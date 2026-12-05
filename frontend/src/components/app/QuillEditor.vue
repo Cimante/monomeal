@@ -2,17 +2,6 @@
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
-const props = defineProps({
-  placeholder: {
-    type: String,
-    default: ''
-  },
-  height: {
-    type: String,
-    default: '30rem'
-  }
-});
-
 const text = defineModel<string>({ default: '' });
 </script>
 
@@ -43,14 +32,5 @@ const text = defineModel<string>({ default: '' });
 
 .ql-editor {
   font-family: 'Haffer vf', Helvetica, Arial, sans-serif;
-}
-
-.ql-formats svg > .ql-stroke {
-  stroke: var(--primary);
-}
-
-.ql-snow .ql-fill,
-.ql-snow .ql-stroke.ql-fill {
-  fill: var(--primary);
 }
 </style>

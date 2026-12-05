@@ -104,7 +104,10 @@ function pickBestRecipe(candidates, targetStats, weights = {}) {
 export function rankRecipes(candidates, targetStats, weights = {}) {
   return candidates
     .map((candidate) => ({
-      recipe: candidate,
+      recipe: {
+        id: candidate._id,
+        name: candidate.name
+      },
       score: nutrientDistance(candidate, targetStats, weights)
     }))
     .sort((a, b) => a.score - b.score);
@@ -123,7 +126,6 @@ function toBounds(range) {
 // ingredientsById: Map<string, Ingredient>, где ingredient.nutrients — NutrientProfile на 100 г
 export function buildRecipeNutrients(recipe, ingredientsById, nutrientsDict) {
   const totals = {}; // key -> { _id, type, units, min, max } на весь рецепт
-  console.log(nutrientsDict);
 
   for (const item of recipe.ingredients) {
     const ingredient = ingredientsById.get(String(item._id));

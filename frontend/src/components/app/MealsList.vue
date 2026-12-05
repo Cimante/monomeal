@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { Ingredient } from '@/types/Ingredient';
-
-import { shallowRef, reactive, useTemplateRef, watch } from 'vue';
+import { shallowRef, reactive, useTemplateRef } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
-import { Button, Input, Label } from '@/components/ui';
-import { Separator } from '@/components/ui/separator';
 import IngredientsService from '@/services/Ingredients';
+import {
+  Button,
+  Input,
+  Label,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  Separator
+} from '@/components/ui';
 import Search from '@/components/app/SearchBar.vue';
 
 type TNewItem = {
@@ -16,20 +22,31 @@ type TNewItem = {
 
 const storage = useLocalStorage<TNewItem[]>('meals', [], { mergeDefaults: true });
 const searchResults = shallowRef<Ingredient[]>([]);
-const isResultsVisible = shallowRef(false);
 const newItem = reactive<TNewItem>({
   _id: '',
   name: '',
   amount: 0
 });
 const search = useTemplateRef('search');
+const isDataLoaded = shallowRef(false);
+const popoverShow = shallowRef(false);
 
 const searchHandler = (query: string) => {
   if (query.length === 0) {
-    isResultsVisible.value = false;
+    popoverShow.value = false;
+    isDataLoaded.value = false;
     return;
   }
-  IngredientsService.getIngredientsByName(query).then((res) => (searchResults.value = res.data));
+
+  isDataLoaded.value = false;
+  IngredientsService.getIngredientsByName(query)
+    .then((res) => {
+      searchResults.value = res.data;
+      popoverShow.value = true;
+    })
+    .finally(() => {
+      isDataLoaded.value = true;
+    });
 };
 
 const selectHandler = (item: Ingredient) => {
@@ -63,31 +80,39 @@ const resetSearch = () => {
   searchResults.value = [];
   newItemReset();
 };
-
-watch(searchResults, (results) => {
-  isResultsVisible.value = results.length > 0;
-});
 </script>
 
 <template>
   <section class="Meals flex gap-2 flex-col">
     <div class="form">
       <div class="search-container">
-        <Search ref="search" @request="searchHandler" style="width: 320px">
-          <template #title>Поиск по названию</template>
-        </Search>
-
         <Transition name="fade" @onAfterLeave="resetSearch">
-          <div v-show="isResultsVisible">
-            <!-- <Listbox
-              class="searchResults"
-              :options="searchResults"
-              optionLabel="name"
-              :highlightOnSelect="false"
-              @change="selectHandler($event.value)"
-            /> -->
-            <pre class="text-xs">{{ searchResults }}</pre>
-          </div>
+          <Popover :open="isDataLoaded && popoverShow">
+            <PopoverTrigger as-child>
+              <Search ref="search" @request="searchHandler">
+                <template #title>Поиск среди ингредиентов по названию</template>
+              </Search>
+            </PopoverTrigger>
+            <PopoverContent v-if="isDataLoaded && popoverShow" class="p-1">
+              <ul class="searchResult__list flex flex-col">
+                <li
+                  class="searchResult__item flex items-center gap-1 p-2 rounded-md hover:bg-accent cursor-pointer"
+                  v-for="ingredient in searchResults"
+                  :key="ingredient._id"
+                  @click="selectHandler(ingredient)"
+                >
+                  <i class="mdi mdi-plus-circle-outline"></i>
+                  <p class="text-sm">{{ ingredient.name }}</p>
+                </li>
+                <div
+                  v-if="searchResults.length === 0"
+                  class="searchResult__item flex items-start gap-1 rounded-md"
+                >
+                  <span class="text-sm">Ингредиентов не найдено</span>
+                </div>
+              </ul>
+            </PopoverContent>
+          </Popover>
         </Transition>
       </div>
       <div class="form-item">
@@ -110,8 +135,8 @@ watch(searchResults, (results) => {
     </div>
 
     <div class="pl-1">
-      <p v-if="newItem.name">{{ newItem.name }}</p>
-      <p v-else class="b-text--secondary">Не выбрано</p>
+      <span v-if="newItem.name">{{ newItem.name }}</span>
+      <span v-else class="b-text--secondary">Не выбрано</span>
     </div>
     <Separator class="my-2" />
     <section class="appliedList">

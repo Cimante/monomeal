@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { NutrientAmount, NutrientType, NutrientProfile } from '@/types/Nutrient';
 import { watch, ref, onMounted, computed, useTemplateRef, nextTick } from 'vue';
-import { useStore as ingredientStore } from '@/store/ingredientStore';
-import { useStore as nutrientStore } from '@/store/nutrientStore';
-import { useStore as userStore } from '@/store/userStore';
+import { useIngredientStore } from '@/store/ingredientStore';
+import { useNutrientStore } from '@/store/nutrientStore';
+import { useUserStore } from '@/store/userStore';
 import { useLocalStorage } from '@vueuse/core';
 import { Separator } from '@/components/ui/separator';
 
@@ -18,9 +18,9 @@ type NewItem = {
   amount: number;
 };
 
-const iStore = ingredientStore();
-const nStore = nutrientStore();
-const uStore = userStore();
+const iStore = useIngredientStore();
+const nStore = useNutrientStore();
+const uStore = useUserStore();
 
 onMounted(() => {
   iStore.loadIngredients();

@@ -6,7 +6,7 @@ import { shallowRef } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import UserService from '@/services/Users';
 
-export const useStore = defineStore('users', () => {
+export const useUserStore = defineStore('users', () => {
   const users = shallowRef<User[]>([]);
   const loadingState = shallowRef<boolean>(false);
 

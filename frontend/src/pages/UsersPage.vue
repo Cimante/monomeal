@@ -2,15 +2,15 @@
 import type { CreateUser, User } from '@/types/User';
 import { Separator, Button } from '@/components/ui';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
-import { useStore } from '@/store/userStore';
+import { useUserStore } from '@/store/userStore';
 import UserService from '@/services/Users';
 import useModalStore from '@/composables/useModalStore';
 import UserDialog from '@/components/dialogs/UserDialog.vue';
 
-import { columns } from '@/components/app/Users/columns';
+import { columns } from '@/ext/dataColumns/users';
 import Search from '@/components/app/SearchBar.vue';
 
-const store = useStore();
+const store = useUserStore();
 store.loadUsers();
 
 const modalStore = useModalStore();

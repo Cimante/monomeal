@@ -18,24 +18,24 @@ const props = defineProps<ToasterProps>();
     v-bind="props"
   >
     <template #success-icon>
-      <i class="mdi mdi-check-circle-outline"></i>
+      <i class="mdi mdi-check-circle-outline text-xl"></i>
     </template>
     <template #info-icon>
-      <i class="mdi mdi-information-outline"></i>
+      <i class="mdi mdi-information-outline text-xl"></i>
     </template>
     <template #warning-icon>
-      <i class="mdi mdi-alert-circle-outline"></i>
+      <i class="mdi mdi-alert-circle-outline text-xl"></i>
     </template>
     <template #error-icon>
-      <i class="mdi mdi-alert-octagon-outline"></i>
+      <i class="mdi mdi-alert-octagon-outline text-xl"></i>
     </template>
     <template #loading-icon>
       <div>
-        <i class="mdi mdi-dots-circle animate-spin"></i>
+        <i class="mdi mdi-dots-circle animate-spin text-xl"></i>
       </div>
     </template>
     <template #close-icon>
-      <i class="mdi mdi-close-circle-outline"></i>
+      <i class="mdi mdi-close-circle-outline text-xl"></i>
     </template>
   </Sonner>
 </template>

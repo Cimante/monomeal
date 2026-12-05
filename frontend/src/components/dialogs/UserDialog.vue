@@ -75,7 +75,7 @@ const defaultState: User = {
 };
 
 const state = ref<User>(structuredClone(Object.assign(defaultState, toRaw(props.init))));
-const mealtimes = useTemplateRef('mealtimes');
+const mealtimesRef = useTemplateRef<InstanceType<typeof MealTimes>>('mealtimes');
 
 const selectOptions: ISelectOptions = {
   gender: [
@@ -165,12 +165,15 @@ const restoreState = () => {
 };
 
 const applyHandler = () => {
-  state.value.mealtimes = mealtimes.value?.mealtimesList || [];
+  state.value.mealtimes = mealtimesRef.value?.mealtimesList || [];
   emit('apply', state.value);
 };
 
 const disabledApply = computed(() => {
-  return Boolean(!mealtimes.value?.sumCaloriePercent || mealtimes.value?.sumCaloriePercent !== 100);
+  if (!mealtimesRef.value) return true;
+  return Boolean(
+    !mealtimesRef.value?.sumCaloriePercent || mealtimesRef.value?.sumCaloriePercent !== 100
+  );
 });
 
 const macronutrientsHandler = (m: UserMacronutrients) => {

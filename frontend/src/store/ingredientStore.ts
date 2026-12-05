@@ -5,7 +5,7 @@ import { defineStore } from 'pinia';
 import { shallowRef } from 'vue';
 import IngredientsService from '@/services/Ingredients';
 
-export const useStore = defineStore('ingredients', () => {
+export const useIngredientStore = defineStore('ingredients', () => {
   const ingredients = shallowRef<Ingredient[]>([]);
   const loadingState = shallowRef<boolean>(false);
 

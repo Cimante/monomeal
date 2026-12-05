@@ -9,5 +9,5 @@ export const columns: ColumnDef<typeof features, User>[] = [
   { accessorKey: 'weight', header: 'Вес, кг' },
   { accessorKey: 'target', header: 'Цель' },
   { accessorKey: 'userSettings.preset', header: 'Пресет' },
-  { accessorKey: 'targetCalories', header: 'Лимит калорий' }
+  { accessorKey: 'userSettings.calories', header: 'Лимит калорий' }
 ];

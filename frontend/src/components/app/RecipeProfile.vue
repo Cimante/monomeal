@@ -3,9 +3,9 @@ import type { Ingredient, IngredientAmount } from '@/types/Ingredient';
 import type { NutrientProfile } from '@/types/Nutrient';
 import type { RangeAmount } from '@/types/_UtilityTypes';
 import { ref, onBeforeMount, computed, watch } from 'vue';
-import { useStore as useNutrientStore } from '@/store/nutrientStore';
-import { useStore as useIngredientStore } from '@/store/ingredientStore';
-import { useStore as useUserStore } from '@/store/userStore';
+import { useNutrientStore } from '@/store/nutrientStore';
+import { useIngredientStore } from '@/store/ingredientStore';
+import { useUserStore } from '@/store/userStore';
 import Meter from '@/components/meters/RangeMeter.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
 

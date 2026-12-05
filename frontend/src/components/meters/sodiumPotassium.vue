@@ -47,18 +47,6 @@ const num = new Intl.NumberFormat('ru-RU', {
   height: 2px;
   background: var(--muted-foreground);
 
-  // &.good::after {
-  //   background-color: var(--p-button-success-background);
-  // }
-
-  // &.moderate::after {
-  //   background-color: var(--p-button-warn-background);
-  // }
-
-  // &.danger::after {
-  //   background-color: var(--p-button-danger-background);
-  // }
-
   &::after {
     content: '';
     position: absolute;
@@ -66,7 +54,7 @@ const num = new Intl.NumberFormat('ru-RU', {
     left: 0;
     height: 100%;
     width: var(--width);
-    border-radius: var(--spacing) * 4;
+    border-radius: calc(var(--spacing) * 4);
   }
 }
 </style>

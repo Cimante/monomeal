@@ -10,9 +10,9 @@ import IngredientsService from '@/services/Ingredients';
 import Search from '@/components/app/SearchBar.vue';
 import IngredientDialog from '@/components/dialogs/IngredientDialog.vue';
 
-import { useStore as useIngredientStore } from '@/store/ingredientStore';
+import { useIngredientStore } from '@/store/ingredientStore';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
-import { columns } from '@/components/app/Ingredients/columns';
+import { columns } from '@/ext/dataColumns/ingredients';
 
 const store = useIngredientStore();
 store.loadIngredients();

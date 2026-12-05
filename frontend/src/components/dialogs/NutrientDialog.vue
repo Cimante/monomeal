@@ -18,7 +18,7 @@ import {
   FieldLegend,
   FieldSet
 } from '@/components/ui';
-// import Editor from '@/components/app/TextEditor.vue';
+import Editor from '@/components/app/QuillEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 import { nutrientTypeDict } from '@/ext/dicts';
@@ -183,8 +183,7 @@ const restoreHandler = () => {
       </div>
       <div class="form-col">
         <section class="form-item">
-          <!-- <Editor v-model="state.description" height="34.6rem" /> -->
-          <pre>Здесь будет текстовый редактор</pre>
+          <Editor v-model="state.description" style="height: 32.2rem" />
         </section>
       </div>
     </div>

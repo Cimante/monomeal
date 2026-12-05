@@ -19,7 +19,7 @@ const forwardedProps = useForwardProps(delegatedProps);
     :class="cn('flex cursor-default items-center justify-center py-1', props.class)"
   >
     <slot>
-      <i class="mdi mdi-chevron-up size-4"></i>
+      <i class="mdi mdi-chevron-up size-4 text-lg"></i>
     </slot>
   </SelectScrollUpButton>
 </template>

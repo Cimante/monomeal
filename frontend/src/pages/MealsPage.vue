@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { Recipe } from '@/types/Recipe';
-import { useStore as userStore } from '@/store/userStore';
+import { useUserStore } from '@/store/userStore';
 import MealsService from '@/services/Meals';
 import { Button } from '@/components/ui';
 
@@ -10,7 +10,7 @@ interface MealSearchResult {
   score: number;
 }
 
-const store = userStore();
+const store = useUserStore();
 const results = ref<MealSearchResult[]>([]);
 
 const calcHandler = () => {
@@ -22,20 +22,25 @@ const calcHandler = () => {
 </script>
 
 <template>
-  <section class="MealsPage flex flex-col gap-3">
-    <h1 class="b-heading">Тест подбора</h1>
+  <section class="MealsPage flex flex-col gap-3 mt-4">
     <Transition name="fade" mode="out-in">
-      <span v-if="store.currentUser"
-        >Пользователь: {{ store.currentUser.name }} ({{ store.currentUser._id }})</span
-      >
-      <span v-else>Пользователь не загружен</span>
+      <p v-if="store.currentUser">
+        Пользователь: <b>{{ store.currentUser.name }} ({{ store.currentUser._id }})</b>
+      </p>
+      <p v-else>Пользователь не загружен</p>
     </Transition>
 
-    <Button class="w-60" size="sm" @click="calcHandler">Подобрать рецепт</Button>
+    <Button class="w-60 my-3" size="sm" @click="calcHandler" :disabled="!store.currentUser">
+      Подобрать рецепт
+    </Button>
 
-    <pre v-if="results.length > 0" class="mt-4">
-      {{ results[0].recipe.name }} | {{ results[0].score }}
-      <sup>Чем меньше score, тем лучше</sup>
-    </pre>
+    <Transition name="transform">
+      <div class="mt-4" v-if="results.length > 0">
+        <sup>Чем меньше score, тем лучше</sup>
+        <p class="py-2" v-for="result in results">
+          – {{ result.recipe.name }} | <kbd>{{ result.score.toFixed(4) }}</kbd>
+        </p>
+      </div>
+    </Transition>
   </section>
 </template>

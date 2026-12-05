@@ -17,7 +17,7 @@ import {
 } from '@/components/ui';
 
 import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
-import { useStore } from '@/store/nutrientStore';
+import { useNutrientStore } from '@/store/nutrientStore';
 import Editor from '@/components/app/QuillEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
 
@@ -30,7 +30,7 @@ const props = withDefaults(
 
 const emit = defineEmits(['apply', 'cancel']);
 
-const nutrientStore = useStore();
+const nutrientStore = useNutrientStore();
 
 const state = reactive<Ingredient>(Object.assign({ filled: false }, props.init));
 const nutrientsList = reactive<NutrientListItem[]>([]);

@@ -6,15 +6,14 @@ import { useConfirm } from '@/composables/useConfirm';
 import { toast } from 'vue-sonner';
 
 import useModalStore from '@/composables/useModalStore';
-import { useStore } from '@/store/recipeStore';
+import { useRecipeStore } from '@/store/recipeStore';
+import { columns } from '@/ext/dataColumns/recipes';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
 import RecipeDialog from '@/components/dialogs/RecipeDialog.vue';
 import RecipesService from '@/services/Recipes';
-
-import { columns } from '@/components/app/Recipes/columns';
 import Search from '@/components/app/SearchBar.vue';
 
-const store = useStore();
+const store = useRecipeStore();
 const modalStore = useModalStore();
 const { confirm } = useConfirm();
 

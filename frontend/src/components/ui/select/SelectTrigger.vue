@@ -28,7 +28,7 @@ const forwardedProps = useForwardProps(delegatedProps);
   >
     <slot />
     <SelectIcon as-child>
-      <i class="mdi mdi-chevron-down size-4 opacity-50"></i>
+      <i class="mdi mdi-chevron-down text-lg size-4 opacity-50"></i>
     </SelectIcon>
   </SelectTrigger>
 </template>

@@ -26,7 +26,7 @@ const forwardedProps = useForwardProps(delegatedProps);
     <span class="absolute right-2 flex size-3.5 items-center justify-center">
       <SelectItemIndicator>
         <slot name="indicator-icon">
-          <i class="mdi mdi-check size-4"></i>
+          <i class="mdi mdi-check size-4 text-lg"></i>
         </slot>
       </SelectItemIndicator>
     </span>

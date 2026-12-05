@@ -2,7 +2,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { Ingredient, IngredientAmount, IngredientExtend } from '@/types/Ingredient';
 import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
-import { useStore as useIngredientStore } from '@/store/ingredientStore';
+import { useIngredientStore } from '@/store/ingredientStore';
 import IngredientsService from '@/services/Ingredients';
 import {
   Popover,

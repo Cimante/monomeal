@@ -11,7 +11,7 @@ export const columns: ColumnDef<typeof features, Ingredient>[] = [
   { accessorKey: 'labels', header: 'Метки' },
   {
     accessorKey: 'filled',
-    header: 'Новый',
+    header: 'Заполнен',
     cell: ({ row }) => {
       return h(Badge, { variant: row.original.filled ? 'default' : 'outline' }, () =>
         row.original.filled ? 'Да' : 'Нет'

@@ -61,7 +61,7 @@ const emit = defineEmits(['close', 'cancel', 'apply', 'restore']);
   padding: clamp(0.5rem, 2.5vw, 1rem) 0.5rem;
   background-color: var(--popover);
   border-radius: calc(var(--spacing) * 4);
-  // border: 1px solid var(--ring);
+  border: 1px solid var(--border);
   box-shadow: light-dark(0 0 1rem rgba(12, 12, 16, 0.1), 0 0 1rem rgba(12, 12, 16, 0.5));
   max-height: 95vh;
   pointer-events: all;

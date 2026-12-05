@@ -5,7 +5,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import NutrientsService from '@/services/Nutrients';
 
-export const useStore = defineStore('nutrients', () => {
+export const useNutrientStore = defineStore('nutrients', () => {
   const nutrients = ref<Nutrient[]>([]);
   const loadingState = ref<boolean>(false);
 

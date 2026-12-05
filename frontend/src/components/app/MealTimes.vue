@@ -4,7 +4,6 @@ import { ref, computed } from 'vue';
 import {
   Button,
   Input,
-  Separator,
   Select,
   SelectTrigger,
   SelectContent,
@@ -12,7 +11,6 @@ import {
   SelectValue,
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableFooter,
   TableHead,

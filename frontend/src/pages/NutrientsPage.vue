@@ -6,26 +6,26 @@ import { toast } from 'vue-sonner';
 
 import type { Nutrient } from '@/types/Nutrient';
 
-import { useStore } from '@/store/nutrientStore';
-import { useStore as userStore } from '@/store/userStore';
+import { useNutrientStore } from '@/store/nutrientStore';
+// import { useUserStore } from '@/store/userStore';
 import NutrientsService from '@/services/Nutrients';
 import useModalStore from '@/composables/useModalStore';
 import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
+import { columns } from '@/ext/dataColumns/nutrients';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
-import { columns } from '@/components/app/Nutrients/columns';
 import Search from '@/components/app/SearchBar.vue';
 
 // import { nutrientTypeDict } from '@/ext/dicts';
 
-const store = useStore();
-const uStore = userStore();
+const nStore = useNutrientStore();
+// const uStore = useUserStore();
 const modalStore = useModalStore();
 const { confirm } = useConfirm();
 
 const typeFilter = shallowRef(null);
 
 const loadNutrients = () => {
-  store.loadNutrients({
+  nStore.loadNutrients({
     onError: (err) => {
       toast.error(err.message);
     }
@@ -37,7 +37,7 @@ const searchHandler = (query: string) => {
     query.length === 0
       ? NutrientsService.getNutrients()
       : NutrientsService.getNutrientsByName(query);
-  promise.then((res) => (store.nutrients = res.data));
+  promise.then((res) => (nStore.nutrients = res.data));
 };
 
 onMounted(() => {
@@ -91,7 +91,7 @@ const createNutrient = async (payload: Nutrient): Promise<void> => {
 const handleEdit = (id: string) => {
   if (!id) return;
 
-  const res = store.getNutrientById(id);
+  const res = nStore.getNutrientById(id);
   if (res === null) {
     // throw new Error('Нутриент не найден');
     toast.error(`Нутриент ${id} не найден`);
@@ -123,7 +123,7 @@ const updateNutrient = async (payload: Nutrient): Promise<void> => {
 
   return NutrientsService.updateNutrient(_id, data)
     .then((res) => {
-      store.replaceNutrient(res.data);
+      nStore.replaceNutrient(res.data);
     })
     .then(() => {
       toast.success('Нутриент обновлен');
@@ -150,7 +150,7 @@ const deleteNutrient = (id: string) => {
       toast.success('Нутриент удалён');
     })
     .then(() => {
-      store.removeNutrient(id);
+      nStore.removeNutrient(id);
     })
     .catch(() => {
       toast.error('Нутриент не был удалён');
@@ -180,7 +180,7 @@ const handleCancel = () => {
 
     <DataTable
       :columns="columns"
-      :data="store.nutrients"
+      :data="nStore.nutrients"
       :get-row-id="(row) => row._id"
       :initial-sorting="[{ id: 'name', desc: false }]"
     >

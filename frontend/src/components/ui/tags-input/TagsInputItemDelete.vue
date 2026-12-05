@@ -18,7 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps);
     :class="cn('flex rounded bg-transparent mr-1', props.class)"
   >
     <slot>
-      <i class="mdi mdi-close"></i>
+      <i class="mdi mdi-close text-lg"></i>
     </slot>
   </TagsInputItemDelete>
 </template>

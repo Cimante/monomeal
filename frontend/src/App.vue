@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, onMounted } from 'vue';
-import { useStore as useNutrientStore } from '@/store/nutrientStore';
-import { useStore as useIngredientStore } from '@/store/ingredientStore';
+import { useNutrientStore } from '@/store/nutrientStore';
+import { useIngredientStore } from '@/store/ingredientStore';
 
 const n = useNutrientStore();
 const i = useIngredientStore();
