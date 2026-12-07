@@ -20,6 +20,7 @@ import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 import { useNutrientStore } from '@/store/nutrientStore';
 import Editor from '@/components/app/QuillEditor.vue';
 import DialogFooter from '@/components/dialogs/_DialogFooter.vue';
+import TagList from '@/components/app/TagList.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -95,10 +96,10 @@ const applyHandler = () => {
 </script>
 
 <template>
-  <section class="IngredientDialog">
-    <div class="form-modal">
-      <div class="flex flex-col gap-2 min-w-0">
-        <div class="flex gap-1 items-end">
+  <section class="IngredientDialog flex flex-col">
+    <div class="form-modal grid grid-cols-2 grid-rows-1 pb-4">
+      <div class="flex flex-col h-full min-h-0">
+        <div class="flex gap-1 items-end mb-2">
           <div class="flex flex-col gap-1 grow">
             <Label for="name" class="pl-1">Название</Label>
             <Input id="name" class="w-full" v-model="state.name" />
@@ -112,9 +113,10 @@ const applyHandler = () => {
             Заполнен
           </Toggle>
         </div>
-        <section class="form-item">
-          <Editor v-model="state.description" />
-        </section>
+        <Editor v-model="state.description" />
+        <TagList class="mt-2" v-model="state.labels" allowedFor="ingredient">
+          <template #title>Метки</template>
+        </TagList>
       </div>
       <div class="form-col">
         <section class="form-item nutrients-table">
@@ -144,17 +146,16 @@ const applyHandler = () => {
       </div>
     </div>
 
-    <Separator class="my-2" />
     <DialogFooter @apply="applyHandler" @cancel="emit('cancel')" />
   </section>
 </template>
 
 <style lang="scss">
 .IngredientDialog {
-  & > .form-modal {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr;
-  }
+  // & > .form-modal {
+  //   grid-template-columns: 1fr 1fr;
+  //   grid-template-rows: 1fr;
+  // }
 
   .toggle-btn {
     width: 100%;

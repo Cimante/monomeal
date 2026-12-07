@@ -6,7 +6,7 @@ const theme = useTheme();
 </script>
 
 <template>
-  <Button class="ChangeTheme" size="icon" variant="outline" @click="theme.toggle">
+  <Button class="ChangeTheme cursor-pointer" size="icon" variant="ghost" @click="theme.toggle">
     <i class="mdi mdi-theme-light-dark"></i>
   </Button>
 </template>

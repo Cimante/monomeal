@@ -21,7 +21,7 @@ const newItems = getRoutesByPath('/').map((route) => {
 </script>
 
 <template>
-  <NavigationMenu class="Menubar">
+  <NavigationMenu class="Menubar px-1 py-0.5">
     <NavigationMenuList>
       <NavigationMenuItem v-for="item in newItems" :key="item.label">
         <RouterLink :to="item.route">
@@ -46,10 +46,9 @@ const newItems = getRoutesByPath('/').map((route) => {
   top: 0.25rem;
   z-index: 10;
   backdrop-filter: blur(4px);
-  padding: var(--spacing);
   border: 1px solid color-mix(in oklab, var(--ring) 50%, transparent);
   border-radius: 5px;
-  background-color: color-mix(in oklab, var(--background) 70%, transparent);
+  background-color: color-mix(in oklab, var(--background) 50%, transparent);
 
   & > div {
     width: 100vw;
@@ -57,6 +56,7 @@ const newItems = getRoutesByPath('/').map((route) => {
 
   .active {
     background-color: var(--secondary);
+    // background-color: color-mix(in oklab, var(--foreground) 15%, transparent);
   }
 
   .ChangeTheme {

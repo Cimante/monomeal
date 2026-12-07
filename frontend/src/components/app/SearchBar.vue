@@ -21,7 +21,7 @@ defineExpose({ query, clear });
 
 <template>
   <section class="SearchBar flex flex-col gap-1.5">
-    <Label for="searchbar">
+    <Label class="pl-1" for="searchbar">
       <slot name="title">Поиск</slot>
     </Label>
     <Input id="searchbar" v-model="query" fluid autocomplete="off" @input="update" />

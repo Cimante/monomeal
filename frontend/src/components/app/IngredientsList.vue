@@ -124,7 +124,7 @@ defineExpose({ list });
     <div class="search-container">
       <Popover :open="isDataLoaded && popoverShow">
         <PopoverTrigger as-child>
-          <Search ref="searchBar" @request="searchHandler">
+          <Search ref="searchBar" class="pr-4" @request="searchHandler">
             <template #title>Поиск ингредиентов по названию</template>
           </Search>
         </PopoverTrigger>
@@ -155,7 +155,7 @@ defineExpose({ list });
       </Popover>
     </div>
 
-    <ScrollArea style="height: 400px" class="pr-2">
+    <ScrollArea style="height: 400px" class="pr-4">
       <Table v-if="list.length">
         <TableHeader>
           <TableRow>

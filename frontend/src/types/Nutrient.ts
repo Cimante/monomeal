@@ -21,22 +21,15 @@ export interface Nutrient {
     weightFactorSport: RangeAmount;
   };
 }
-export interface NutrientAmount {
-  _id: string;
+
+export type NutrientAmount = Pick<Nutrient, '_id' | 'type' | 'units'> & {
   amount: RangeAmount;
-  type: NutrientType;
-  units: string; // Единицы измерения, сокращённо
-}
+};
 
 // Нутриентный профиль рецепта на 1 порцию (по всем ингредиентам)
 export interface NutrientProfile {
   [key: string]: NutrientAmount;
 }
 
-export type NutrientListItem = {
-  _id: Nutrient['_id'];
-  name: Nutrient['name'];
-  type: NutrientType;
-  amount: NutrientAmount['amount'];
-  units: Nutrient['units'];
-};
+export type NutrientListItem = Pick<Nutrient, '_id' | 'name' | 'type' | 'units'> &
+  Pick<NutrientAmount, 'amount'>;

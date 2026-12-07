@@ -182,7 +182,7 @@ const macronutrientsHandler = (m: UserMacronutrients) => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-2">
     <div class="flex gap-1 items-end">
       <div class="flex flex-col gap-1">
         <Label for="name" class="pl-1">Имя</Label>

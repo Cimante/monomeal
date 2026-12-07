@@ -1,6 +1,7 @@
 import type { RangeAmount } from '@/types/_UtilityTypes';
 import type { IngredientAmount } from '@/types/Ingredient';
 import type { NutrientProfile } from '@/types/Nutrient';
+import type { ShortTag } from '@/types/Tags';
 
 export interface CreateRecipe {
   name: string;
@@ -10,7 +11,7 @@ export interface CreateRecipe {
   difficulty: 1 | 2 | 3 | null; // Сложность приготовления (больше = сложнее)
   servings: number; // Количество порций
   servingSize: RangeAmount; // Вес одной порции в граммах
-  labels: string[]; // Теги/метки/ярлыки рецепта
+  labels: ShortTag[]; // Теги/метки/ярлыки рецепта
   ingredients: IngredientAmount[]; // Ингредиенты, используемые в рецепте и их количество
   nutrients: NutrientProfile; // Список всех нутриентов из ингредиентов на величину одной порции
 }

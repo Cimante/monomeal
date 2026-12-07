@@ -1,12 +1,13 @@
-import type { NutrientAmount } from '@/types/Nutrient';
 import type { RangeAmount } from '@/types/_UtilityTypes';
+import type { NutrientAmount } from '@/types/Nutrient';
+import type { ShortTag } from '@/types/Tags';
 
 export interface Ingredient {
   _id: string; // ID
   name: string; // Название
   description: string; // Описание
   filled: boolean; // Флаг заполнения данными о нутриентах. true = заполнен
-  labels: string[]; // Теги/метки/ярлыки ингредиента
+  labels: ShortTag[]; // Теги/метки/ярлыки ингредиента
   nutrients: {
     // Содержание нутриентов в ингредиенте
     [key: string]: NutrientAmount;

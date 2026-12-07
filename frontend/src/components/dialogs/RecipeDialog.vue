@@ -124,11 +124,11 @@ onBeforeMount(() => {
 </script>
 
 <template>
-  <section class="RecipeDialog">
+  <section class="RecipeDialog flex flex-col gap-2">
     <ScrollArea style="height: 640px">
       <div class="form-modal h-full">
-        <div class="flex flex-col gap-3 min-w-0">
-          <div class="flex gap-2 w-full items-end">
+        <div class="flex flex-col h-full min-h-0 min-w-0">
+          <div class="flex gap-2 w-full items-end mb-2">
             <div class="flex flex-col gap-1 grow">
               <Label for="name" class="pl-1">Название</Label>
               <Input id="name" v-model="state.name" />
@@ -147,14 +147,8 @@ onBeforeMount(() => {
               </ToggleGroup>
             </div>
           </div>
-          <section class="form-item">
-            <Editor
-              :style="{ height: '270px' }"
-              v-model="state.description"
-              placeholder="Здесь описание рецепта по шагам"
-            />
-          </section>
-          <div class="form-row flex items-end">
+          <Editor v-model="state.description" placeholder="Здесь описание рецепта по шагам" />
+          <div class="form-row flex items-end mt-2">
             <div class="flex flex-col gap-1">
               <Label for="servings" class="pl-1">Порций</Label>
               <NumberField v-model="state.servings" :min="0" :step="1" disableWheelChange>
@@ -195,11 +189,9 @@ onBeforeMount(() => {
               </ToggleGroup>
             </div>
           </div>
-          <div class="form-item form-col">
-            <TagList :init="state.labels" @list-change="($event) => (state.labels = $event)">
-              <template #title>Метки</template>
-            </TagList>
-          </div>
+          <TagList class="mt-2" v-model="state.labels" allowedFor="recipe">
+            <template #title>Метки</template>
+          </TagList>
         </div>
         <Separator orientation="vertical" />
         <div class="form-col">
@@ -214,7 +206,6 @@ onBeforeMount(() => {
       ></RecipeProfile>
     </ScrollArea>
 
-    <Separator class="my-2" />
     <DialogFooter @apply="saveHandler" @cancel="emit('cancel')" @restore="restoreHandler" />
   </section>
 </template>
@@ -233,10 +224,6 @@ onBeforeMount(() => {
     &.difficulty {
       flex-basis: 50%;
     }
-  }
-
-  .difficulty-btns {
-    height: 100%;
   }
 
   .ingredients-table {

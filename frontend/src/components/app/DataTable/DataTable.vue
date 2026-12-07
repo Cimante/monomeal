@@ -104,13 +104,13 @@ const table = useTable({
                 <FlexRender :header="header" />
                 <i
                   v-if="header.column.getIsSorted() === 'asc'"
-                  class="mdi mdi-sort-ascending ml-2 h-4 w-4"
+                  class="mdi mdi-sort-ascending h-4 w-4"
                 ></i>
                 <i
                   v-else-if="header.column.getIsSorted() === 'desc'"
-                  class="mdi mdi-sort-descending ml-2 h-4 w-4"
+                  class="mdi mdi-sort-descending h-4 w-4"
                 ></i>
-                <i v-else class="mdi mdi-sort ml-2 h-4 w-4 opacity-50"></i>
+                <i v-else class="mdi mdi-sort h-4 w-4 opacity-50"></i>
               </Button>
               <FlexRender v-else :header="header" />
             </template>
@@ -125,9 +125,10 @@ const table = useTable({
             <TableCell
               v-for="cell in row.getAllCells()"
               :key="cell.id"
-              :class="
-                alignRight?.includes(cell.column.id) ? 'flex justify-end text-right' : undefined
-              "
+              :class="[
+                alignRight?.includes(cell.column.id) ? 'flex justify-end text-right' : undefined,
+                'table-cell'
+              ]"
             >
               <div
                 v-if="cell.column.id === 'actions'"
@@ -149,3 +150,9 @@ const table = useTable({
     </Table>
   </div>
 </template>
+
+<!-- <style lang="scss">
+.table-cell {
+  text-wrap: balance;
+}
+</style> -->

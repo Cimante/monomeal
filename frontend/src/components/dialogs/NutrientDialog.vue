@@ -84,7 +84,7 @@ const restoreHandler = () => {
 </script>
 
 <template>
-  <section class="NutrientDialog">
+  <section class="NutrientDialog flex flex-col gap-2">
     <div class="form-modal">
       <div class="form-col">
         <div class="form-item">
@@ -181,14 +181,11 @@ const restoreHandler = () => {
           </FieldGroup>
         </FieldSet>
       </div>
-      <div class="form-col">
-        <section class="form-item">
-          <Editor v-model="state.description" style="height: 32.2rem" />
-        </section>
+      <div class="flex flex-col w-full min-w-0">
+        <Editor class="h-full min-h-0" v-model="state.description" />
       </div>
     </div>
 
-    <Separator class="my-2" />
     <DialogFooter
       @apply="emit('apply', state)"
       @cancel="emit('cancel')"
