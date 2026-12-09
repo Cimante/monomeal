@@ -55,6 +55,7 @@ const selectHandler = (item: Ingredient) => {
   newItem.amount = 0;
 
   if (search.value) search.value.query = item.name;
+  popoverShow.value = false;
   searchResults.value = [];
 };
 
@@ -76,6 +77,8 @@ const reset = () => {
 };
 
 const resetSearch = () => {
+  popoverShow.value = false;
+  isDataLoaded.value = false;
   if (search.value) search.value.clear();
   searchResults.value = [];
   newItemReset();
@@ -86,34 +89,32 @@ const resetSearch = () => {
   <section class="Meals flex gap-2 flex-col">
     <div class="form">
       <div class="search-container">
-        <Transition name="fade" @onAfterLeave="resetSearch">
-          <Popover :open="isDataLoaded && popoverShow">
-            <PopoverTrigger as-child>
-              <Search ref="search" @request="searchHandler">
-                <template #title>Поиск среди ингредиентов по названию</template>
-              </Search>
-            </PopoverTrigger>
-            <PopoverContent v-if="isDataLoaded && popoverShow" class="p-1">
-              <ul class="searchResult__list flex flex-col">
-                <li
-                  class="searchResult__item flex items-center gap-1 p-2 rounded-md hover:bg-accent cursor-pointer"
-                  v-for="ingredient in searchResults"
-                  :key="ingredient._id"
-                  @click="selectHandler(ingredient)"
-                >
-                  <i class="mdi mdi-plus-circle-outline"></i>
-                  <p class="text-sm">{{ ingredient.name }}</p>
-                </li>
-                <div
-                  v-if="searchResults.length === 0"
-                  class="searchResult__item flex items-start gap-1 rounded-md"
-                >
-                  <span class="text-sm">Ингредиентов не найдено</span>
-                </div>
-              </ul>
-            </PopoverContent>
-          </Popover>
-        </Transition>
+        <Popover :open="isDataLoaded && popoverShow">
+          <PopoverTrigger as-child>
+            <Search ref="search" @request="searchHandler">
+              <template #title>Поиск среди ингредиентов по названию</template>
+            </Search>
+          </PopoverTrigger>
+          <PopoverContent v-if="isDataLoaded && popoverShow" class="p-1">
+            <ul class="searchResult__list flex flex-col">
+              <li
+                class="searchResult__item flex items-center gap-1 p-2 rounded-md hover:bg-accent cursor-pointer"
+                v-for="ingredient in searchResults"
+                :key="ingredient._id"
+                @click="selectHandler(ingredient)"
+              >
+                <i class="mdi mdi-plus-circle-outline"></i>
+                <p class="text-sm">{{ ingredient.name }}</p>
+              </li>
+              <div
+                v-if="searchResults.length === 0"
+                class="searchResult__item flex items-center gap-1 rounded-md"
+              >
+                <p class="w-full p-1 text-sm text-center">Ингредиентов не найдено</p>
+              </div>
+            </ul>
+          </PopoverContent>
+        </Popover>
       </div>
       <div class="form-item">
         <Label for="amount" class="mb-2">Количество, гр.</Label>

@@ -74,7 +74,7 @@ const selectOptions = [
         </Select>
       </div>
     </div>
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 mt-2">
       <Label for="description" class="pl-1">Описание</Label>
       <Textarea id="description" v-model="form.description" />
     </div>

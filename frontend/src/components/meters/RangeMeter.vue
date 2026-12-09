@@ -87,7 +87,7 @@ defineExpose({ percentScale });
             :d="getPath(3)"
             stroke-width="1.5"
             shape-rendering="auto"
-            stroke="var(--primary)"
+            stroke="color-mix(in oklab, var(--primary) 65%, transparent)"
             stroke-linecap="square"
           ></path>
         </pattern>

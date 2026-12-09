@@ -1,12 +1,18 @@
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { features } from '@/components/app/DataTable/features';
 import type { Recipe } from '@/types/Recipe.ts';
+import { h } from 'vue';
+import { Badge } from '@/components/ui';
 
 // header — обычная строка: кнопку сортировки добавляет сам DataTable.
 // Колонку с кнопками описывать не нужно — её добавляет DataTable через слот #actions.
 export const columns: ColumnDef<typeof features, Recipe>[] = [
   { accessorKey: 'name', header: 'Имя' },
-  { accessorKey: 'type', header: 'Тип' },
+  {
+    accessorKey: 'type',
+    header: 'Тип',
+    cell: ({ row }) => h(Badge, {}, () => row.original.type)
+  },
   { accessorKey: 'time', header: 'Время, мин' },
   { accessorKey: 'difficulty', header: 'Сложность' },
   { accessorKey: 'labels', header: 'Метки' }

@@ -42,7 +42,7 @@ const handleAdd = () => {
     width: 1200,
     props: {
       onApply: (payload: Recipe) => {
-        createRecipe(payload).then(() => modalStore.closeTopModal());
+        Promise.all([createRecipe(payload)]).then(() => modalStore.closeTopModal());
       },
       onCancel: modalStore.closeTopModal
     }
@@ -54,9 +54,13 @@ const createRecipe = async (payload: Recipe) => {
     .then(() => {
       toast.success('Рецепт добавлен');
     })
-    .then(loadRecipes)
+    .then(() => {
+      loadRecipes();
+      Promise.resolve();
+    })
     .catch(() => {
       toast.error('Не удалось добавить рецепт');
+      Promise.reject();
     });
 };
 

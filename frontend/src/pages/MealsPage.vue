@@ -38,7 +38,7 @@ const calcHandler = () => {
       <div class="mt-4" v-if="results.length > 0">
         <sup>Чем меньше score, тем лучше</sup>
         <p class="py-2" v-for="result in results">
-          – {{ result.recipe.name }} | <kbd>{{ result.score.toFixed(4) }}</kbd>
+          – {{ result.recipe.name }} | <tt>{{ result.score.toFixed(4) }}</tt>
         </p>
       </div>
     </Transition>

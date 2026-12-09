@@ -1,12 +1,13 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
+import escapeRegExp from '../utils/escapeRegExp.js';
 
 const router = express.Router();
 
 router.get('', async (req, res) => {
   const searchObject = {};
   if (req.query.name) {
-    searchObject.name = new RegExp('.*' + req.query.name + '.*');
+    searchObject.name = new RegExp('.*' + escapeRegExp(req.query.name) + '.*');
   }
   try {
     let ingredients = [];

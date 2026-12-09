@@ -1,13 +1,14 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
 import { buildRecipeNutrients } from '../utils/recipeRanking.js';
+import escapeRegExp from '../utils/escapeRegExp.js';
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
   const searchObject = {};
   if (req.query.name) {
-    searchObject.name = new RegExp('.*' + req.query.name + '.*');
+    searchObject.name = new RegExp('.*' + escapeRegExp(req.query.name) + '.*');
   }
   try {
     const recipes = await req.db.collection('Recipes').find(searchObject).toArray();
@@ -77,7 +78,8 @@ router.post('/new', async (req, res) => {
       })
       .toArray();
     const ingredientsById = new Map(docs.map((d) => [String(d._id), d]));
-    const nutrientsDict = await req.db.collection('Nutrients').find({}).toArray();
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+    const nutrientsDict = new Map(nutrients.map((d) => [String(d._id), d]));
 
     recipe.nutrients = buildRecipeNutrients(recipe, ingredientsById, nutrientsDict);
 

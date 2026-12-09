@@ -147,7 +147,11 @@ onBeforeMount(() => {
               </ToggleGroup>
             </div>
           </div>
-          <Editor v-model="state.description" placeholder="Здесь описание рецепта по шагам" />
+          <Editor
+            class="h-100"
+            v-model="state.description"
+            placeholder="Здесь описание рецепта по шагам"
+          />
           <div class="form-row flex items-end mt-2">
             <div class="flex flex-col gap-1">
               <Label for="servings" class="pl-1">Порций</Label>

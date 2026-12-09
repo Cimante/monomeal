@@ -133,7 +133,7 @@ const applyHandler = () => {
               <TableBody>
                 <TableRow v-for="item in nutrientsList" :key="item._id">
                   <TableCell>
-                    <span>{{ item.name }}</span>
+                    <span>{{ item.name }}, {{ item.units }}</span>
                   </TableCell>
                   <TableCell class="flex justify-end">
                     <RangeNumbers v-model="item.amount" />
@@ -152,11 +152,6 @@ const applyHandler = () => {
 
 <style lang="scss">
 .IngredientDialog {
-  // & > .form-modal {
-  //   grid-template-columns: 1fr 1fr;
-  //   grid-template-rows: 1fr;
-  // }
-
   .toggle-btn {
     width: 100%;
     height: 100%;

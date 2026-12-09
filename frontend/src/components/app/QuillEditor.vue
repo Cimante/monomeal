@@ -21,6 +21,10 @@ const text = defineModel<string>({ default: '' });
   border: 1px solid var(--border);
 }
 
+.ql-container {
+  height: revert-layer;
+}
+
 .ql-container.ql-snow {
   border: 1px solid var(--border);
 }

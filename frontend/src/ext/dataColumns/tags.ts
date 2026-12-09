@@ -1,7 +1,6 @@
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { features } from '@/components/app/DataTable/features';
 import type { Tag } from '@/types/Tags.ts';
-// import { Badge } from '@/components/ui';
 import { h } from 'vue';
 
 // header — обычная строка: кнопку сортировки добавляет сам DataTable.

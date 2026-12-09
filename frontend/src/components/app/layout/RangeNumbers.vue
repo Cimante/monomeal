@@ -70,3 +70,9 @@ const max = useRangeField('max');
     </div>
   </section>
 </template>
+
+<style lang="scss">
+.RangeNumbers {
+  font-variant-numeric: tabular-nums;
+}
+</style>

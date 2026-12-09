@@ -1,13 +1,14 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
 import calcUserDailyRates from '../utils/calcUserDailyRates.js';
+import escapeRegExp from '../utils/escapeRegExp.js';
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
   const searchObject = {};
   if (req.query.name) {
-    searchObject.name = new RegExp('.*' + req.query.name + '.*');
+    searchObject.name = new RegExp('.*' + escapeRegExp(req.query.name) + '.*');
   }
   try {
     const users = await req.db.collection('Users').find(searchObject).toArray();
