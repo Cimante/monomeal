@@ -1,10 +1,11 @@
 import express from 'express';
 import { ObjectId } from 'mongodb';
 import escapeRegExp from '../utils/escapeRegExp.js';
+import updateLinkedRecipes from '../utils/updateLinkedRecipes.js';
 
 const router = express.Router();
 
-router.get('', async (req, res) => {
+router.get('/', async (req, res) => {
   const searchObject = {};
   if (req.query.name) {
     searchObject.name = new RegExp('.*' + escapeRegExp(req.query.name) + '.*');
@@ -52,13 +53,6 @@ router.get('/many', async (req, res) => {
 });
 
 router.patch('/:id', async (req, res) => {
-  /**
-   * TODO: Обновлять все рецепты, которые используют данный ингредиент
-   * 1. Найти все рецепты которые используют данный ингредиент
-   * 2. Пересчитать у них итоговое количество КБЖУ
-   * 3. Записать их обратно
-   */
-
   try {
     req.body.nutrients = Object.fromEntries(
       Object.entries(req.body.nutrients).map(([key, value]) => [
@@ -66,7 +60,9 @@ router.patch('/:id', async (req, res) => {
         { ...value, _id: new ObjectId(String(value._id)) }
       ])
     );
+
     if (req.body._id) delete req.body._id;
+
     const ingredient = await req.db
       .collection('Ingredients')
       .findOneAndUpdate(
@@ -74,7 +70,10 @@ router.patch('/:id', async (req, res) => {
         { $set: req.body },
         { returnDocument: 'after' }
       );
-    res.send(ingredient);
+
+    updateLinkedRecipes(req.params.id, req.db);
+
+    res.send(ingredient); // Удалить когда буду смотреть на CQRS
   } catch (err) {
     console.log(err);
     res.sendStatus(500);
