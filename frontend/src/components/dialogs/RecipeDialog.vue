@@ -128,6 +128,7 @@ onBeforeMount(() => {
 
 <template>
   <section class="RecipeDialog flex flex-col gap-2">
+    <ScrollArea style="height: 600px">
       <div class="form-modal h-full">
         <div class="flex flex-col h-full min-h-0 min-w-0">
           <div class="flex gap-2 w-full items-end mb-2">
