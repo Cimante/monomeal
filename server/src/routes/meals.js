@@ -37,4 +37,55 @@ router.get('/', async (req, res) => {
   }
 });
 
+/**
+ * req.query.userID – ID пользователя.
+ */
+router.get('/today', async (req, res) => {
+  try {
+    const user = await req.db
+      .collection('Users')
+      .findOne({
+        _id: new ObjectId(req.query.userId)
+      })
+      .then((data) => {
+        data.dailyRates = Object.entries(data.dailyRates).reduce((acc, [name, dt]) => {
+          acc[name] = {
+            ...dt,
+            mean: (dt.min + dt.max) / 2
+          };
+          return acc;
+        }, {});
+        return data;
+      });
+
+    const rations = {};
+    for await (const mealtime of user.mealtimes) {
+      rations[mealtime.name] = null;
+      const recipes = await req.db
+        .collection('Recipes')
+        .find({
+          type: mealtime.group
+        })
+        .toArray();
+      const percent = mealtime.caloriePercent / 100;
+      const dailyRatesByMealtime = Object.entries(user.dailyRates).reduce((acc, [name, dr]) => {
+        acc[name] = Object.fromEntries(
+          Object.entries(dr).map(([key, value]) => [key, value * percent])
+        );
+        return acc;
+      }, {});
+      const ranks = rankRecipes(recipes, dailyRatesByMealtime);
+      if (ranks.length > 0) rations[mealtime.name] = ranks[0];
+    }
+
+    // Prevent caching for test
+    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+
+    res.send(rations).status(200);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
 export default router;

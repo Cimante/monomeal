@@ -1,11 +1,12 @@
 import API from '@/services/API';
 import type { Recipe } from '@/types/Recipe';
+import type { AxiosResponse } from 'axios';
 
 export default class RecipesService extends API {
   static api = import.meta.env.VITE_DB_URL + '/api/recipes';
 
   static getRecipes(smarty = false) {
-    return this.get('', smarty);
+    return this.get('/', smarty);
   }
 
   static getRecipesByName(name: Recipe['name']) {
@@ -14,6 +15,12 @@ export default class RecipesService extends API {
 
   static getRecipeById(id: string, smarty = false) {
     return this.get(`/${id}`, smarty);
+  }
+
+  static getRecipesByIds(ids: Recipe['_id'][], smarty = false) {
+    return this.get<Recipe>(`/many?ids=${ids.concat(',')}`, smarty).then(
+      (res: AxiosResponse<Recipe[]>) => Promise.resolve(res.data)
+    );
   }
 
   static createRecipe(data: Recipe) {

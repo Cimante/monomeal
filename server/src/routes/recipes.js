@@ -19,6 +19,28 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.get('/many', async (req, res) => {
+  try {
+    const ids = req.query.ids
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => ObjectId.isValid(id))
+      .map((id) => new ObjectId(id));
+    const recipes = await req.db
+      .collection('Recipes')
+      .find({
+        _id: {
+          $in: ids
+        }
+      })
+      .toArray();
+    res.send(recipes).status(200);
+  } catch (err) {
+    console.log(err);
+    res.sendStatus(500);
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const recipe = await req.db.collection('Recipes').findOne({
@@ -59,7 +81,7 @@ router.patch('/:id', async (req, res) => {
         { returnDocument: 'after' }
       );
 
-    res.send(recipe);
+    res.send(recipe).status(200);
   } catch (err) {
     console.log(err);
     res.sendStatus(500);

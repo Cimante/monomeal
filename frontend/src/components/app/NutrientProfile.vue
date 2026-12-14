@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RangeAmount } from '@/types/_UtilityTypes';
 import type { NutrientAmount, NutrientType, NutrientProfile } from '@/types/Nutrient';
 import { watch, ref, onMounted, computed, useTemplateRef, nextTick } from 'vue';
 import { useIngredientStore } from '@/store/ingredientStore';
@@ -15,8 +16,12 @@ import { translateNutrientType } from '@/ext/dicts';
 type NewItem = {
   _id: string;
   name: string;
-  amount: number;
+  amount: RangeAmount;
 };
+
+const props = defineProps<{
+  init?: NutrientProfile;
+}>();
 
 const iStore = useIngredientStore();
 const nStore = useNutrientStore();
@@ -28,7 +33,7 @@ onMounted(() => {
 });
 
 const storage = useLocalStorage<NewItem[]>('meals', [], { mergeDefaults: true });
-const profile = ref<NutrientProfile>({});
+const profile = ref<NutrientProfile>(props.init || {});
 const balances = ref<Record<string, { min: number; max: number }>>({
   creatine: {
     min: 0,
@@ -47,7 +52,8 @@ const getRate = () => {
   const v = MetersArray.value?.reduce(
     (acc, curr) => {
       acc.min += Number(curr?.percentScale.min);
-      acc.max += Number(curr?.percentScale.max);
+      acc.max += Number(curr?.percentScale.rawMax);
+
       return acc;
     },
     {
@@ -90,7 +96,8 @@ const convertAmountToRange = (
 
 const calculate = (list: NewItem[]) => {
   profile.value = list.reduce((acc: NutrientProfile, curr: NewItem) => {
-    const multiplier = curr.amount / 100;
+    const multiplierMin = (curr.amount.min || 100) / 100;
+    const multiplierMax = (curr.amount.max || 100) / 100;
     const targetIngredient = iStore.ingredients.find((i) => i._id === curr._id);
 
     if (targetIngredient) {
@@ -102,11 +109,11 @@ const calculate = (list: NewItem[]) => {
           if (resultAmount.min === null) {
             resultAmount.min = nutrientAmount.min;
           } else {
-            resultAmount.min += nutrientAmount.min ? nutrientAmount.min * multiplier : 0;
+            resultAmount.min += nutrientAmount.min ? nutrientAmount.min * multiplierMin : 0;
           }
 
           if (resultAmount.max !== null) {
-            resultAmount.max += nutrientAmount.max ? nutrientAmount.max * multiplier : 0;
+            resultAmount.max += nutrientAmount.max ? nutrientAmount.max * multiplierMax : 0;
           } else {
             resultAmount.max = nutrientAmount.max;
           }
@@ -120,8 +127,8 @@ const calculate = (list: NewItem[]) => {
           }
           acc[nutrientName] = {
             amount: {
-              min: nutrientAmount.min ? nutrientAmount.min * multiplier : null,
-              max: nutrientAmount.max ? nutrientAmount.max * multiplier : null
+              min: nutrientAmount.min ? nutrientAmount.min * multiplierMin : null,
+              max: nutrientAmount.max ? nutrientAmount.max * multiplierMax : null
             },
             _id: targetIngredient.nutrients[nutrientName]._id,
             type: nutrient.type,
@@ -133,14 +140,21 @@ const calculate = (list: NewItem[]) => {
     return acc;
   }, {});
 
+  profileGrouping(profile.value);
+  derivativeMeters();
+};
+
+const profileGrouping = (profile: NutrientProfile) => {
   profileGrouped.value = Object.groupBy(
-    Object.entries(profile.value),
+    Object.entries(profile),
     (entry: [string, NutrientAmount]) => {
       const [_, value] = entry;
       return value.type || 'other';
     }
   );
+};
 
+const derivativeMeters = () => {
   calcBalances();
   nextTick(() => {
     Object.assign(rate.value, getRate());
@@ -175,7 +189,12 @@ watch(
   [storage, () => iStore.ingredients, () => nStore.nutrients],
   ([list, ingredients, nutrients]) => {
     if (!ingredients.length || !nutrients.length) return;
-    calculate(list);
+    if (!props.init) {
+      calculate(list);
+    } else {
+      profileGrouping(profile.value);
+      derivativeMeters();
+    }
   },
   {
     deep: true

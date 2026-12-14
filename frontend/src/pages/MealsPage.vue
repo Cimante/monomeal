@@ -1,31 +1,61 @@
 <script setup lang="ts">
-import { shallowRef, reactive } from 'vue';
-import type { Recipe } from '@/types/Recipe';
+import { shallowRef, ref } from 'vue';
+import type { TodayMealSearchResult } from '@/types/Meals';
+import type { NutrientProfile as INutrientProfile } from '@/types/Nutrient';
 import { useUserStore } from '@/store/userStore';
 import MealsService from '@/services/Meals';
-import { Button, ToggleGroup, ToggleGroupItem, Input, Label } from '@/components/ui';
-
-interface MealSearchResult {
-  recipe: Recipe;
-  score: number;
-}
+import RecipesService from '@/services/Recipes';
+import NutrientProfile from '@/components/app/NutrientProfile.vue';
+import {
+  Button,
+  Card,
+  CardTitle,
+  CardFooter,
+  CardDescription,
+  CardHeader,
+  Separator
+} from '@/components/ui';
 
 const store = useUserStore();
-const results = shallowRef<MealSearchResult[]>([]);
+const results = shallowRef<TodayMealSearchResult>({});
+const foundIds = shallowRef<string[]>([]);
+const summary = ref<INutrientProfile>({});
+const profileReady = shallowRef(false);
 
 const calcHandler = () => {
   if (!store.currentUser) return;
-  MealsService.getMeal(store.currentUser._id).then((res) => {
-    results.value = res.data;
-  });
+  MealsService.getFullMeal(store.currentUser._id)
+    .then((res) => {
+      results.value = res;
+      return res;
+    })
+    .then((data) => {
+      foundIds.value = Object.entries(data)
+        .map(([_, d]) => d?.recipe.id)
+        .filter((item) => item !== undefined);
+      findRecipes();
+    });
 };
 
-const filters = reactive({
-  mealType: 'Завтрак',
-  time: 60
-});
+// Суммируем нутриентные профили найденных рецептов
+const findRecipes = () => {
+  RecipesService.getRecipesByIds(foundIds.value).then((res) => {
+    for (const recipe of res) {
+      Object.entries(recipe.nutrients).map(([name, data]) => {
+        if (!summary.value[name]) {
+          summary.value[name] = { ...data };
+        } else {
+          if (summary.value[name].amount.min)
+            summary.value[name].amount.min += data.amount.min || 0;
+          if (summary.value[name].amount.max)
+            summary.value[name].amount.max += data.amount.max || 0;
+        }
+      });
+    }
 
-const mealTypeSelect = ['Завтрак', 'Обед', 'Ужин', 'Перекус'];
+    profileReady.value = true;
+  });
+};
 </script>
 
 <template>
@@ -37,32 +67,30 @@ const mealTypeSelect = ['Завтрак', 'Обед', 'Ужин', 'Переку�
       <p v-else>Пользователь не загружен</p>
     </Transition>
 
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-1">
-        <Label>Тип</Label>
-        <ToggleGroup variant="outline" v-model="filters.mealType">
-          <ToggleGroupItem v-for="type in mealTypeSelect" :key="type" :value="type">
-            {{ type }}
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
-      <div class="flex flex-col gap-1 w-70">
-        <Label>Время приготовления, не более</Label>
-        <Input v-model="filters.time" :min="0" :max="240" />
-      </div>
-    </div>
-
     <Button class="w-60 my-3" size="sm" @click="calcHandler" :disabled="!store.currentUser">
       Подобрать рецепт
     </Button>
 
-    <Transition name="transform">
-      <div class="mt-4" v-if="results.length > 0">
-        <sub>Чем меньше score, тем лучше</sub>
-        <p class="py-2" v-for="result in results">
-          – {{ result.recipe.name }} | <samp class="text-sm">{{ result.score.toFixed(4) }}</samp>
-        </p>
-      </div>
-    </Transition>
+    <sub v-if="Object.keys(results).length > 0" class="pl-2 mb-2">Чем меньше score, тем лучше</sub>
+    <div class="flex gap-1 flex-wrap w-full min-w-0">
+      <Card
+        v-for="(item, key) in results"
+        :key="item?.recipe.id"
+        class="px-2 pt-4 pb-2 gap-4 grow basis-2xs"
+      >
+        <CardHeader class="px-2">
+          <CardTitle class="text-pretty">
+            {{ item?.recipe.name || '<Не найдено>' }}
+          </CardTitle>
+          <CardDescription>{{ key }}</CardDescription>
+        </CardHeader>
+        <CardFooter class="px-2 mt-auto">
+          <span class="text-lg font-bold tabular-nums">{{ item?.score.toFixed(4) }}</span>
+        </CardFooter>
+      </Card>
+    </div>
+
+    <Separator />
+    <NutrientProfile v-if="profileReady" :init="summary" />
   </section>
 </template>

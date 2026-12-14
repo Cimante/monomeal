@@ -56,7 +56,8 @@ const percentScale = computed(() => {
 
   return {
     min,
-    max: Math.max(0, max - min)
+    max: Math.max(0, max - min),
+    rawMax: max
   };
 });
 
