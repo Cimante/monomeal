@@ -42,7 +42,9 @@ const handleAdd = () => {
     width: 1200,
     props: {
       onApply: (payload: Recipe) => {
-        Promise.all([createRecipe(payload)]).then(() => modalStore.closeTopModal());
+        Promise.all([createRecipe(payload)])
+          .then(() => modalStore.closeTopModal())
+          .finally(loadRecipes);
       },
       onCancel: modalStore.closeTopModal
     }
@@ -74,7 +76,9 @@ const handleEdit = (id: string) => {
         props: {
           init: res.data,
           onApply: (payload: Recipe) => {
-            updateRecipe(payload).then(() => modalStore.closeTopModal());
+            Promise.all([updateRecipe(payload)])
+              .then(() => modalStore.closeTopModal())
+              .finally(loadRecipes);
           },
           onCancel: modalStore.closeTopModal
         }

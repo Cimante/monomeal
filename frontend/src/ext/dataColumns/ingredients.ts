@@ -8,7 +8,20 @@ import { Badge } from '@/components/ui';
 // Колонку с кнопками описывать не нужно — её добавляет DataTable через слот #actions.
 export const columns: ColumnDef<typeof features, Ingredient>[] = [
   { accessorKey: 'name', header: 'Имя' },
-  { accessorKey: 'labels', header: 'Метки' },
+  {
+    accessorKey: 'labels',
+    header: 'Метки',
+    cell: ({ row }) => {
+      if (Array.isArray(row.original.labels) && row.original.labels.length > 0) {
+        const badges = row.original.labels.map((label) =>
+          h(Badge, { variant: 'secondary' }, () => label.name)
+        );
+        return h('div', {}, () => badges);
+      } else {
+        return '—';
+      }
+    }
+  },
   {
     accessorKey: 'filled',
     header: 'Заполнен',

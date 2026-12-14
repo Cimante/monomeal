@@ -13,6 +13,7 @@ const text = defineModel<string>({ default: '' });
 .Editor {
   --round: calc(var(--spacing) * 2);
   border-radius: 0 0 var(--round) var(--round);
+  flex-grow: 1;
 }
 
 .ql-toolbar.ql-snow {

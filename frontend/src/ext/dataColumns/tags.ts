@@ -24,7 +24,7 @@ export const columns: ColumnDef<typeof features, Tag>[] = [
     accessorKey: 'allowedFor',
     header: 'Доступно для',
     cell: ({ row }) => {
-      return h('p', { class: 'w-30' }, () => row.original.allowedFor);
+      return h('p', { class: 'w-10' }, () => row.original.allowedFor);
     }
   }
 ];

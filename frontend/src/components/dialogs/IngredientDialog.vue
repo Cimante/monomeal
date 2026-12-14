@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ingredient } from '@/types/Ingredient';
 import type { Nutrient, NutrientListItem } from '@/types/Nutrient';
-import { reactive, onBeforeMount, toRaw } from 'vue';
+import { reactive, onBeforeMount, toRaw, watch } from 'vue';
 import {
   Separator,
   Toggle,
@@ -93,6 +93,16 @@ const applyHandler = () => {
   state.nutrients = nutrients;
   emit('apply', state);
 };
+
+watch(
+  () => state.labels,
+  (l) => {
+    console.log('watch >> ', l);
+  },
+  {
+    deep: true
+  }
+);
 </script>
 
 <template>

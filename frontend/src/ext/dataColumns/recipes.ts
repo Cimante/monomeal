@@ -15,5 +15,18 @@ export const columns: ColumnDef<typeof features, Recipe>[] = [
   },
   { accessorKey: 'time', header: 'Время, мин' },
   { accessorKey: 'difficulty', header: 'Сложность' },
-  { accessorKey: 'labels', header: 'Метки' }
+  {
+    accessorKey: 'labels',
+    header: 'Метки',
+    cell: ({ row }) => {
+      if (Array.isArray(row.original.labels) && row.original.labels.length > 0) {
+        const badges = row.original.labels.map((label) =>
+          h(Badge, { variant: 'secondary' }, () => label.name)
+        );
+        return h('div', {}, () => badges);
+      } else {
+        return '—';
+      }
+    }
+  }
 ];

@@ -15,16 +15,13 @@ interface NutrientSummary {
   };
 }
 
-const props = defineProps({
-  data: {
-    type: Array<IngredientAmount>,
-    required: true
-  },
-  servings: {
-    type: Number,
-    default: 1
-  }
-});
+interface Props {
+  data: IngredientAmount[];
+  servings: number;
+  servingSize?: RangeAmount;
+}
+
+const props = defineProps<Props>();
 
 type IngredientExtend = Ingredient & IngredientAmount;
 
@@ -133,7 +130,19 @@ defineExpose({
 <template>
   <Transition name="fade">
     <section class="RecipeProfile" v-if="userStore.currentUser?.dailyRates">
-      <h3 class="b-heading">Нутриентный профиль рецепта на порцию</h3>
+      <h3 class="b-heading">
+        Нутриентный профиль рецепта на порцию
+        <template v-if="props.servingSize">
+          <sub class="text-sm b-text--secondary tabular-nums tracking-[-0.25px]">
+            <template v-if="props.servingSize.min === props.servingSize.max">
+              {{ props.servingSize.min }} г
+            </template>
+            <template v-else>
+              {{ props.servingSize.min }} – {{ props.servingSize.max }} г
+            </template>
+          </sub>
+        </template>
+      </h3>
       <template v-if="profileGrouped">
         <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
           <h4 class="b-heading">

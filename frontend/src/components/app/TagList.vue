@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useTemplateRef } from 'vue';
 import type { Tag, TagSearchQuery, ShortTag } from '@/types/Tags';
 import TagsService from '@/services/Tags';
 import { Badge, Popover, PopoverTrigger, PopoverContent } from '@/components/ui';
@@ -14,27 +14,43 @@ const props = withDefaults(
   }
 );
 
+const searchBarRef = useTemplateRef('searchBarRef');
+
 const list = defineModel<ShortTag[]>();
 const isDataLoaded = ref(false);
 const popoverShow = ref(false);
 const searchResults = ref<Tag[]>([]);
 
 const searchHandler = (query: string) => {
+  isDataLoaded.value = false;
   const searchQuery: TagSearchQuery = {
     allowedFor: props.allowedFor
   };
   if (query.length > 0) {
     searchQuery['name'] = query;
+    TagsService.getTags(searchQuery)
+      .then((data) => (searchResults.value = data))
+      .then(() => {
+        isDataLoaded.value = true;
+        popoverShow.value = true;
+      });
+  } else {
+    popoverShow.value = false;
   }
-  TagsService.getTags(searchQuery).then((data) => (searchResults.value = data));
 };
 
 const applyHandler = (tag: Tag) => {
-  if (!list.value) return;
-  list.value.push({
-    _id: tag._id,
-    name: tag.name
-  });
+  list.value = [
+    ...(list.value ?? []),
+    {
+      _id: tag._id,
+      name: tag.name
+    }
+  ];
+
+  searchBarRef.value?.clear();
+  popoverShow.value = false;
+  searchResults.value = [];
 };
 
 const deleteHandler = (id: Tag['_id']) => {
@@ -49,14 +65,14 @@ const deleteHandler = (id: Tag['_id']) => {
 
     <Popover :open="isDataLoaded && popoverShow">
       <PopoverTrigger as-child>
-        <Search ref="searchBar" @request="searchHandler">
+        <Search ref="searchBarRef" @request="searchHandler">
           <template #title>Метки</template>
         </Search>
       </PopoverTrigger>
       <PopoverContent v-if="isDataLoaded && popoverShow" class="p-2">
-        <div class="searchResult__list">
+        <div class="flex flex-col gap-1">
           <div
-            class="searchResult__item flex items-center gap-1 rounded-md"
+            class="searchResult__item flex items-center p-1 gap-2 rounded-md hover:bg-accent/50 cursor-pointer"
             v-for="tag in searchResults"
             :key="tag._id"
             @click="applyHandler(tag)"
@@ -73,11 +89,11 @@ const deleteHandler = (id: Tag['_id']) => {
         </div>
       </PopoverContent>
     </Popover>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap gap-2 mt-2">
       <Badge v-for="tag in list" :key="tag._id">
         <div class="flex items-center gap-1">
           <i class="mdi mdi-close" @click="deleteHandler(tag._id)"></i>
-          <span class="text-sm">{{ tag.name }}</span>
+          <span class="text-xs">{{ tag.name }}</span>
         </div>
       </Badge>
     </div>
