@@ -15,7 +15,7 @@ export interface Ingredient {
 }
 
 export interface IngredientAmount {
-  _id: string;
+  _id: Ingredient['_id'];
   amount: RangeAmount; // Содержание ингредиента описано диапазоном, т.к. величины типа "столовая/чайная ложка" приблизительны
 }
 

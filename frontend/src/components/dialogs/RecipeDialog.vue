@@ -3,7 +3,7 @@ import type { Recipe, CreateRecipe } from '@/types/Recipe';
 import type { IngredientAmount } from '@/types/Ingredient';
 import type { NutrientProfile } from '@/types/Nutrient';
 import type { RangeAmount } from '@/types/_UtilityTypes';
-import { ref, onBeforeMount, useTemplateRef, computed } from 'vue';
+import { ref, onBeforeMount, useTemplateRef, computed, watch } from 'vue';
 import {
   Separator,
   Input,
@@ -39,7 +39,7 @@ const state = ref<CreateRecipe>({
   name: '',
   description: '',
   type: null,
-  servings: 0,
+  servings: 1,
   servingSize: {
     min: 0,
     max: 0
@@ -75,7 +75,6 @@ const restoreHandler = () => {
 const saveHandler = () => {
   if (ingredientListRef.value) {
     state.value.servingSize = servingSize.value;
-    state.value.ingredients = ingredientListRef.value.list;
   }
   if (recipeProfileRef.value) {
     const perServing = Object.entries(recipeProfileRef.value.recipeNutrientsPerServing);
@@ -118,6 +117,10 @@ const servingSize = computed(() => {
   }
 });
 
+const ingredientListUpdate = (list: IngredientAmount[]) => {
+  state.value.ingredients = list;
+};
+
 onBeforeMount(() => {
   Object.assign(state.value, props.init);
 });
@@ -125,7 +128,6 @@ onBeforeMount(() => {
 
 <template>
   <section class="RecipeDialog flex flex-col gap-2">
-    <ScrollArea style="height: 640px">
       <div class="form-modal h-full">
         <div class="flex flex-col h-full min-h-0 min-w-0">
           <div class="flex gap-2 w-full items-end mb-2">
@@ -195,7 +197,11 @@ onBeforeMount(() => {
         </div>
         <Separator orientation="vertical" />
         <div class="form-col">
-          <IngredientsList ref="ingredientList" :init="state.ingredients" />
+          <IngredientsList
+            ref="ingredientList"
+            :init="state.ingredients"
+            @update:list="ingredientListUpdate($event)"
+          />
         </div>
       </div>
       <Separator class="my-2" />
@@ -203,7 +209,7 @@ onBeforeMount(() => {
         ref="recipeProfileRef"
         :data="state.ingredients"
         :servings="state.servings"
-        :servingSize="state.servingSize"
+        :servingSize="servingSize"
       ></RecipeProfile>
     </ScrollArea>
 

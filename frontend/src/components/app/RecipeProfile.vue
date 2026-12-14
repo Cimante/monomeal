@@ -116,9 +116,12 @@ onBeforeMount(() => {
 });
 
 watch(
-  () => props.servings,
+  [() => props.servings, () => props.data],
   () => {
     recipeNutrientsPerServing.value = calcRecipeProfile(props.data);
+  },
+  {
+    deep: true
   }
 );
 
@@ -132,7 +135,7 @@ defineExpose({
     <section class="RecipeProfile" v-if="userStore.currentUser?.dailyRates">
       <h3 class="b-heading">
         Нутриентный профиль рецепта на порцию
-        <template v-if="props.servingSize">
+        <template v-if="props.servingSize && props.servingSize.min && props.servingSize.max">
           <sub class="text-sm b-text--secondary tabular-nums tracking-[-0.25px]">
             <template v-if="props.servingSize.min === props.servingSize.max">
               {{ props.servingSize.min }} г

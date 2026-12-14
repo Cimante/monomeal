@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
 import type { Ingredient, IngredientAmount, IngredientExtend } from '@/types/Ingredient';
-import { ref, useTemplateRef, shallowRef, onBeforeMount } from 'vue';
+import { ref, useTemplateRef, shallowRef, onBeforeMount, computed, watch } from 'vue';
 import { useIngredientStore } from '@/store/ingredientStore';
 import IngredientsService from '@/services/Ingredients';
 import {
+  Button,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -19,12 +20,13 @@ import {
 import Search from '@/components/app/SearchBar.vue';
 import RangeNumbers from '@/components/app/layout/RangeNumbers.vue';
 
-const props = defineProps({
-  init: {
-    type: Array<IngredientAmount>,
-    required: false
-  }
-});
+const { init } = defineProps<{
+  init: IngredientAmount[];
+}>();
+
+const emit = defineEmits<{
+  'update:list': [list: IngredientAmount[]];
+}>();
 
 const ingredientStore = useIngredientStore();
 
@@ -52,25 +54,14 @@ const searchHandler = (query: string) => {
 };
 
 const applyHandler = (item: Ingredient) => {
-  const ingredient = {
-    ...item,
-    amount: {
-      min: 0,
-      max: 0
-    }
-  };
-
-  list.value.push(ingredient);
+  addToList([item]);
   if (searchBar.value) searchBar.value.clear();
   searchResults.value = [];
   popoverShow.value = false;
 };
 
-const changeListboxKey = () => {
-  listboxKey.value = uuidv4();
-};
-
 const removeIngredientHandler = (id: string) => {
+  if (!list.value) return;
   list.value = list.value.filter((i) => i._id !== id);
 };
 
@@ -79,30 +70,36 @@ const createIngredient = () => {
 
   const name = searchBar.value.query;
   IngredientsService.createEmptyIngredient(name).then((data) => {
-    const newItem = {
-      amount: {
-        min: 0,
-        max: 0
-      },
-      ...data
-    };
-    list.value.push(newItem);
+    addToList([data]);
     if (searchBar.value) searchBar.value.clear();
     isDataLoaded.value = false;
     popoverShow.value = false;
   });
 };
 
+const addToList = (ingredients: Ingredient[]) => {
+  const ingredientsExtend: IngredientExtend[] = ingredients.map((i) => {
+    return {
+      amount: {
+        min: 0,
+        max: 0
+      },
+      ...i
+    };
+  });
+  list.value = [...(list.value ?? []), ...ingredientsExtend];
+};
+
 const loadInitialList = () => {
-  if (!props.init) return;
-  if (props.init.length > 0) {
-    const result = Object.values(props.init).reduce((acc: Ingredient[], curr) => {
+  if (!init) return;
+  if (init.length > 0) {
+    const result = Object.values(init).reduce((acc: Ingredient[], curr) => {
       const item = ingredientStore.getIngredientById(curr._id);
       item ? acc.push({ ...item, ...curr }) : console.warn('Нет ингредиента с таким ID');
       return acc;
     }, []);
 
-    Object.assign(list.value, result);
+    addToList(result);
   }
 };
 
@@ -112,11 +109,16 @@ onBeforeMount(() => {
   });
 });
 
-// watch(list, (newList) => emit('change', newList), {
-//   deep: true
-// });
+const listGetter = computed((): IngredientAmount[] => {
+  return list.value.map((item) => {
+    return {
+      _id: item._id,
+      amount: item.amount
+    };
+  });
+});
 
-defineExpose({ list });
+watch(listGetter, (list) => emit('update:list', list));
 </script>
 
 <template>
@@ -156,15 +158,26 @@ defineExpose({ list });
     </div>
 
     <ScrollArea class="h-140">
-      <Table v-if="list.length">
+      <Table v-if="list && list.length > 0">
         <TableHeader>
           <TableRow>
+            <TableHead></TableHead>
             <TableHead>Название</TableHead>
             <TableHead class="text-right">Количество</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow v-for="item in list" :key="item._id">
+            <TableCell>
+              <Button
+                class="rounded-full cursor-pointer size-7"
+                size="icon"
+                variant="secondary"
+                @click="removeIngredientHandler(item._id)"
+              >
+                <i class="mdi mdi-close"></i>
+              </Button>
+            </TableCell>
             <TableCell>
               <span>{{ item.name }}</span>
             </TableCell>
