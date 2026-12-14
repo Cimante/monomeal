@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { v4 as uuidv4 } from 'uuid';
 import type { Ingredient, IngredientAmount, IngredientExtend } from '@/types/Ingredient';
 import { ref, useTemplateRef, shallowRef, onBeforeMount, computed, watch } from 'vue';
 import { useIngredientStore } from '@/store/ingredientStore';
@@ -33,7 +32,6 @@ const ingredientStore = useIngredientStore();
 const list = ref<IngredientExtend[]>([]);
 const searchResults = ref<Ingredient[]>([]);
 const searchBar = useTemplateRef('searchBar');
-const listboxKey = ref<string>(uuidv4());
 const isDataLoaded = shallowRef(false);
 const popoverShow = shallowRef(false);
 
@@ -46,7 +44,6 @@ const searchHandler = (query: string) => {
     return;
   }
   IngredientsService.getIngredientsByName(query, true).then((res) => {
-    changeListboxKey();
     searchResults.value = res;
     isDataLoaded.value = true;
     popoverShow.value = true;
