@@ -11,7 +11,7 @@ export interface CaloriesTargetProps {
 }
 
 export function caloriesTargetCalc(props: CaloriesTargetProps): number {
-  let BMR = 10 * props.weight + 6.25 * props.height - 5 * props.age; // Расчет базового обмена
+  let BMR = 9.99 * props.weight + 6.25 * props.height - 4.92 * props.age; // Расчет базового обмена
 
   if (props.gender === 'male') BMR += 5;
   else BMR -= 161;
