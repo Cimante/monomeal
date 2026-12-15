@@ -67,7 +67,7 @@ const handleAdd = () => {
   modalStore.openModal({
     title: 'Добавление нутриента',
     component: NutrientDialog,
-    width: 960,
+    width: 1200,
     props: {
       onCancel: handleCancel,
       onApply: (payload: Nutrient) => {
@@ -93,7 +93,6 @@ const handleEdit = (id: string) => {
 
   const res = nStore.getNutrientById(id);
   if (res === null) {
-    // throw new Error('Нутриент не найден');
     toast.error(`Нутриент ${id} не найден`);
   }
   openEditModal(res);
@@ -103,7 +102,7 @@ const openEditModal = (payload: Nutrient) => {
   modalStore.openModal({
     title: 'Редактирование нутриента',
     component: NutrientDialog,
-    width: 960,
+    width: 1024,
     props: {
       init: payload,
       onCancel: handleCancel,
