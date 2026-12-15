@@ -67,11 +67,10 @@ const findRecipes = () => {
       <p v-else>Пользователь не загружен</p>
     </Transition>
 
-    <Button class="w-60 my-3" size="sm" @click="calcHandler" :disabled="!store.currentUser">
-      Подобрать рецепт
+    <Button class="w-50 my-3" size="sm" @click="calcHandler" :disabled="!store.currentUser">
+      Подобрать рацион
     </Button>
 
-    <sub v-if="Object.keys(results).length > 0" class="pl-2 mb-2">Чем меньше score, тем лучше</sub>
     <div class="flex gap-1 flex-wrap w-full min-w-0">
       <Card
         v-for="(item, key) in results"
@@ -85,10 +84,14 @@ const findRecipes = () => {
           <CardDescription>{{ key }}</CardDescription>
         </CardHeader>
         <CardFooter class="px-2 mt-auto">
-          <span class="text-lg font-bold tabular-nums">{{ item?.score.toFixed(4) }}</span>
+          <span class="text-sm tabular-nums">
+            Оценка:
+            <span class="font-bold">{{ ((1 / (1 + Number(item?.score))) * 100).toFixed(1) }}%</span>
+          </span>
         </CardFooter>
       </Card>
     </div>
+    <sub class="pl-2 mt-1 mb-2">Хорошая оценка – 80-100%</sub>
 
     <Separator />
     <NutrientProfile v-if="profileReady" :init="summary" />

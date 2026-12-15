@@ -133,7 +133,7 @@ defineExpose({
 <template>
   <Transition name="fade">
     <section class="RecipeProfile" v-if="userStore.currentUser?.dailyRates">
-      <h3 class="b-heading">
+      <h3 class="text-2xl mt-8 mb-4">
         Нутриентный профиль рецепта на порцию
         <template v-if="props.servingSize && props.servingSize.min && props.servingSize.max">
           <sub class="text-sm b-text--secondary tabular-nums tracking-[-0.25px]">
@@ -148,7 +148,7 @@ defineExpose({
       </h3>
       <template v-if="profileGrouped">
         <div class="profile-groups" v-for="(group, key, idx) in profileGrouped" :key="key + idx">
-          <h4 class="b-heading">
+          <h4 class="text-xl">
             {{ nutrientTypeDict[key] }}
           </h4>
           <ul>
@@ -161,10 +161,10 @@ defineExpose({
                 :value="item.amount"
               >
                 <template #title>
-                  <span>{{ name }}:&nbsp;</span>
+                  <span class="text-sm">{{ name }}:&nbsp;</span>
                 </template>
                 <template #units>
-                  <span>{{ item.units }}</span>
+                  <span class="text-sm">{{ item.units }}</span>
                 </template>
               </Meter>
             </li>
@@ -183,7 +183,7 @@ defineExpose({
   }
 
   .profile-groups ul {
-    columns: 2;
+    columns: 3;
     column-gap: 1rem;
     padding: 0;
     list-style: none;

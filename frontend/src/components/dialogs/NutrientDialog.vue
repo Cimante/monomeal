@@ -84,16 +84,16 @@ const restoreHandler = () => {
 </script>
 
 <template>
-  <section class="NutrientDialog flex flex-col gap-2">
-    <div class="form-modal">
-      <div class="form-col">
-        <div class="form-item">
-          <Label for="name" class="mb-1 pl-1">Название</Label>
+  <section class="NutrientDialog flex flex-col gap-2 h-160">
+    <div class="grid grid-cols-2 gap-2 h-full w-full min-w-0 min-h-0">
+      <div class="flex flex-col gap-4 h-full min-h-0">
+        <div class="flex flex-col gap-1">
+          <Label for="name" class="mb-1">Название</Label>
           <Input id="name" v-model="state.name" />
         </div>
         <div class="flex flex-row gap-2 w-full">
           <div class="flex gap-0.5 flex-col w-full">
-            <Label for="type" class="mb-1 pl-1">Тип</Label>
+            <Label for="type" class="mb-1">Тип</Label>
             <Select id="type" v-model="state.type">
               <SelectTrigger class="w-full">
                 <SelectValue placeholder="Выбрать тип" />
@@ -107,13 +107,13 @@ const restoreHandler = () => {
           </div>
 
           <div class="flex flex-col gap-0.5 w-full">
-            <Label for="units" class="mb-1 pl-1">Единицы измерения</Label>
+            <Label for="units" class="mb-1">Единицы измерения</Label>
             <Input id="units" v-model="state.units" />
           </div>
         </div>
 
-        <div class="form-item">
-          <Label for="alias" class="mb-1 pl-1">Прочие названия</Label>
+        <div class="flex flex-col gap-1">
+          <Label for="alias" class="mb-1">Прочие названия</Label>
           <Input id="alias" class="w-full" v-model="state.alias" />
         </div>
 
@@ -121,7 +121,7 @@ const restoreHandler = () => {
           <FieldLegend>Дневные нормы</FieldLegend>
           <FieldGroup class="grid gap-3 w-full grid-cols-2">
             <Field class="flex flex-column gap-1 col-span-2">
-              <Label for="fixed" class="pl-1">Фиксированная, {{ state.units }}</Label>
+              <Label for="fixed">Фиксированная, {{ state.units }}</Label>
               <NumberField
                 id="fixed"
                 class="w-full"
@@ -181,7 +181,7 @@ const restoreHandler = () => {
           </FieldGroup>
         </FieldSet>
       </div>
-      <div class="flex flex-col w-full min-w-0">
+      <div class="flex flex-col w-full min-w-0 h-full min-h-0">
         <Editor class="h-full min-h-0" v-model="state.description" />
       </div>
     </div>
