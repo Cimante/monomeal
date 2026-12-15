@@ -39,6 +39,7 @@ const calcHandler = () => {
 
 // Суммируем нутриентные профили найденных рецептов
 const findRecipes = () => {
+  summary.value = {};
   RecipesService.getRecipesByIds(foundIds.value).then((res) => {
     for (const recipe of res) {
       Object.entries(recipe.nutrients).map(([name, data]) => {
