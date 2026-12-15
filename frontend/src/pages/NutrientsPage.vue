@@ -7,7 +7,6 @@ import { toast } from 'vue-sonner';
 import type { Nutrient } from '@/types/Nutrient';
 
 import { useNutrientStore } from '@/store/nutrientStore';
-// import { useUserStore } from '@/store/userStore';
 import NutrientsService from '@/services/Nutrients';
 import useModalStore from '@/composables/useModalStore';
 import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
@@ -15,10 +14,7 @@ import { columns } from '@/ext/dataColumns/nutrients';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
 import Search from '@/components/app/SearchBar.vue';
 
-// import { nutrientTypeDict } from '@/ext/dicts';
-
 const nStore = useNutrientStore();
-// const uStore = useUserStore();
 const modalStore = useModalStore();
 const { confirm } = useConfirm();
 
@@ -43,25 +39,6 @@ const searchHandler = (query: string) => {
 onMounted(() => {
   loadNutrients();
 });
-
-// const nutrientsLocal = computed(() => {
-//   return store.nutrients.map((n) => {
-//     if (!uStore.currentUser) return n;
-//     const r = uStore.currentUser.dailyRates?.[n.name] || null;
-//     return {
-//       ...n,
-//       daily_rate: `${r?.min || 0} – ${r?.max || 0}`
-//     };
-//   });
-// });
-
-// const nutrientsFiltered = computed(() => {
-//   if (nutrientsLocal.value.length === 0) return [];
-//   if (typeFilter.value) {
-//     return nutrientsLocal.value.filter((nutrient) => nutrient.type === typeFilter.value);
-//   }
-//   return nutrientsLocal.value;
-// });
 
 const handleAdd = () => {
   modalStore.openModal({

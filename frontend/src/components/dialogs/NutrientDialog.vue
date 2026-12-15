@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Nutrient } from '@/types/Nutrient';
 import { reactive, toRaw } from 'vue';
-import { Separator, Label, Input } from '@/components/ui';
+import { Label, Input } from '@/components/ui';
 import {
   NumberField,
   NumberFieldContent,
