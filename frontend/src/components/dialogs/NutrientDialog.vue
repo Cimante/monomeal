@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Nutrient } from '@/types/Nutrient';
+import type { CreateNutrient, Nutrient } from '@/types/Nutrient';
 import { reactive, toRaw } from 'vue';
 import { Label, Input } from '@/components/ui';
 import {
@@ -32,12 +32,13 @@ const props = withDefaults(
 
 const emit = defineEmits(['cancel', 'apply']);
 
-const defaultState = {
+const defaultState: CreateNutrient = {
   name: '',
   description: '',
-  type: '',
+  type: 'other',
   units: '',
   alias: '',
+  order: 0,
   daily_rate: {
     fixed: 0,
     common: {
@@ -87,10 +88,32 @@ const restoreHandler = () => {
   <section class="NutrientDialog flex flex-col gap-2 h-160">
     <div class="grid grid-cols-2 gap-2 h-full w-full min-w-0 min-h-0">
       <div class="flex flex-col gap-4 h-full min-h-0">
-        <div class="flex flex-col gap-1">
-          <Label for="name" class="mb-1">Название</Label>
-          <Input id="name" v-model="state.name" />
+        <div class="flex gap-1">
+          <div class="flex flex-col gap-1 grow">
+            <Label for="name" class="mb-1">Название</Label>
+            <Input id="name" v-model="state.name" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <Label for="order" class="mb-1">Подярок</Label>
+            <NumberField
+              id="order"
+              class="w-full"
+              :default-value="0"
+              :min="0"
+              :max="99"
+              :format-options="{ maximumFractionDigits: 1 }"
+              :step="1"
+              v-model="state.order"
+            >
+              <NumberFieldContent>
+                <NumberFieldDecrement />
+                <NumberFieldInput />
+                <NumberFieldIncrement />
+              </NumberFieldContent>
+            </NumberField>
+          </div>
         </div>
+
         <div class="flex flex-row gap-2 w-full">
           <div class="flex gap-0.5 flex-col w-full">
             <Label for="type" class="mb-1">Тип</Label>
@@ -181,8 +204,9 @@ const restoreHandler = () => {
           </FieldGroup>
         </FieldSet>
       </div>
-      <div class="flex flex-col w-full min-w-0 h-full min-h-0">
-        <Editor class="h-full min-h-0" v-model="state.description" />
+      <div class="flex flex-col h-full min-h-0 w-full min-w-0">
+        <Label for="editor" class="mb-2">Описание</Label>
+        <Editor id="editor" class="h-full min-h-0" v-model="state.description" />
       </div>
     </div>
 

@@ -37,16 +37,19 @@ const state = reactive<Ingredient>(Object.assign({ filled: false }, props.init))
 const nutrientsList = reactive<NutrientListItem[]>([]);
 
 const getNutrientsList = (): NutrientListItem[] => {
-  return nutrientStore.nutrients.reduce((acc: NutrientListItem[], curr: Nutrient) => {
-    acc.push({
-      name: curr.name,
-      amount: { min: null, max: null },
-      _id: curr._id,
-      type: curr.type,
-      units: curr.units
-    });
-    return acc;
-  }, []);
+  return nutrientStore.nutrients
+    .reduce((acc: NutrientListItem[], curr: Nutrient) => {
+      acc.push({
+        _id: curr._id,
+        name: curr.name,
+        type: curr.type,
+        units: curr.units,
+        amount: { min: null, max: null },
+        fullOrder: curr.fullOrder
+      });
+      return acc;
+    }, [])
+    .sort((a, b) => a.fullOrder - b.fullOrder);
 };
 
 const restoreNutrientsAmount = () => {

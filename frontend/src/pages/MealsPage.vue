@@ -42,18 +42,19 @@ const findRecipes = () => {
   summary.value = {};
   RecipesService.getRecipesByIds(foundIds.value).then((res) => {
     for (const recipe of res) {
-      Object.entries(recipe.nutrients).map(([name, data]) => {
-        if (!summary.value[name]) {
-          summary.value[name] = { ...data };
-        } else {
-          if (summary.value[name].amount.min)
-            summary.value[name].amount.min += data.amount.min || 0;
-          if (summary.value[name].amount.max)
-            summary.value[name].amount.max += data.amount.max || 0;
-        }
-      });
+      Object.entries(recipe.nutrients)
+        .sort(([keyA, dataA], [keyB, dataB]) => dataA.fullOrder - dataB.fullOrder)
+        .map(([name, data]) => {
+          if (!summary.value[name]) {
+            summary.value[name] = { ...data };
+          } else {
+            if (summary.value[name].amount.min)
+              summary.value[name].amount.min += data.amount.min || 0;
+            if (summary.value[name].amount.max)
+              summary.value[name].amount.max += data.amount.max || 0;
+          }
+        });
     }
-
     profileReady.value = true;
   });
 };

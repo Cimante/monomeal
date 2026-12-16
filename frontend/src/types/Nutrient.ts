@@ -2,13 +2,13 @@ import type { Nullable, RangeAmount } from './_UtilityTypes';
 
 export type NutrientType = 'macro' | 'amino' | 'lipid_vit' | 'aqua_vit' | 'minerals' | 'other';
 
-export interface Nutrient {
-  _id: string;
+export interface CreateNutrient {
   type: NutrientType;
   name: string;
   description: string;
   units: string;
   alias: string;
+  order: number;
   daily_rate: {
     fixed: Nullable<number>; // Если значение фиксированное и не зависит ни от чего
     common: RangeAmount;
@@ -22,7 +22,12 @@ export interface Nutrient {
   };
 }
 
-export type NutrientAmount = Pick<Nutrient, '_id' | 'type' | 'units'> & {
+export interface Nutrient extends CreateNutrient {
+  _id: string;
+  fullOrder: number; // order + порядок типа
+}
+
+export type NutrientAmount = Pick<Nutrient, '_id' | 'type' | 'units' | 'fullOrder'> & {
   amount: RangeAmount;
 };
 
@@ -31,5 +36,5 @@ export interface NutrientProfile {
   [key: string]: NutrientAmount;
 }
 
-export type NutrientListItem = Pick<Nutrient, '_id' | 'name' | 'type' | 'units'> &
+export type NutrientListItem = Pick<Nutrient, '_id' | 'name' | 'type' | 'units' | 'fullOrder'> &
   Pick<NutrientAmount, 'amount'>;

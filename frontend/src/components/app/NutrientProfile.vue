@@ -132,7 +132,8 @@ const calculate = (list: NewItem[]) => {
             },
             _id: targetIngredient.nutrients[nutrientName]._id,
             type: nutrient.type,
-            units: nutrient.units
+            units: nutrient.units,
+            fullOrder: nutrient.fullOrder
           };
         }
       });
@@ -146,7 +147,9 @@ const calculate = (list: NewItem[]) => {
 
 const profileGrouping = (profile: NutrientProfile) => {
   profileGrouped.value = Object.groupBy(
-    Object.entries(profile),
+    Object.entries(profile).sort(
+      ([keyA, dataA], [keyB, dataB]) => dataA.fullOrder - dataB.fullOrder
+    ),
     (entry: [string, NutrientAmount]) => {
       const [_, value] = entry;
       return value.type || 'other';

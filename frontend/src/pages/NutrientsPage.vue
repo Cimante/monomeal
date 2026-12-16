@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { shallowRef, onMounted } from 'vue';
-import { Separator, Button } from '@/components/ui';
-import { useConfirm } from '@/composables/useConfirm';
-import { toast } from 'vue-sonner';
-
 import type { Nutrient } from '@/types/Nutrient';
-
+import { onMounted, computed, shallowRef } from 'vue';
+import { toast } from 'vue-sonner';
 import { useNutrientStore } from '@/store/nutrientStore';
 import NutrientsService from '@/services/Nutrients';
+import { useConfirm } from '@/composables/useConfirm';
 import useModalStore from '@/composables/useModalStore';
-import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
+import { nutrientTypeDict } from '@/ext/dicts';
 import { columns } from '@/ext/dataColumns/nutrients';
+import {
+  Separator,
+  Button,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+  Label
+} from '@/components/ui';
+import NutrientDialog from '@/components/dialogs/NutrientDialog.vue';
 import DataTable from '@/components/app/DataTable/DataTable.vue';
 import Search from '@/components/app/SearchBar.vue';
 
@@ -18,7 +26,7 @@ const nStore = useNutrientStore();
 const modalStore = useModalStore();
 const { confirm } = useConfirm();
 
-const typeFilter = shallowRef(null);
+const selectNutrientType = shallowRef<Nutrient['type'] | null>();
 
 const loadNutrients = () => {
   nStore.loadNutrients({
@@ -35,10 +43,6 @@ const searchHandler = (query: string) => {
       : NutrientsService.getNutrientsByName(query);
   promise.then((res) => (nStore.nutrients = res.data));
 };
-
-onMounted(() => {
-  loadNutrients();
-});
 
 const handleAdd = () => {
   modalStore.openModal({
@@ -136,6 +140,15 @@ const deleteNutrient = (id: string) => {
 const handleCancel = () => {
   modalStore.closeTopModal();
 };
+
+const nutrientsFiltered = computed(() => {
+  if (!selectNutrientType.value) return nStore.nutrients;
+  return nStore.nutrients.filter((n) => n.type === selectNutrientType.value);
+});
+
+onMounted(() => {
+  loadNutrients();
+});
 </script>
 
 <template>
@@ -143,12 +156,30 @@ const handleCancel = () => {
     <h1 class="b-heading">Нутриенты</h1>
     <Separator class="my-5" />
 
-    <div class="flex w-full gap-2 justify-between items-end mb-3">
+    <div class="flex w-full gap-2 items-end mb-3">
       <Search @request="searchHandler" class="w-80">
         <template #title>Поиск по названию</template>
       </Search>
 
-      <Button size="sm" class="flex gap-1" @click="handleAdd">
+      <div class="flex gap-0.5 flex-col w-60">
+        <Label for="type" class="mb-1">Тип</Label>
+        <Select id="type" v-model="selectNutrientType">
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Выбрать тип" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="[key, name] in Object.entries(nutrientTypeDict)"
+              :key="key"
+              :value="key"
+            >
+              {{ name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Button size="sm" class="flex gap-1 ml-auto" @click="handleAdd">
         <i class="mdi mdi-plus-circle-outline"></i>
         <span>Добавить</span>
       </Button>
@@ -156,7 +187,7 @@ const handleCancel = () => {
 
     <DataTable
       :columns="columns"
-      :data="nStore.nutrients"
+      :data="nutrientsFiltered"
       :get-row-id="(row) => row._id"
       :initial-sorting="[{ id: 'name', desc: false }]"
     >

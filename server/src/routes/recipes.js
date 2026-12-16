@@ -34,7 +34,20 @@ router.get('/many', async (req, res) => {
         }
       })
       .toArray();
-    res.send(recipes).status(200);
+
+    const nutrients = await req.db.collection('Nutrients').find({}).toArray();
+
+    const orderedRecipes = [];
+    for (const recipe of recipes) {
+      let ordering = Object.entries(recipe.nutrients).map(([name, data]) => {
+        const fullOrder = nutrients.find((n) => n.name === name)?.fullOrder;
+        return [name, { ...data, fullOrder }];
+      });
+      recipe.nutrients = Object.fromEntries(ordering);
+      orderedRecipes.push(recipe);
+    }
+
+    res.send(orderedRecipes).status(200);
   } catch (err) {
     console.log(err);
     res.sendStatus(500);
@@ -46,8 +59,6 @@ router.get('/:id', async (req, res) => {
     const recipe = await req.db.collection('Recipes').findOne({
       _id: new ObjectId(req.params.id)
     });
-
-    // const enrichedRecipe = await recipeWithNutrientsInfo(recipe, req.db.collection('Ingredients'));
 
     res.send(recipe);
   } catch (err) {
