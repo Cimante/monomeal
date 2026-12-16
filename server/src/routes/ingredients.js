@@ -13,8 +13,7 @@ router.get('/', async (req, res) => {
   try {
     let ingredients = [];
     ingredients = await req.db.collection('Ingredients').find(searchObject).toArray();
-    // Prevent caching for test
-    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+
     res.status(200).send(ingredients);
   } catch (err) {
     console.log(err);
@@ -27,8 +26,7 @@ router.get('/:id', async (req, res) => {
     const ingredient = await req.db.collection('Ingredients').findOne({
       _id: new ObjectId(req.params.id)
     });
-    // Prevent caching for test
-    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+
     res.status(200).send(ingredient);
   } catch (err) {
     console.log(err);
@@ -43,8 +41,7 @@ router.get('/many', async (req, res) => {
       .collection('Ingredients')
       .find({ _id: { $in: ids } })
       .toArray();
-    // Prevent caching for test
-    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+
     res.status(200).send(ingredients);
   } catch (err) {
     console.log(err);

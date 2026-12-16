@@ -29,6 +29,7 @@ async function startServer() {
 
   app.use((req, res, next) => {
     req.db = db;
+    res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     next();
   });
 

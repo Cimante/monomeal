@@ -28,8 +28,6 @@ router.get('/', async (req, res) => {
 
     const recipes = await req.db.collection('Recipes').find({}).toArray();
 
-    // Prevent caching for test
-    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.send(rankRecipes(recipes, user.dailyRates)).status(200);
   } catch (err) {
     console.log(err);
@@ -77,9 +75,6 @@ router.get('/today', async (req, res) => {
       const ranks = rankRecipes(recipes, dailyRatesByMealtime);
       if (ranks.length > 0) rations[mealtime.name] = ranks[0];
     }
-
-    // Prevent caching for test
-    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
 
     res.send(rations).status(200);
   } catch (err) {
