@@ -92,12 +92,17 @@ const calcRecipeProfile = (ingredients: Array<IngredientAmount>): NutrientProfil
         max: data.max ? amountRound(data.max) : null
       },
       type: n?.type,
-      units: n?.units
+      units: n?.units,
+      fullOrder: n.fullOrder
     };
     return acc;
   }, {});
 
-  return result;
+  const resultOrdered = Object.fromEntries(
+    Object.entries(result).sort(([keyA, dataA], [keyB, dataB]) => dataA.fullOrder - dataB.fullOrder)
+  );
+
+  return resultOrdered;
 };
 
 const profileGrouped = computed(() => {
