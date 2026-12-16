@@ -96,16 +96,6 @@ const applyHandler = () => {
   state.nutrients = nutrients;
   emit('apply', state);
 };
-
-watch(
-  () => state.labels,
-  (l) => {
-    console.log('watch >> ', l);
-  },
-  {
-    deep: true
-  }
-);
 </script>
 
 <template>
