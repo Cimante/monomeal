@@ -13,6 +13,7 @@ dist-ssr
 public/images/*
 *.local
 .eslintcache
+.env
 
 # Editor directories and files
 .vscode/*
