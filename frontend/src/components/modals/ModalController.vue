@@ -24,16 +24,3 @@ const { topModal, closeTopModal } = useModalStore();
     </Transition>
   </Teleport>
 </template>
-
-<style lang="scss">
-.modal__overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: color-mix(in oklab, #100f0f 50%, transparent);
-  backdrop-filter: blur(2px);
-  z-index: 20;
-}
-</style>
