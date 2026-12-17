@@ -143,10 +143,10 @@ defineExpose({
         <template v-if="props.servingSize && props.servingSize.min && props.servingSize.max">
           <sub class="text-sm b-text--secondary tabular-nums tracking-[-0.25px]">
             <template v-if="props.servingSize.min === props.servingSize.max">
-              {{ props.servingSize.min }} г
+              {{ props.servingSize.min.toFixed(2) }} г
             </template>
             <template v-else>
-              {{ props.servingSize.min }} – {{ props.servingSize.max }} г
+              {{ props.servingSize.min.toFixed(2) }} – {{ props.servingSize.max.toFixed(2) }} г
             </template>
           </sub>
         </template>
