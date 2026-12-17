@@ -9,7 +9,7 @@ const props = defineProps<{
 <template>
   <div class="flex flex-col gap-2">
     <Separator />
-    <div class="flex gap-4">
+    <div class="flex gap-2">
       <Button
         class="form-restore rounded-full mr-auto"
         variant="ghost"

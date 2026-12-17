@@ -17,6 +17,9 @@ function onOpenChange(open: boolean) {
 </script>
 
 <template>
+  <Transition name="fade">
+    <div class="modal__overlay" v-if="s.open"></div>
+  </Transition>
   <AlertDialog :open="s.open" @update:open="onOpenChange">
     <AlertDialogContent>
       <AlertDialogHeader>

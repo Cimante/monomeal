@@ -88,7 +88,8 @@ const applyHandler = () => {
       _id: curr._id,
       amount: curr.amount,
       type: curr.type,
-      units: curr.units
+      units: curr.units,
+      fullOrder: curr.fullOrder
     };
     return acc;
   }, {});
@@ -99,8 +100,8 @@ const applyHandler = () => {
 </script>
 
 <template>
-  <section class="IngredientDialog flex flex-col">
-    <div class="form-modal grid grid-cols-2 grid-rows-1 pb-4">
+  <section class="flex flex-col h-160 gap-4">
+    <div class="grid grid-cols-2 grid-rows-1 min-h-0 gap-2">
       <div class="flex flex-col h-full min-h-0">
         <div class="flex gap-1 items-end mb-2">
           <div class="flex flex-col gap-1 grow">
@@ -116,37 +117,35 @@ const applyHandler = () => {
             Заполнен
           </Toggle>
         </div>
-        <Editor v-model="state.description" />
+        <Editor class="min-h-0 grow" v-model="state.description" />
         <TagList class="mt-2" v-model="state.labels" allowedFor="ingredient">
           <template #title>Метки</template>
         </TagList>
       </div>
-      <div class="form-col">
-        <section class="form-item nutrients-table">
-          <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
-          <Separator class="my-2" />
-          <ScrollArea class="h-130 border rounded-md">
-            <Table class="ingredients-table px-4">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Название</TableHead>
-                  <TableHead class="text-right">Количество</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow v-for="item in nutrientsList" :key="item._id">
-                  <TableCell>
-                    <span>{{ item.name }}, {{ item.units }}</span>
-                  </TableCell>
-                  <TableCell class="flex justify-end">
-                    <RangeNumbers v-model="item.amount" />
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </ScrollArea>
-        </section>
-      </div>
+      <section class="flex flex-col h-full min-h-0">
+        <h5 class="b-heading">Нутриенты на 100 грамм продукта</h5>
+        <Separator class="my-2" />
+        <ScrollArea class="min-h-0 grow border rounded-md">
+          <Table class="ingredients-table px-4">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Название</TableHead>
+                <TableHead class="text-right">Количество</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="item in nutrientsList" :key="item._id">
+                <TableCell>
+                  <span>{{ item.name }}, {{ item.units }}</span>
+                </TableCell>
+                <TableCell class="flex justify-end">
+                  <RangeNumbers v-model="item.amount" />
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </ScrollArea>
+      </section>
     </div>
 
     <DialogFooter @apply="applyHandler" @cancel="emit('cancel')" />
@@ -154,38 +153,19 @@ const applyHandler = () => {
 </template>
 
 <style lang="scss">
-.IngredientDialog {
-  .toggle-btn {
-    width: 100%;
-    height: 100%;
-  }
+.nutrients-table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
 
-  .p-scrollarea {
-    border: none;
-  }
+.Toggle {
+  transition: all 0.3s;
 
-  .p-scrollarea-viewport {
-    padding: unset;
-  }
-
-  .nutrients-table {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
-
-    .p-inputnumber-input {
-      max-width: 80px;
-    }
-  }
-
-  .Toggle {
-    transition: all 0.3s;
-
-    &.customActive {
-      border-color: var(--primary);
-    }
+  &.customActive {
+    border-color: var(--primary);
   }
 }
 </style>

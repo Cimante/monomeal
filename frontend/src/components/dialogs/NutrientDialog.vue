@@ -140,7 +140,7 @@ const restoreHandler = () => {
           <Input id="alias" class="w-full" v-model="state.alias" />
         </div>
 
-        <FieldSet class="customFieldSet">
+        <FieldSet class="customFieldSet rounded-md grow">
           <FieldLegend>Дневные нормы</FieldLegend>
           <FieldGroup class="grid gap-3 w-full grid-cols-2">
             <Field class="flex flex-column gap-1 col-span-2">
@@ -231,7 +231,6 @@ const restoreHandler = () => {
 
 .customFieldSet {
   border: 1px solid var(--input);
-  border-radius: var(--spacing);
   padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 2);
 }
 </style>

@@ -61,8 +61,6 @@ const deleteHandler = (id: Tag['_id']) => {
 
 <template>
   <section class="TagList">
-    <div class="flex gap-2"></div>
-
     <Popover :open="isDataLoaded && popoverShow">
       <PopoverTrigger as-child>
         <Search ref="searchBarRef" @request="searchHandler">
@@ -89,7 +87,7 @@ const deleteHandler = (id: Tag['_id']) => {
         </div>
       </PopoverContent>
     </Popover>
-    <div class="flex flex-wrap gap-2 mt-2">
+    <div v-if="list && list.length > 0" class="flex flex-wrap gap-2 mt-2">
       <Badge v-for="tag in list" :key="tag._id">
         <div class="flex items-center gap-1">
           <i class="mdi mdi-close" @click="deleteHandler(tag._id)"></i>

@@ -83,7 +83,8 @@ const saveHandler = () => {
         _id: curr._id,
         amount: curr.amount,
         type: curr.type,
-        units: curr.units
+        units: curr.units,
+        fullOrder: curr.fullOrder
       };
       return acc;
     }, {});
@@ -128,9 +129,9 @@ onBeforeMount(() => {
 
 <template>
   <section class="RecipeDialog flex flex-col gap-2">
-    <ScrollArea style="height: 600px">
-      <div class="form-modal h-full">
-        <div class="flex flex-col h-full min-h-0 min-w-0">
+    <ScrollArea class="h-170">
+      <div class="grid grid-cols-[1fr_auto_1fr] min-w-0 min-h-0 size-full gap-2">
+        <div class="flex flex-col h-full min-h-0">
           <div class="flex gap-2 w-full items-end mb-2">
             <div class="flex flex-col gap-1 grow">
               <Label for="name" class="pl-1">Название</Label>
@@ -150,8 +151,12 @@ onBeforeMount(() => {
               </ToggleGroup>
             </div>
           </div>
-          <Editor v-model="state.description" placeholder="Здесь описание рецепта по шагам" />
-          <div class="form-row flex items-end mt-2">
+          <Editor
+            class="h-100"
+            v-model="state.description"
+            placeholder="Здесь описание рецепта по шагам"
+          />
+          <div class="flex items-end mt-2 gap-2">
             <div class="flex flex-col gap-1">
               <Label for="servings" class="pl-1">Порций</Label>
               <NumberField v-model="state.servings" :min="0" :step="1" disableWheelChange>
@@ -197,13 +202,11 @@ onBeforeMount(() => {
           </TagList>
         </div>
         <Separator orientation="vertical" />
-        <div class="form-col">
-          <IngredientsList
-            ref="ingredientList"
-            :init="state.ingredients"
-            @update:list="ingredientListUpdate($event)"
-          />
-        </div>
+        <IngredientsList
+          ref="ingredientList"
+          :init="state.ingredients"
+          @update:list="ingredientListUpdate($event)"
+        />
       </div>
       <Separator class="my-2" />
       <RecipeProfile
