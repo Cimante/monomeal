@@ -21,8 +21,22 @@ export const columns: ColumnDef<typeof features, Nutrient>[] = [
     accessorKey: 'fullOrder',
     header: 'Порядок',
     cell: ({ row }) => {
-      const fullOrder = !row.original.fullOrder ? 0 : row.original.fullOrder;
-      return h('p', { class: 'text-balance w-10' }, () => fullOrder);
+      const value =
+        row.original?.fullOrder !== undefined
+          ? row.original.fullOrder
+          : h('i', { class: 'mdi mdi-close text-sm' }, '');
+      return h('p', { class: 'tabular-nums w-10' }, value);
+    }
+  },
+  {
+    accessorKey: 'weight',
+    header: 'Вес в подборе',
+    cell: ({ row }) => {
+      const value =
+        row.original?.weight !== undefined
+          ? row.original.weight
+          : h('i', { class: 'mdi mdi-close text-sm' }, '');
+      return h('p', { class: 'tabular-nums w-10' }, value);
     }
   }
 ];

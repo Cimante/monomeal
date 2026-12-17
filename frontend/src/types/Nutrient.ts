@@ -9,6 +9,7 @@ export interface CreateNutrient {
   units: string;
   alias: string;
   order: number;
+  weight: number; // Вес нутриента в расчётах подбора рациона
   daily_rate: {
     fixed: Nullable<number>; // Если значение фиксированное и не зависит ни от чего
     common: RangeAmount;

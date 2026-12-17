@@ -39,6 +39,7 @@ const defaultState: CreateNutrient = {
   units: '',
   alias: '',
   order: 0,
+  weight: 1,
   daily_rate: {
     fixed: 0,
     common: {
@@ -97,7 +98,7 @@ const restoreHandler = () => {
             <Label for="order" class="mb-1">Подярок</Label>
             <NumberField
               id="order"
-              class="w-full"
+              class="w-full tabular-nums"
               :default-value="0"
               :min="0"
               :max="99"
@@ -135,9 +136,29 @@ const restoreHandler = () => {
           </div>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <Label for="alias" class="mb-1">Прочие названия</Label>
-          <Input id="alias" class="w-full" v-model="state.alias" />
+        <div class="flex gap-2">
+          <div class="flex flex-col gap-1 grow">
+            <Label for="alias" class="mb-1">Прочие названия</Label>
+            <Input id="alias" class="w-full" v-model="state.alias" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <Label for="order" class="mb-1">Вес в подборе</Label>
+            <NumberField
+              id="order"
+              class="w-full tabular-nums"
+              :min="0.1"
+              :max="10"
+              :format-options="{ maximumFractionDigits: 1 }"
+              :step="0.1"
+              v-model="state.weight"
+            >
+              <NumberFieldContent>
+                <NumberFieldDecrement />
+                <NumberFieldInput />
+                <NumberFieldIncrement />
+              </NumberFieldContent>
+            </NumberField>
+          </div>
         </div>
 
         <FieldSet class="customFieldSet rounded-md grow">

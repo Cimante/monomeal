@@ -72,7 +72,17 @@ router.get('/today', async (req, res) => {
         );
         return acc;
       }, {});
-      const ranks = rankRecipes(recipes, dailyRatesByMealtime);
+
+      const nutrientWeights = await req.db
+        .collection('Nutrients')
+        .find({})
+        .toArray()
+        .then((data) => {
+          return Object.fromEntries(data.map((nutrient) => [nutrient.name, nutrient?.weight]));
+        });
+
+      const ranks = rankRecipes(recipes, dailyRatesByMealtime, nutrientWeights);
+
       if (ranks.length > 0) rations[mealtime.name] = ranks[0];
     }
 
