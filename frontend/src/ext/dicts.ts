@@ -9,8 +9,15 @@ const nutrientTypeDict: Record<string | Nutrient['type'], string> = {
   other: 'Прочее'
 };
 
-const translateNutrientType = (type: string) => {
-  return nutrientTypeDict[type] || type;
+const translateNutrientType = (type: string) => nutrientTypeDict[type] || type;
+
+const entityTypeDict: Record<string, string> = {
+  nutrient: 'Нутриент',
+  ingredient: 'Ингредиент',
+  recipe: 'Рецепт',
+  user: 'Пользователь'
 };
 
-export { nutrientTypeDict, translateNutrientType };
+const translateEntityType = (type: string) => entityTypeDict[type] || type;
+
+export { nutrientTypeDict, entityTypeDict, translateNutrientType, translateEntityType };
