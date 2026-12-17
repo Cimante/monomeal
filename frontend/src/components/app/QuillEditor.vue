@@ -6,28 +6,30 @@ const text = defineModel<string>({ default: '' });
 </script>
 
 <template>
-  <QuillEditor class="Editor" toolbar="minimal" v-model:content="text" contentType="html" />
+  <QuillEditor
+    class="Editor grow border-input"
+    toolbar="minimal"
+    v-model:content="text"
+    contentType="html"
+  />
 </template>
 
 <style lang="scss">
 .Editor {
   --round: calc(var(--spacing) * 2);
   border-radius: 0 0 var(--round) var(--round);
-  flex-grow: 1;
 }
 
 .ql-toolbar.ql-snow {
   --round: calc(var(--spacing) * 2);
   border-radius: var(--round) var(--round) 0 0;
-  border: 1px solid var(--border);
-}
-
-.ql-container {
-  height: revert-layer;
+  border-color: var(--input);
 }
 
 .ql-container.ql-snow {
-  border: 1px solid var(--border);
+  height: revert-layer;
+  font-family: 'Haffer vf', Helvetica, Arial, sans-serif;
+  border-color: var(--input);
 }
 
 .ql-editor.ql-blank {
