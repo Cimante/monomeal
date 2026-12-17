@@ -80,7 +80,7 @@ const findRecipes = () => {
         class="px-2 pt-4 pb-2 gap-4 grow basis-2xs"
       >
         <CardHeader class="px-2">
-          <CardTitle class="text-pretty">
+          <CardTitle class="text-balance">
             {{ item?.recipe.name || '<Не найдено>' }}
           </CardTitle>
           <CardDescription>{{ key }}</CardDescription>
